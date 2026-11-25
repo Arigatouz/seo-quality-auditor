@@ -1,0 +1,599 @@
+{
+  "siteScan": {
+    "sourceUrl": "https://blog.alidevhub.com/feed.xml",
+    "totalDiscovered": 14,
+    "sampledCount": 14,
+    "status": "warn",
+    "warnings": [
+      "High daily publishing spikes: 2026-09-10: 5 posts, 2026-09-08: 7 posts"
+    ],
+    "recentPosts": [
+      {
+        "title": "Chain Angular resources without losing the real error",
+        "link": "https://blog.alidevhub.com/post/chain-angular-resources-without-losing-the-real-error",
+        "pubDate": "Thu, 19 Nov 2026 00:12:26 GMT"
+      },
+      {
+        "title": "Turn HackMD notes into blog drafts with signed webhooks",
+        "link": "https://blog.alidevhub.com/post/turn-hackmd-notes-into-blog-drafts-with-signed-webhooks",
+        "pubDate": "Mon, 16 Nov 2026 17:43:31 GMT"
+      },
+      {
+        "title": "Angular&apos;s Reactive Revolution: Signals and the New Resource Paradigm",
+        "link": "https://blog.alidevhub.com/post/angulars-reactive-revolution-signals-and-the-new-resource-paradigm",
+        "pubDate": "Thu, 10 Sep 2026 05:38:11 GMT"
+      },
+      {
+        "title": "Git Worktree Complete Guide",
+        "link": "https://blog.alidevhub.com/post/git-worktree-complete-guide",
+        "pubDate": "Thu, 10 Sep 2026 05:38:11 GMT"
+      },
+      {
+        "title": "Angular 22&apos;s New @Service Decorator: What Changed and Why It Matters",
+        "link": "https://blog.alidevhub.com/post/angular-22s-new-service-decorator-what-changed-and-why-it-matters",
+        "pubDate": "Thu, 10 Sep 2026 05:38:11 GMT"
+      },
+      {
+        "title": "CLI AI Coding Agents: 2026 Deep Comparison",
+        "link": "https://blog.alidevhub.com/post/cli-ai-coding-agents-2026-deep-comparison",
+        "pubDate": "Thu, 10 Sep 2026 05:38:11 GMT"
+      },
+      {
+        "title": "Angular rxResource() Patterns Worth Knowing",
+        "link": "https://blog.alidevhub.com/post/angular-rxresource-patterns-worth-knowing",
+        "pubDate": "Thu, 10 Sep 2026 05:38:11 GMT"
+      },
+      {
+        "title": "Running Angular, React, Vue, Svelte, Qwik, and Solid in One Nx Monorepo",
+        "link": "https://blog.alidevhub.com/post/running-angular-react-vue-svelte-qwik-and-solid-in-one-nx-monorepo",
+        "pubDate": "Tue, 08 Sep 2026 16:52:01 GMT"
+      },
+      {
+        "title": "Angular Hydration and Incremental Hydration",
+        "link": "https://blog.alidevhub.com/post/angular-hydration-and-incremental-hydration",
+        "pubDate": "Tue, 08 Sep 2026 13:43:11 GMT"
+      },
+      {
+        "title": "AI Model Comparison 2026: Claude, ChatGPT, Gemini, Grok, Nemotron Super & Sonar",
+        "link": "https://blog.alidevhub.com/post/ai-model-comparison-2026-claude-chatgpt-gemini-grok-nemotron-super-and-sonar",
+        "pubDate": "Tue, 08 Sep 2026 13:43:11 GMT"
+      },
+      {
+        "title": "Build a Zero-Cost Personal Dashboard",
+        "link": "https://blog.alidevhub.com/post/build-a-zero-cost-personal-dashboard",
+        "pubDate": "Tue, 08 Sep 2026 13:43:11 GMT"
+      },
+      {
+        "title": "Angular httpResource() 4 Patterns Worth Knowing",
+        "link": "https://blog.alidevhub.com/post/angular-httpresource-4-patterns-worth-knowing",
+        "pubDate": "Tue, 08 Sep 2026 13:43:11 GMT"
+      },
+      {
+        "title": "httpResource and Beyond (text , blob and arrayBuffer)",
+        "link": "https://blog.alidevhub.com/post/httpresource-and-beyond-text-blob-and-arraybuffer",
+        "pubDate": "Tue, 08 Sep 2026 13:43:11 GMT"
+      },
+      {
+        "title": "Angular resource() Patterns Worth Knowing",
+        "link": "https://blog.alidevhub.com/post/angular-resource-patterns-worth-knowing",
+        "pubDate": "Tue, 08 Sep 2026 13:43:11 GMT"
+      }
+    ],
+    "docRef": {
+      "id": "spam-policies#scaled-content",
+      "docTitle": "Spam policies for Google web search",
+      "section": "Scaled content abuse",
+      "lastModified": "Nov 23, 2026",
+      "url": "https://developers.google.com/search/docs/essentials/spam-policies#scaled-content",
+      "quote": "Scaled content abuse is when many pages are generated for the primary purpose of manipulating search rankings and not helping users, regardless of whether automation, AI, or human writers are used."
+    }
+  },
+  "results": [
+    {
+      "url": "https://blog.alidevhub.com/",
+      "title": "Engineering notes | AliDevHub",
+      "pageType": "index",
+      "mainContainerTag": "main",
+      "overallScore": 91,
+      "riskLabel": "Low Derank Risk",
+      "proseWords": 350,
+      "codeBlocks": 0,
+      "images": 1,
+      "externalLinks": 0,
+      "internalMainLinks": 28,
+      "flaggedCount": 2,
+      "flagged": [
+        {
+          "id": "title-h1-alignment",
+          "status": "warn",
+          "score": 71,
+          "title": "<title> & <h1> Alignment and Fact-Check",
+          "summary": "No visible <h1> heading found.",
+          "evidence": [
+            "<title>: Engineering notes | AliDevHub",
+            "<h1> count: 0"
+          ]
+        },
+        {
+          "id": "image-alt-hygiene",
+          "status": "warn",
+          "score": 81,
+          "title": "Image Alt Text & Descriptive Filenames",
+          "summary": "1 image(s) missing descriptive alt text",
+          "evidence": [
+            "Content images inspected: 1",
+            "Missing alt: SJIxfCwzfg.png"
+          ]
+        }
+      ],
+      "cannibalizationRisks": [],
+      "linkSuggestionsCount": 2
+    },
+    {
+      "url": "https://blog.alidevhub.com/post/chain-angular-resources-without-losing-the-real-error",
+      "title": "Chain Angular resources without losing the real error",
+      "pageType": "article",
+      "mainContainerTag": "article",
+      "overallScore": 95,
+      "riskLabel": "Low Derank Risk",
+      "proseWords": 1436,
+      "codeBlocks": 9,
+      "images": 1,
+      "externalLinks": 12,
+      "internalMainLinks": 13,
+      "flaggedCount": 1,
+      "flagged": [
+        {
+          "id": "meta-description",
+          "status": "warn",
+          "score": 80,
+          "title": "Meta Description Quality & Accuracy",
+          "summary": "Meta description is 196 chars and likely to truncate (~155–160 ideal).",
+          "evidence": [
+            "\"Chain-dependent HTTP requests with Angular’s httpResource and chain(). See how loading and errors propagate, why a 404 can show up as “Dependency error,” and how to recover the original HTTP error\""
+          ]
+        }
+      ],
+      "cannibalizationRisks": [],
+      "linkSuggestionsCount": 6
+    },
+    {
+      "url": "https://blog.alidevhub.com/post/turn-hackmd-notes-into-blog-drafts-with-signed-webhooks",
+      "title": "HackMD to Blog: Automate Drafts with Signed Webhooks",
+      "pageType": "article",
+      "mainContainerTag": "article",
+      "overallScore": 94,
+      "riskLabel": "Low Derank Risk",
+      "proseWords": 1546,
+      "codeBlocks": 6,
+      "images": 1,
+      "externalLinks": 16,
+      "internalMainLinks": 22,
+      "flaggedCount": 0,
+      "flagged": [],
+      "cannibalizationRisks": [],
+      "linkSuggestionsCount": 1
+    },
+    {
+      "url": "https://blog.alidevhub.com/post/angulars-reactive-revolution-signals-and-the-new-resource-paradigm",
+      "title": "Angular Signals and Resource APIs Explained | AliDevHub",
+      "pageType": "article",
+      "mainContainerTag": "article",
+      "overallScore": 93,
+      "riskLabel": "Low Derank Risk",
+      "proseWords": 994,
+      "codeBlocks": 5,
+      "images": 0,
+      "externalLinks": 2,
+      "internalMainLinks": 0,
+      "flaggedCount": 1,
+      "flagged": [
+        {
+          "id": "ai-cliche-density",
+          "status": "warn",
+          "score": 82,
+          "title": "AI Filler & Unedited Cliché Phrasing",
+          "summary": "Found 1 sentence(s) with common unedited LLM cliché phrasing (~1.0 per 1k words).",
+          "evidence": [
+            "[Seamlessly / leverage / robust / cutting-edge cluster] \"Scenario: You have a cartItems signal that automatically calculates totalPrice , but you also need the ability to manually adjust the total when applying cus...\""
+          ]
+        }
+      ],
+      "cannibalizationRisks": [],
+      "linkSuggestionsCount": 6
+    },
+    {
+      "url": "https://blog.alidevhub.com/post/git-worktree-complete-guide",
+      "title": "Git Worktree Guide: Commands and Workflows | AliDevHub",
+      "pageType": "article",
+      "mainContainerTag": "article",
+      "overallScore": 94,
+      "riskLabel": "Low Derank Risk",
+      "proseWords": 323,
+      "codeBlocks": 22,
+      "images": 0,
+      "externalLinks": 1,
+      "internalMainLinks": 0,
+      "flaggedCount": 0,
+      "flagged": [],
+      "cannibalizationRisks": [],
+      "linkSuggestionsCount": 1
+    },
+    {
+      "url": "https://blog.alidevhub.com/post/angular-22s-new-service-decorator-what-changed-and-why-it-matters",
+      "title": "Angular 22 @Service vs @Injectable Explained | AliDevHub",
+      "pageType": "article",
+      "mainContainerTag": "article",
+      "overallScore": 92,
+      "riskLabel": "Low Derank Risk",
+      "proseWords": 289,
+      "codeBlocks": 2,
+      "images": 0,
+      "externalLinks": 1,
+      "internalMainLinks": 0,
+      "flaggedCount": 1,
+      "flagged": [
+        {
+          "id": "content-depth",
+          "status": "warn",
+          "score": 68,
+          "title": "Main Content Depth & Boilerplate Ratio",
+          "summary": "Light main prose (289 words). Helpful articles usually provide fuller context or examples.",
+          "evidence": [
+            "Container inspected: <article>",
+            "Prose words: 289 (+ 71 code words across 2 code blocks)",
+            "Total page words: 594 (Main content share: 61%)"
+          ]
+        }
+      ],
+      "cannibalizationRisks": [],
+      "linkSuggestionsCount": 6
+    },
+    {
+      "url": "https://blog.alidevhub.com/post/cli-ai-coding-agents-2026-deep-comparison",
+      "title": "12 CLI AI Coding Agents Compared for 2026 | AliDevHub",
+      "pageType": "article",
+      "mainContainerTag": "article",
+      "overallScore": 93,
+      "riskLabel": "Low Derank Risk",
+      "proseWords": 857,
+      "codeBlocks": 12,
+      "images": 0,
+      "externalLinks": 31,
+      "internalMainLinks": 0,
+      "flaggedCount": 1,
+      "flagged": [
+        {
+          "id": "template-repetition",
+          "status": "warn",
+          "score": 72,
+          "title": "Repetitive / Programmatic Template Patterns",
+          "summary": "Detected repetitive structural patterns: \"qwen code alibaba...\" used 3 times.",
+          "evidence": [
+            "\"qwen code alibaba...\" used 3 times"
+          ]
+        }
+      ],
+      "cannibalizationRisks": [],
+      "linkSuggestionsCount": 2
+    },
+    {
+      "url": "https://blog.alidevhub.com/post/angular-rxresource-patterns-worth-knowing",
+      "title": "Angular rxResource(): 3 Patterns with RxJS | AliDevHub",
+      "pageType": "article",
+      "mainContainerTag": "article",
+      "overallScore": 94,
+      "riskLabel": "Low Derank Risk",
+      "proseWords": 603,
+      "codeBlocks": 13,
+      "images": 6,
+      "externalLinks": 6,
+      "internalMainLinks": 0,
+      "flaggedCount": 2,
+      "flagged": [
+        {
+          "id": "image-alt-hygiene",
+          "status": "warn",
+          "score": 81,
+          "title": "Image Alt Text & Descriptive Filenames",
+          "summary": "1 image(s) missing descriptive alt text",
+          "evidence": [
+            "Content images inspected: 6",
+            "Missing alt: SJIxfCwzfg.png"
+          ]
+        },
+        {
+          "id": "cwv-page-experience",
+          "status": "warn",
+          "score": 78,
+          "title": "Core Web Vitals & Page Experience",
+          "summary": "6 image(s) missing width/height or aspect-ratio (CLS risk)",
+          "evidence": [
+            "Static HTML mode (live LCP/CLS unavailable outside browser tab)",
+            "Missing dimensions: SJIxfCwzfg.png, SJIxfCwzfg.png, Twitter%20%2F%20X-000000, LinkedIn-0A66C2"
+          ]
+        }
+      ],
+      "cannibalizationRisks": [
+        {
+          "title": "Angular httpResource() 4 Patterns Worth Knowing",
+          "url": "https://blog.alidevhub.com/post/angular-httpresource-4-patterns-worth-knowing",
+          "overlapPct": 50,
+          "sharedTerms": [
+            "angular",
+            "patterns",
+            "worth",
+            "knowing"
+          ]
+        },
+        {
+          "title": "Angular resource() Patterns Worth Knowing",
+          "url": "https://blog.alidevhub.com/post/angular-resource-patterns-worth-knowing",
+          "overlapPct": 50,
+          "sharedTerms": [
+            "angular",
+            "patterns",
+            "worth",
+            "knowing"
+          ]
+        }
+      ],
+      "linkSuggestionsCount": 6
+    },
+    {
+      "url": "https://blog.alidevhub.com/post/running-angular-react-vue-svelte-qwik-and-solid-in-one-nx-monorepo",
+      "title": "Angular, React, Vue and More in One Nx Monorepo | AliDevHub",
+      "pageType": "article",
+      "mainContainerTag": "article",
+      "overallScore": 93,
+      "riskLabel": "Low Derank Risk",
+      "proseWords": 287,
+      "codeBlocks": 16,
+      "images": 1,
+      "externalLinks": 6,
+      "internalMainLinks": 0,
+      "flaggedCount": 1,
+      "flagged": [
+        {
+          "id": "template-repetition",
+          "status": "warn",
+          "score": 72,
+          "title": "Repetitive / Programmatic Template Patterns",
+          "summary": "Detected repetitive structural patterns: \"now let s...\" used 3 times.",
+          "evidence": [
+            "\"now let s...\" used 3 times"
+          ]
+        }
+      ],
+      "cannibalizationRisks": [],
+      "linkSuggestionsCount": 6
+    },
+    {
+      "url": "https://blog.alidevhub.com/post/angular-hydration-and-incremental-hydration",
+      "title": "Angular Hydration vs Incremental Hydration | AliDevHub",
+      "pageType": "article",
+      "mainContainerTag": "article",
+      "overallScore": 94,
+      "riskLabel": "Low Derank Risk",
+      "proseWords": 730,
+      "codeBlocks": 5,
+      "images": 0,
+      "externalLinks": 6,
+      "internalMainLinks": 0,
+      "flaggedCount": 0,
+      "flagged": [],
+      "cannibalizationRisks": [],
+      "linkSuggestionsCount": 6
+    },
+    {
+      "url": "https://blog.alidevhub.com/post/ai-model-comparison-2026-claude-chatgpt-gemini-grok-nemotron-super-and-sonar",
+      "title": "AI Models 2026: Claude, ChatGPT, Gemini, Grok | AliDevHub",
+      "pageType": "article",
+      "mainContainerTag": "article",
+      "overallScore": 96,
+      "riskLabel": "Low Derank Risk",
+      "proseWords": 750,
+      "codeBlocks": 0,
+      "images": 0,
+      "externalLinks": 3,
+      "internalMainLinks": 0,
+      "flaggedCount": 0,
+      "flagged": [],
+      "cannibalizationRisks": [],
+      "linkSuggestionsCount": 1
+    },
+    {
+      "url": "https://blog.alidevhub.com/post/build-a-zero-cost-personal-dashboard",
+      "title": "Zero-Cost Dashboard: HackMD + Netlify Functions | AliDevHub",
+      "pageType": "article",
+      "mainContainerTag": "article",
+      "overallScore": 95,
+      "riskLabel": "Low Derank Risk",
+      "proseWords": 1118,
+      "codeBlocks": 33,
+      "images": 0,
+      "externalLinks": 8,
+      "internalMainLinks": 28,
+      "flaggedCount": 0,
+      "flagged": [],
+      "cannibalizationRisks": [],
+      "linkSuggestionsCount": 2
+    },
+    {
+      "url": "https://blog.alidevhub.com/post/angular-httpresource-4-patterns-worth-knowing",
+      "title": "Angular httpResource(): 4 Practical Patterns | AliDevHub",
+      "pageType": "article",
+      "mainContainerTag": "article",
+      "overallScore": 93,
+      "riskLabel": "Low Derank Risk",
+      "proseWords": 612,
+      "codeBlocks": 22,
+      "images": 2,
+      "externalLinks": 5,
+      "internalMainLinks": 0,
+      "flaggedCount": 2,
+      "flagged": [
+        {
+          "id": "image-alt-hygiene",
+          "status": "warn",
+          "score": 66,
+          "title": "Image Alt Text & Descriptive Filenames",
+          "summary": "2 image(s) missing descriptive alt text",
+          "evidence": [
+            "Content images inspected: 2",
+            "Missing alt: 1*0LS3Gh9vaXoDuaQH99N2zw.png, 1*JDWjI8rCkF83Umj3syGHBw.png"
+          ]
+        },
+        {
+          "id": "cwv-page-experience",
+          "status": "warn",
+          "score": 84,
+          "title": "Core Web Vitals & Page Experience",
+          "summary": "2 image(s) missing width/height or aspect-ratio (CLS risk)",
+          "evidence": [
+            "Static HTML mode (live LCP/CLS unavailable outside browser tab)",
+            "Missing dimensions: 1*0LS3Gh9vaXoDuaQH99N2zw.png, 1*JDWjI8rCkF83Umj3syGHBw.png"
+          ]
+        }
+      ],
+      "cannibalizationRisks": [
+        {
+          "title": "Angular rxResource() Patterns Worth Knowing",
+          "url": "https://blog.alidevhub.com/post/angular-rxresource-patterns-worth-knowing",
+          "overlapPct": 50,
+          "sharedTerms": [
+            "angular",
+            "patterns",
+            "worth",
+            "knowing"
+          ]
+        },
+        {
+          "title": "Angular resource() Patterns Worth Knowing",
+          "url": "https://blog.alidevhub.com/post/angular-resource-patterns-worth-knowing",
+          "overlapPct": 50,
+          "sharedTerms": [
+            "angular",
+            "patterns",
+            "worth",
+            "knowing"
+          ]
+        }
+      ],
+      "linkSuggestionsCount": 6
+    },
+    {
+      "url": "https://blog.alidevhub.com/post/httpresource-and-beyond-text-blob-and-arraybuffer",
+      "title": "Angular httpResource: text, blob, arrayBuffer | AliDevHub",
+      "pageType": "article",
+      "mainContainerTag": "article",
+      "overallScore": 91,
+      "riskLabel": "Needs Human Polish",
+      "proseWords": 759,
+      "codeBlocks": 9,
+      "images": 4,
+      "externalLinks": 10,
+      "internalMainLinks": 0,
+      "flaggedCount": 3,
+      "flagged": [
+        {
+          "id": "template-repetition",
+          "status": "warn",
+          "score": 72,
+          "title": "Repetitive / Programmatic Template Patterns",
+          "summary": "Detected repetitive structural patterns: \"in html then...\" used 3 times.",
+          "evidence": [
+            "\"in html then...\" used 3 times"
+          ]
+        },
+        {
+          "id": "image-alt-hygiene",
+          "status": "fail",
+          "score": 56,
+          "title": "Image Alt Text & Descriptive Filenames",
+          "summary": "4 image(s) missing descriptive alt text",
+          "evidence": [
+            "Content images inspected: 4",
+            "Missing alt: 1*iM8UnPFD7mmRTHcIiYGdrA.png, 1*7d_NglYgObOy7EAgQCItmw.png, 1*OYPQRAHI8EEHJl8lWHH5vw.png, 1*BBqt_Uf3JvHbllLqfJPC2w.png"
+          ]
+        },
+        {
+          "id": "cwv-page-experience",
+          "status": "warn",
+          "score": 78,
+          "title": "Core Web Vitals & Page Experience",
+          "summary": "4 image(s) missing width/height or aspect-ratio (CLS risk)",
+          "evidence": [
+            "Static HTML mode (live LCP/CLS unavailable outside browser tab)",
+            "Missing dimensions: 1*iM8UnPFD7mmRTHcIiYGdrA.png, 1*7d_NglYgObOy7EAgQCItmw.png, 1*OYPQRAHI8EEHJl8lWHH5vw.png, 1*BBqt_Uf3JvHbllLqfJPC2w.png"
+          ]
+        }
+      ],
+      "cannibalizationRisks": [],
+      "linkSuggestionsCount": 6
+    },
+    {
+      "url": "https://blog.alidevhub.com/post/angular-resource-patterns-worth-knowing",
+      "title": "Angular resource(): 6 Practical Patterns | AliDevHub",
+      "pageType": "article",
+      "mainContainerTag": "article",
+      "overallScore": 93,
+      "riskLabel": "Needs Human Polish",
+      "proseWords": 1478,
+      "codeBlocks": 28,
+      "images": 5,
+      "externalLinks": 9,
+      "internalMainLinks": 0,
+      "flaggedCount": 2,
+      "flagged": [
+        {
+          "id": "image-alt-hygiene",
+          "status": "fail",
+          "score": 56,
+          "title": "Image Alt Text & Descriptive Filenames",
+          "summary": "5 image(s) missing descriptive alt text",
+          "evidence": [
+            "Content images inspected: 5",
+            "Missing alt: 1*kbOfDuM7i84BllF7Dw8UqA.jpeg, 1*zKdCs4-rUCiiBJxy5B8stQ.jpeg, 1*PjD37yRu6L1QCGsS1gCuFQ.jpeg, 1*Z2C7rn9kvZ0wAsi_6aZ3Zg.jpeg, 1*hCR55uzoLmuHJnMMyI8NHQ.jpeg"
+          ]
+        },
+        {
+          "id": "cwv-page-experience",
+          "status": "warn",
+          "score": 78,
+          "title": "Core Web Vitals & Page Experience",
+          "summary": "5 image(s) missing width/height or aspect-ratio (CLS risk)",
+          "evidence": [
+            "Static HTML mode (live LCP/CLS unavailable outside browser tab)",
+            "Missing dimensions: 1*kbOfDuM7i84BllF7Dw8UqA.jpeg, 1*zKdCs4-rUCiiBJxy5B8stQ.jpeg, 1*PjD37yRu6L1QCGsS1gCuFQ.jpeg, 1*Z2C7rn9kvZ0wAsi_6aZ3Zg.jpeg"
+          ]
+        }
+      ],
+      "cannibalizationRisks": [
+        {
+          "title": "Angular rxResource() Patterns Worth Knowing",
+          "url": "https://blog.alidevhub.com/post/angular-rxresource-patterns-worth-knowing",
+          "overlapPct": 50,
+          "sharedTerms": [
+            "angular",
+            "patterns",
+            "worth",
+            "knowing"
+          ]
+        },
+        {
+          "title": "Angular httpResource() 4 Patterns Worth Knowing",
+          "url": "https://blog.alidevhub.com/post/angular-httpresource-4-patterns-worth-knowing",
+          "overlapPct": 50,
+          "sharedTerms": [
+            "angular",
+            "patterns",
+            "worth",
+            "knowing"
+          ]
+        }
+      ],
+      "linkSuggestionsCount": 6
+    }
+  ]
+}

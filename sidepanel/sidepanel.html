@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="auto">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>Google Quality &amp; Anti-Slop Auditor</title>
+  <link rel="stylesheet" href="sidepanel.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-row">
+      <div class="brand">
+        <svg class="brand-mark" viewBox="0 0 40 40" width="32" height="32" aria-hidden="true">
+          <polygon points="0,0 32,0 40,8 40,40 0,40" fill="#0a0a0f" stroke="#2a2a3a" stroke-width="1.5"/>
+          <path d="M20 7 L9 32 M20 7 L31 32" stroke="#00f3ff" stroke-width="4" stroke-linecap="round"/>
+          <line x1="12" y1="24" x2="28" y2="24" stroke="#ff00ff" stroke-width="3.5" stroke-linecap="round"/>
+        </svg>
+        <div class="brand-meta">
+          <h1 class="brand-title">SEO Quality &amp; Anti-Slop</h1>
+          <p id="active-url" class="brand-url">Waiting for active tab...</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button type="button" id="btn-open-guide" class="btn-icon" title="Open interactive visual guide">Guide ?</button>
+        <button type="button" id="btn-open-settings" class="btn-icon" title="Prompt &amp; AI settings" aria-label="Open settings">⚙</button>
+        <button type="button" id="btn-audit" class="btn-primary">Audit</button>
+      </div>
+    </div>
+
+    <div class="toolbar-row">
+      <div class="toolbar-left">
+        <button type="button" id="btn-theme" class="btn-ghost" title="Switch theme">Theme: Auto</button>
+        <button type="button" id="btn-clear-highlights" class="btn-ghost" hidden>Clear highlights</button>
+      </div>
+      <div class="toolbar-buttons">
+        <button type="button" id="btn-export" class="btn-ghost" disabled>Copy MD Report</button>
+        <button type="button" id="btn-copy-all-prompt" class="btn-ghost" disabled>Copy All Prompt</button>
+        <button type="button" id="btn-ai-review" class="btn-ghost" disabled>AI Review</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section id="status-banner" class="notice" aria-live="polite" hidden></section>
+
+    <section id="scorecard" class="scorecard" aria-labelledby="score-heading" hidden>
+      <div class="score-ring-wrap">
+        <div id="score-value" class="score-number">--</div>
+        <div class="score-caption">Alignment</div>
+        <div id="score-delta" class="score-delta" hidden></div>
+      </div>
+      <div class="score-details">
+        <div class="score-header">
+          <h2 id="score-heading" class="visually-hidden">Audit Score Summary</h2>
+          <span id="risk-badge" class="badge badge-info">Pending</span>
+          <span id="page-type-badge" class="badge badge-neutral">Page</span>
+        </div>
+        <p id="risk-summary" class="risk-summary"></p>
+        <div id="quick-metrics" class="metrics-grid"></div>
+      </div>
+    </section>
+
+    <p class="caveat">
+      <strong>Note:</strong> Measures observable signals mapped to Google Search Central &amp; Quality Rater docs. SpamBrain weights are proprietary.
+      <a id="caveat-guide-link" href="#">Visual Guide ↗</a>
+    </p>
+
+    <div class="tablist" role="tablist" aria-label="Audit views">
+      <button type="button" role="tab" class="tab-btn" id="tab-all" data-tab="all" aria-selected="true">All Checks</button>
+      <button type="button" role="tab" class="tab-btn" id="tab-issues" data-tab="issues" aria-selected="false">Issues (<span id="issues-count">0</span>)</button>
+      <button type="button" role="tab" class="tab-btn" id="tab-site" data-tab="site" aria-selected="false">Site &amp; Links</button>
+      <button type="button" role="tab" class="tab-btn" id="tab-history" data-tab="history" aria-selected="false">History</button>
+      <button type="button" role="tab" class="tab-btn" id="tab-docs" data-tab="docs" aria-selected="false">2026 Docs</button>
+    </div>
+
+    <div id="panel-checks" role="tabpanel" aria-labelledby="tab-all" tabindex="0">
+      <section id="ai-review-card" class="ai-card" hidden></section>
+
+      <section class="accordion" aria-labelledby="checks-heading">
+        <div class="section-bar">
+          <h2 id="checks-heading" class="section-title">Rule-by-Rule Audit</h2>
+          <button type="button" id="btn-toggle-all" class="btn-ghost" commandfor="checks-list" command="--toggle-all" aria-expanded="false">
+            <span class="expand-text">Expand all</span>
+            <span class="collapse-text">Collapse all</span>
+          </button>
+        </div>
+        <div id="checks-list" class="accordion-list"></div>
+      </section>
+    </div>
+
+    <div id="panel-site" role="tabpanel" aria-labelledby="tab-site" hidden>
+      <section class="panel-section" aria-labelledby="site-heading">
+        <div class="section-bar">
+          <h2 id="site-heading" class="section-title">Site-Wide Scan &amp; Deep Post Audit</h2>
+          <div class="toolbar-buttons">
+            <button type="button" id="btn-scan-site" class="btn-ghost">Scan Feed</button>
+            <button type="button" id="btn-deep-audit" class="btn-primary">Deep Audit (10 Posts)</button>
+          </div>
+        </div>
+        <p class="muted-text">
+          Inspects <code>/feed.xml</code> or <code>/sitemap.xml</code> for scaled content spikes, audits up to 10 recent posts by score, and finds internal linking or cannibalization opportunities (<a href="https://developers.google.com/search/docs/essentials/spam-policies#scaled-content" target="_blank" rel="noopener noreferrer">Scaled Content Abuse ↗</a>).
+        </p>
+        <div id="site-results" class="stack"></div>
+        <div id="deep-audit-results" class="stack"></div>
+        <div id="internal-links-results" class="stack"></div>
+      </section>
+    </div>
+
+    <div id="panel-history" role="tabpanel" aria-labelledby="tab-history" hidden>
+      <section class="panel-section" aria-labelledby="history-heading">
+        <div class="section-bar">
+          <h2 id="history-heading" class="section-title">Before / After Score History</h2>
+          <button type="button" id="btn-clear-history" class="btn-ghost">Clear History</button>
+        </div>
+        <p class="muted-text">Saved locally in <code>chrome.storage.local</code> per URL so you can verify score improvements after editing.</p>
+        <div id="history-list" class="stack"></div>
+      </section>
+    </div>
+
+    <div id="panel-docs" role="tabpanel" aria-labelledby="tab-docs" hidden>
+      <section class="panel-section" aria-labelledby="docs-heading">
+        <h2 id="docs-heading" class="section-title">Verified 2026 Google Updates &amp; References</h2>
+        <div id="timeline-list" class="stack"></div>
+        <h3 class="subsection-title">Official Documentation Map</h3>
+        <div id="docs-catalog-list" class="stack"></div>
+      </section>
+    </div>
+  </main>
+
+  <dialog id="settings-dialog" closedby="any" aria-labelledby="settings-title">
+    <form id="settings-form" method="dialog" class="settings-form">
+      <div class="dialog-header">
+        <h2 id="settings-title" class="section-title">Extension &amp; Prompt Settings</h2>
+        <button type="submit" formnovalidate value="cancel" class="btn-ghost" aria-label="Close settings">Close ✕</button>
+      </div>
+
+      <fieldset class="fieldset">
+        <legend>Automation &amp; Theme</legend>
+        <div class="checkbox-row">
+          <input type="checkbox" id="opt-auto-audit" name="autoAudit">
+          <label for="opt-auto-audit">Auto-audit when switching or loading tabs</label>
+        </div>
+        <div class="field">
+          <label for="opt-theme">Color Theme</label>
+          <select id="opt-theme" name="theme">
+            <option value="auto">Auto (Follow System)</option>
+            <option value="dark">AliDevHub Dark (Cyberpunk Neon-Noir)</option>
+            <option value="light">AliDevHub Light</option>
+          </select>
+        </div>
+      </fieldset>
+
+      <fieldset class="fieldset">
+        <legend>Enhancement Prompt Options</legend>
+        <div class="field">
+          <label for="opt-tone">Target Audience / Tone</label>
+          <select id="opt-tone" name="promptTone">
+            <option value="technical">Technical / Engineering</option>
+            <option value="tutorial">Tutorial / Step-by-Step</option>
+            <option value="general">General Reader</option>
+          </select>
+        </div>
+        <div class="checkbox-row">
+          <input type="checkbox" id="opt-include-content" name="promptIncludeContent">
+          <label for="opt-include-content">Include extracted page text &amp; headings in copied prompts</label>
+        </div>
+        <div class="field">
+          <label for="opt-max-chars">Max Extracted Content Length</label>
+          <select id="opt-max-chars" name="promptMaxChars">
+            <option value="3000">3,000 characters (Compact)</option>
+            <option value="6000">6,000 characters (Balanced)</option>
+            <option value="12000">12,000 characters (Full Post)</option>
+          </select>
+        </div>
+      </fieldset>
+
+      <fieldset class="fieldset">
+        <legend>Optional AI Semantic Reviewer (BYO Key)</legend>
+        <div class="field">
+          <label for="opt-ai-provider">Provider</label>
+          <select id="opt-ai-provider" name="aiProvider">
+            <option value="gemini">Google Gemini API</option>
+            <option value="openai">OpenAI API</option>
+            <option value="deepseek">DeepSeek API</option>
+            <option value="zai">Z.ai (GLM)</option>
+            <option value="claude">Anthropic Claude API</option>
+            <option value="opper">Opper AI</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="opt-ai-model">Model ID</label>
+          <input type="text" id="opt-ai-model" name="aiModel" placeholder="gemini-2.5-flash" autocorrect="off" autocapitalize="none" spellcheck="false">
+        </div>
+        <div class="field">
+          <label for="opt-ai-key">API Key (stored locally in Chrome only)</label>
+          <div class="password-row">
+            <input type="password" id="opt-ai-key" name="aiApiKey" aria-describedby="ai-key-help" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false">
+            <button type="button" id="btn-toggle-key" class="btn-ghost" aria-pressed="false" aria-label="Show API key">Show</button>
+          </div>
+          <span id="ai-key-help" class="hint">Keys are saved per provider in Chrome local storage and sent only to your selected provider.</span>
+        </div>
+        <div class="field">
+          <label for="opt-ai-endpoint">Custom Endpoint URL (optional)</label>
+          <input type="url" id="opt-ai-endpoint" name="aiEndpointOverride" placeholder="Leave blank for default provider endpoint" autocorrect="off" autocapitalize="none" spellcheck="false">
+          <span class="hint">Optional override (e.g., Z.ai Coding Plan: <code>https://api.z.ai/api/coding/paas/v4/chat/completions</code>).</span>
+        </div>
+        <div id="ai-test-status" class="notice" role="status" aria-live="polite" hidden></div>
+      </fieldset>
+
+      <div class="dialog-actions">
+        <button type="button" id="btn-clear-ai-key" class="btn-ghost">Clear Key</button>
+        <button type="button" id="btn-test-ai" class="btn-ghost">Test Connection</button>
+        <button type="submit" value="save" class="btn-primary">Save Settings</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script type="module" src="sidepanel.js"></script>
+</body>
+</html>
