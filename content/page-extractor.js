@@ -232,6 +232,11 @@
   }
 
   async function extractPageSnapshot() {
+    await clearHighlights();
+    for (const stale of document.querySelectorAll(`[${AUDIT_ATTR}]`)) {
+      stale.removeAttribute(AUDIT_ATTR);
+    }
+
     let nextId = 1;
     const assignId = (el) => {
       let existing = el.getAttribute(AUDIT_ATTR);

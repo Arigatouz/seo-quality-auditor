@@ -15,18 +15,23 @@ import {
   saveSettings,
   recordAuditResult,
   getAllHistory,
-  clearAllHistory
+  clearHistoryForUrl,
+  clearAllHistory,
+  normalizeUrlKey
 } from '../shared/history-store.js';
 
 const activeUrlEl = document.getElementById('active-url');
 const btnAudit = document.getElementById('btn-audit');
 const btnOpenGuide = document.getElementById('btn-open-guide');
+const btnOpenFeatures = document.getElementById('btn-open-features');
 const btnOpenSettings = document.getElementById('btn-open-settings');
 const btnTheme = document.getElementById('btn-theme');
+const btnClearAudit = document.getElementById('btn-clear-audit');
 const btnClearHighlights = document.getElementById('btn-clear-highlights');
 const btnExport = document.getElementById('btn-export');
 const btnCopyAllPrompt = document.getElementById('btn-copy-all-prompt');
 const btnAiReview = document.getElementById('btn-ai-review');
+const btnClearReaudit = document.getElementById('btn-clear-reaudit');
 const caveatGuideLink = document.getElementById('caveat-guide-link');
 
 const statusBanner = document.getElementById('status-banner');
@@ -151,15 +156,64 @@ async function ensureExtractorInjected(tabId) {
   });
 }
 
-async function runPageAudit() {
-  setStatusNotice('');
+async function clearCurrentAudit({
+  clearHighlights = true,
+  clearSite = false,
+  clearUrlHistory = false,
+  statusMessage = ''
+} = {}) {
+  currentAudit = null;
+  currentSnapshot = null;
+
+  scorecardEl.hidden = true;
+  scoreDeltaEl.hidden = true;
+  scoreValueEl.textContent = '--';
+  riskSummaryEl.textContent = '';
+  quickMetricsEl.replaceChildren();
   aiReviewCard.hidden = true;
+  aiReviewCard.replaceChildren();
+  checksListEl.replaceChildren();
+  issuesCountEl.textContent = '0';
+  syncToggleAllButton();
+
+  btnExport.disabled = true;
+  btnCopyAllPrompt.disabled = true;
+  btnAiReview.disabled = true;
+  btnClearAudit.disabled = true;
+  btnClearReaudit.disabled = true;
+  btnAudit.textContent = 'Audit';
+
+  if (clearSite) {
+    cachedSiteScan = null;
+    siteResultsEl.replaceChildren();
+    deepAuditResultsEl.replaceChildren();
+    internalLinksResultsEl.replaceChildren();
+  }
+
+  if (clearHighlights) {
+    await clearPageHighlights();
+  } else {
+    btnClearHighlights.hidden = true;
+  }
+
+  if (clearUrlHistory && currentTabUrl) {
+    await clearHistoryForUrl(currentTabUrl);
+    await renderHistoryTab();
+  }
+
+  setStatusNotice(statusMessage);
+}
+
+async function runPageAudit({ clearPreviousHistory = false } = {}) {
   btnAudit.disabled = true;
-  btnAudit.textContent = 'Auditing...';
+  btnClearAudit.disabled = true;
+  btnClearReaudit.disabled = true;
+  btnAudit.textContent = clearPreviousHistory ? 'Re-auditing...' : 'Auditing...';
 
   try {
     const tab = await getActiveTab();
     if (!tab) {
+      await clearCurrentAudit({ clearHighlights: false, clearSite: clearPreviousHistory });
       setStatusNotice('No active browser tab found.', true);
       return;
     }
@@ -169,9 +223,16 @@ async function runPageAudit() {
     activeUrlEl.textContent = currentTabUrl || 'Unknown URL';
 
     if (!isInspectableUrl(currentTabUrl)) {
+      await clearCurrentAudit({ clearHighlights: false, clearSite: true });
       setStatusNotice('Open an http:// or https:// webpage (such as blog.alidevhub.com) to audit it.', false);
       return;
     }
+
+    await clearCurrentAudit({
+      clearHighlights: true,
+      clearSite: clearPreviousHistory,
+      clearUrlHistory: clearPreviousHistory
+    });
 
     await ensureExtractorInjected(tab.id);
     const results = await chrome.scripting.executeScript({
@@ -195,12 +256,17 @@ async function runPageAudit() {
     btnExport.disabled = false;
     btnCopyAllPrompt.disabled = false;
     btnAiReview.disabled = false;
+    btnClearAudit.disabled = false;
+    btnClearReaudit.disabled = false;
   } catch (err) {
     console.error('Audit failed:', err);
     setStatusNotice(`Could not audit this tab: ${err.message}`, true);
   } finally {
     btnAudit.disabled = false;
-    btnAudit.textContent = 'Audit';
+    btnAudit.textContent = currentAudit ? 'Re-audit' : 'Audit';
+    const hasAudit = Boolean(currentAudit);
+    btnClearAudit.disabled = !hasAudit;
+    btnClearReaudit.disabled = !hasAudit;
   }
 }
 
@@ -472,7 +538,7 @@ async function handleRunAiReview() {
   if (!currentAudit || !currentSnapshot) return;
   const provider = settings?.aiProvider || 'gemini';
   const cfg = getProviderConfig(provider);
-  const apiKey = settings?.aiKeysByProvider?.[provider] || settings?.aiApiKey || '';
+  const apiKey = settings?.aiKeysByProvider?.[provider] ?? (settings?.aiProvider === provider ? settings?.aiApiKey || '' : '');
   if (!apiKey) {
     setStatusNotice(`Enter an API key for ${cfg.label} in Settings (⚙) to run AI Semantic Review.`);
     syncSettingsFormUI();
@@ -485,11 +551,13 @@ async function handleRunAiReview() {
   setStatusNotice('');
 
   try {
+    const savedModel = settings?.aiModelsByProvider?.[provider];
+    const savedEndpoint = settings?.aiEndpointsByProvider?.[provider];
     const review = await runSemanticReview({
       provider,
       apiKey,
-      model: settings?.aiModelsByProvider?.[provider] || settings?.aiModel || cfg.defaultModel,
-      endpointOverride: settings?.aiEndpointsByProvider?.[provider] || settings?.aiEndpointOverride || '',
+      model: savedModel || cfg.defaultModel,
+      endpointOverride: savedEndpoint ?? (settings?.aiProvider === provider ? settings?.aiEndpointOverride || '' : ''),
       audit: currentAudit,
       snapshot: currentSnapshot
     });
@@ -544,7 +612,9 @@ function renderAiReviewCard(review) {
     ul.className = 'evidence-list';
     for (const s of review.rewriteSuggestions) {
       const li = document.createElement('li');
-      li.textContent = `${s.target} -> ${s.suggestion}`;
+      li.textContent = typeof s === 'string'
+        ? s
+        : [s?.target, s?.suggestion].filter(Boolean).join(' -> ');
       ul.appendChild(li);
     }
     aiReviewCard.append(lbl, ul);
@@ -957,13 +1027,26 @@ function syncSettingsFormUI() {
   loadProviderInputs(optAiProvider.value);
 }
 
-btnAudit.addEventListener('click', runPageAudit);
+btnAudit.addEventListener('click', () => runPageAudit());
+btnClearAudit.addEventListener('click', () => {
+  void clearCurrentAudit({
+    clearHighlights: true,
+    clearSite: true,
+    statusMessage: 'Audit cleared. Click Audit to run a fresh check.'
+  });
+});
+btnClearReaudit.addEventListener('click', () => runPageAudit({ clearPreviousHistory: true }));
 btnClearHighlights.addEventListener('click', clearPageHighlights);
 btnScanSite.addEventListener('click', () => runSiteScan(false));
 btnDeepAudit.addEventListener('click', () => runSiteScan(true));
 btnAiReview.addEventListener('click', handleRunAiReview);
 
 btnOpenGuide.addEventListener('click', () => openVisualGuide());
+if (btnOpenFeatures) {
+  btnOpenFeatures.addEventListener('click', async () => {
+    await chrome.tabs.create({ url: chrome.runtime.getURL('docs/features.html') });
+  });
+}
 caveatGuideLink.addEventListener('click', (e) => {
   e.preventDefault();
   openVisualGuide('scorecard');
@@ -1090,15 +1173,31 @@ for (const btn of tabButtons) {
   btn.addEventListener('click', () => switchTab(btn.dataset.tab));
 }
 
+async function handleTabContextChanged(message) {
+  currentTabId = message.tabId;
+  currentTabUrl = message.url || '';
+  activeUrlEl.textContent = currentTabUrl || 'Waiting for active tab...';
+  btnClearHighlights.hidden = true;
+
+  if (message.autoAudit && isInspectableUrl(currentTabUrl)) {
+    await runPageAudit();
+    return;
+  }
+
+  if (currentAudit && normalizeUrlKey(currentTabUrl) !== normalizeUrlKey(currentAudit.url)) {
+    await clearCurrentAudit({
+      clearHighlights: false,
+      clearSite: true,
+      statusMessage: isInspectableUrl(currentTabUrl)
+        ? 'Tab changed. Click Audit to inspect this page.'
+        : ''
+    });
+  }
+}
+
 chrome.runtime.onMessage.addListener((message) => {
   if (message.type === 'TAB_CONTEXT_CHANGED') {
-    currentTabId = message.tabId;
-    currentTabUrl = message.url || '';
-    activeUrlEl.textContent = currentTabUrl || 'Waiting for active tab...';
-    btnClearHighlights.hidden = true;
-    if (message.autoAudit && isInspectableUrl(currentTabUrl)) {
-      runPageAudit();
-    }
+    void handleTabContextChanged(message);
   }
 });
 

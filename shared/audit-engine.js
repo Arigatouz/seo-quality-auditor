@@ -1273,8 +1273,11 @@ export function buildEnhancementPrompt(audit, snapshot = null, options = {}) {
   } else {
     lines.push(`## Dedicated Issues to Fix (${targetChecks.length})`);
     targetChecks.forEach((check, idx) => {
+      const statusLabel = (check.status || 'info').toUpperCase();
+      const scoreLabel = check.score ?? '--';
+      const fixText = check.howToHumanize || check.recommendation || '';
       lines.push('');
-      lines.push(`### ${idx + 1}. [${check.status.toUpperCase()}] ${check.title} (${check.score}/100)`);
+      lines.push(`### ${idx + 1}. [${statusLabel}] ${check.title} (${scoreLabel}/100)`);
       lines.push(`- Problem detected: ${check.summary}`);
       if (check.evidence?.length) {
         lines.push('- Specific evidence from the page:');
@@ -1282,9 +1285,13 @@ export function buildEnhancementPrompt(audit, snapshot = null, options = {}) {
           lines.push(`  - ${ev}`);
         }
       }
-      lines.push(`- Required improvement: ${check.howToHumanize}`);
-      lines.push(`- Google rule (${check.docRef.docTitle} — ${check.docRef.section}): "${check.docRef.quote}"`);
-      lines.push(`- Official reference: ${check.docRef.url}`);
+      if (fixText) {
+        lines.push(`- Required improvement: ${fixText}`);
+      }
+      if (check.docRef) {
+        lines.push(`- Google rule (${check.docRef.docTitle} — ${check.docRef.section}): "${check.docRef.quote}"`);
+        lines.push(`- Official reference: ${check.docRef.url}`);
+      }
     });
     lines.push('');
   }

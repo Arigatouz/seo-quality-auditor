@@ -115,6 +115,16 @@ export async function getAllHistory() {
     });
 }
 
+export async function clearHistoryForUrl(rawUrl) {
+  const key = normalizeUrlKey(rawUrl);
+  if (!key) return;
+  const { [HISTORY_KEY]: map = {} } = await chrome.storage.local.get(HISTORY_KEY);
+  if (key in map) {
+    delete map[key];
+    await chrome.storage.local.set({ [HISTORY_KEY]: map });
+  }
+}
+
 export async function clearAllHistory() {
   await chrome.storage.local.remove(HISTORY_KEY);
 }

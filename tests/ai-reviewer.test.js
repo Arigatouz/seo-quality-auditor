@@ -182,3 +182,58 @@ test('testProviderConnection checks each provider and surfaces HTTP errors clear
     );
   });
 });
+
+test('extractJsonObject handles <think> tags, trailing commas, surrounding prose with braces, and reasoning fallback', () => {
+  const withThinkAndBraces = [
+    '<think>Consider css { color: red } and evaluate first.</think>',
+    'Sure, here is the review:',
+    '```json',
+    '{ "informationGainScore": 85, "verdict": "Good depth", "eeatStrengths": ["Logs"], }',
+    '```',
+    'Hope {that} helps!'
+  ].join('\n');
+  const parsed = extractJsonObject(withThinkAndBraces);
+  assert.equal(parsed.informationGainScore, 85);
+  assert.equal(parsed.verdict, 'Good depth');
+
+  const fromReasoning = extractJsonObject('', '{"ok":true}');
+  assert.deepEqual(fromReasoning, { ok: true });
+});
+
+test('runSemanticReview handles Gemini thought parts, Z.ai reasoning_content, and length truncation clearly', async () => {
+  // Gemini returning thought part first and JSON text part second
+  await withMockFetch(async () => new Response(
+    JSON.stringify({
+      candidates: [{
+        content: {
+          parts: [
+            { thought: true, text: 'Let me think about {foo}...' },
+            { text: JSON.stringify(SAMPLE_REVIEW_JSON) }
+          ]
+        }
+      }]
+    }),
+    { status: 200 }
+  ), async () => {
+    const res = await runSemanticReview({
+      provider: 'gemini',
+      apiKey: 'AIza-test',
+      audit: SAMPLE_AUDIT,
+      snapshot: SAMPLE_SNAPSHOT
+    });
+    assert.equal(res.informationGainScore, 88);
+  });
+
+  // OpenAI-compat truncated at max tokens surfaces clear finish_reason error
+  await withMockFetch(async () => new Response(
+    JSON.stringify({
+      choices: [{ finish_reason: 'length', message: { content: '{"informationGainScore": 88' } }]
+    }),
+    { status: 200 }
+  ), async () => {
+    await assert.rejects(
+      () => runSemanticReview({ provider: 'zai', apiKey: 'key-zai', audit: SAMPLE_AUDIT, snapshot: SAMPLE_SNAPSHOT }),
+      /truncated at token limit \(length\)/
+    );
+  });
+});

@@ -31,12 +31,14 @@
     <div class="toolbar-row">
       <div class="toolbar-left">
         <button type="button" id="btn-theme" class="btn-ghost" title="Switch theme">Theme: Auto</button>
+        <button type="button" id="btn-clear-audit" class="btn-ghost" title="Clear current audit results and page highlights" disabled>Clear</button>
         <button type="button" id="btn-clear-highlights" class="btn-ghost" hidden>Clear highlights</button>
       </div>
       <div class="toolbar-buttons">
         <button type="button" id="btn-export" class="btn-ghost" disabled>Copy MD Report</button>
         <button type="button" id="btn-copy-all-prompt" class="btn-ghost" disabled>Copy All Prompt</button>
         <button type="button" id="btn-ai-review" class="btn-ghost" disabled>AI Review</button>
+        <button type="button" id="btn-clear-reaudit" class="btn-ghost" title="Clear old audit + URL baseline history and run a fresh audit" disabled>Clear &amp; Re-audit</button>
       </div>
     </div>
   </header>
@@ -120,7 +122,10 @@
 
     <div id="panel-docs" role="tabpanel" aria-labelledby="tab-docs" hidden>
       <section class="panel-section" aria-labelledby="docs-heading">
-        <h2 id="docs-heading" class="section-title">Verified 2026 Google Updates &amp; References</h2>
+        <div class="section-bar">
+          <h2 id="docs-heading" class="section-title">Verified 2026 Google Updates &amp; References</h2>
+          <button type="button" id="btn-open-features" class="btn-ghost">Features &amp; How-To ↗</button>
+        </div>
         <div id="timeline-list" class="stack"></div>
         <h3 class="subsection-title">Official Documentation Map</h3>
         <div id="docs-catalog-list" class="stack"></div>
