@@ -1,0 +1,674 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import DualScorecardDemo from '../components/DualScorecardDemo.astro';
+import WalkthroughPlayer from '../components/WalkthroughPlayer.astro';
+import ScreenshotShowcase from '../components/ScreenshotShowcase.astro';
+import {
+  FAQ_ITEMS,
+  FEATURE_GROUPS,
+  PERMISSIONS,
+  SITE_META,
+  withBase
+} from '../data/site';
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: FAQ_ITEMS.map((item) => ({
+    '@type': 'Question',
+    name: item.q,
+    acceptedAnswer: {
+      '@type': 'Answer',
+      text: item.a
+    }
+  }))
+};
+
+const accentBadgeMap = {
+  cyan: 'badge-info',
+  magenta: 'badge-mag',
+  mint: 'badge-pass',
+  yellow: 'badge-warn'
+} as const;
+---
+
+<BaseLayout
+  title="SEO Quality & Anti-Slop Auditor | Chrome Side Panel Extension"
+  description="Audit webpages and site feeds locally in Chrome. Score 16 Search SEO rules separately from 6 Human Voice anti-slop rules with live SERP preview."
+  canonicalPath=""
+  jsonLd={faqSchema}
+>
+  <!-- Hero -->
+  <section class="hero section">
+    <div class="container hero-grid">
+      <div class="hero-copy">
+        <div class="hero-kicker-row">
+          <span class="badge badge-info">CHROME MV3 · v{SITE_META.version}</span>
+          <span class="badge badge-pass">50 / 50 TESTS PASSING</span>
+          <span class="badge">MIT OPEN SOURCE</span>
+        </div>
+
+        <h1>
+          Passing SEO tags can still hide <span class="accent-crimson">lifeless AI slop.</span>
+        </h1>
+
+        <p class="lead">
+          I built this Chrome Side Panel extension after watching AI-drafted blog posts hit 96 on
+          metadata while sounding like vendor press releases. Audit any webpage, local preview, or
+          site feed locally in under 5ms with zero tracking.
+        </p>
+
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#demo">Watch 6m Live Walkthrough</a>
+          <a class="btn btn-secondary" href="#install">Install in Chrome / Brave</a>
+          <a
+            class="btn btn-secondary"
+            href={SITE_META.repoUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            View Source on GitHub ↗
+          </a>
+        </div>
+
+        <dl class="hero-metrics" aria-label="Core extension numbers">
+          <div>
+            <dt>Rulesets</dt>
+            <dd>16 SEO + 6 Voice</dd>
+          </div>
+          <div>
+            <dt>Local Speed</dt>
+            <dd>&lt;5ms Engine</dd>
+          </div>
+          <div>
+            <dt>Citations</dt>
+            <dd>26 Google Docs</dd>
+          </div>
+          <div>
+            <dt>Telemetry</dt>
+            <dd>Zero Servers</dd>
+          </div>
+        </dl>
+      </div>
+
+      <div class="hero-demo">
+        <DualScorecardDemo />
+      </div>
+    </div>
+  </section>
+
+  <!-- Live Narrated Walkthrough Video -->
+  <section id="demo" class="section section-alt">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">REAL EXTENSION IN ACTION</p>
+        <h2>Watch every feature recorded live in Chrome</h2>
+        <p class="lead">
+          No slide decks or mockups. Watch the actual Side Panel audit a real draft, click Spotlight
+          to highlight headings on the webpage, edit a 600px SERP snippet live, run the
+          quote-verified AI Critic, and deep-audit a site feed. Click any chapter pill below to jump
+          directly to that workflow.
+        </p>
+      </div>
+
+      <WalkthroughPlayer />
+    </div>
+  </section>
+
+  <!-- 12 Features Grouped by Workflow Stage -->
+  <section id="features" class="section">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">12 DETERMINISTIC &amp; AI-ASSISTED TOOLS</p>
+        <h2>Built for engineers and writers who ship on the web</h2>
+        <p class="lead">
+          Every check maps to a verifiable measurement or an official{' '}
+          <a
+            href="https://developers.google.com/search/docs/fundamentals/creating-helpful-content"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Google Search Central
+          </a>{' '}
+          citation, never opaque black-box scores.
+        </p>
+      </div>
+
+      <div class="stage-stack">
+        {FEATURE_GROUPS.map((group) => (
+          <div class="feature-group">
+            <div class="group-header">
+              <span class="eyebrow">{group.stage}</span>
+              <h3>{group.heading}</h3>
+              <p>{group.intro}</p>
+            </div>
+
+            <div class="feature-grid">
+              {group.items.map((feat) => (
+                <article class="feature-card">
+                  <div class="feature-card-top">
+                    <span class={`badge ${accentBadgeMap[feat.accent]}`}>FEATURE {feat.num}</span>
+                    <span class="where-chip">{feat.where}</span>
+                  </div>
+                  <h4>{feat.title}</h4>
+                  <p class="feature-summary">{feat.summary}</p>
+                  <p class="feature-proof">{feat.proof}</p>
+                </article>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Interactive Screenshots Gallery -->
+  <section id="screens" class="section section-alt">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">BUNDLED OFFLINE HANDBOOK &amp; VISUALIZERS</p>
+        <h2>Inspect the Visual Tour, SEO Mindmap, and Pipeline</h2>
+        <p class="lead">
+          Every copy of the extension bundles three interactive documentation tabs offline: a
+          split-browser playground with Agent Spec (<code>llms.txt</code>) export, a pan-and-zoom
+          rules mindmap, and an 8-step Mermaid execution pipeline.
+        </p>
+      </div>
+
+      <ScreenshotShowcase />
+    </div>
+  </section>
+
+  <!-- Install Steps & Permissions Transparency -->
+  <section id="install" class="section">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">10-SECOND SETUP · CHROME 116+, BRAVE, EDGE &amp; ARC</p>
+        <h2>Install locally or load unpacked from GitHub</h2>
+        <p class="lead">
+          Built on{' '}
+          <a
+            href="https://developer.chrome.com/docs/extensions/develop/migrate/what-is-mv3"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Chrome Manifest V3
+          </a>{' '}
+          with zero install-time <code>&lt;all_urls&gt;</code> host warnings. Clone the repository
+          or grab the store package and audit your first draft in seconds.
+        </p>
+      </div>
+
+      <div class="install-grid">
+        <article class="surface-card step-card">
+          <span class="step-num">01</span>
+          <h3>Get the Extension Folder</h3>
+          <p>
+            Clone the open-source repository (or download a packaged release ZIP from GitHub) on
+            macOS, Windows, or Linux.
+          </p>
+          <pre><code>git clone {SITE_META.repoUrl}.git
+cd {SITE_META.repoName}
+node --test tests/*.test.js evals/*.test.mjs</code></pre>
+        </article>
+
+        <article class="surface-card step-card">
+          <span class="step-num">02</span>
+          <h3>Load in Chrome or Brave</h3>
+          <p>
+            Open <code>chrome://extensions</code> (or <code>brave://extensions</code>), toggle{' '}
+            <strong>Developer mode</strong> on, click <strong>Load unpacked</strong>, and select the
+            repository folder. Pin the neon lens icon to your toolbar.
+          </p>
+        </article>
+
+        <article class="surface-card step-card">
+          <span class="step-num">03</span>
+          <h3>Open Any Page &amp; Click Audit</h3>
+          <p>
+            Visit any live article, staging URL, or <code>localhost</code> dev server. Click the
+            neon lens icon to open the Side Panel and hit <strong>Audit</strong> to inspect both
+            Search SEO and Human Voice in under 5ms.
+          </p>
+        </article>
+      </div>
+
+      <!-- Least-Privilege Permissions Table -->
+      <div class="perms-block surface-card">
+        <div class="perms-head">
+          <div>
+            <p class="eyebrow">LEAST-PRIVILEGE MANIFEST V3</p>
+            <h3>Exact permissions and why each one exists</h3>
+          </div>
+          <a class="btn btn-secondary btn-sm" href={withBase('privacy/')}>
+            Read Full Privacy Policy →
+          </a>
+        </div>
+
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Permission</th>
+                <th scope="col">Scope</th>
+                <th scope="col">Purpose</th>
+              </tr>
+            </thead>
+            <tbody>
+              {PERMISSIONS.map((perm) => (
+                <tr>
+                  <td><code>{perm.name}</code></td>
+                  <td><span class="scope-pill">{perm.scope}</span></td>
+                  <td>{perm.why}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section id="faq" class="section section-alt">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">QUESTIONS &amp; TRADE-OFFS</p>
+        <h2>Straight answers before you install</h2>
+      </div>
+
+      <div class="faq-list">
+        {FAQ_ITEMS.map((item, idx) => (
+          <details class="faq-item" open={idx === 0}>
+            <summary>{item.q}</summary>
+            <p>{item.a}</p>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Final CTA -->
+  <section class="section">
+    <div class="container">
+      <div class="cta-banner">
+        <div>
+          <span class="badge badge-pass">FREE · MIT LICENSE · ZERO TRACKING</span>
+          <h2>Publish technical work that sounds like a real human built it.</h2>
+          <p>
+            Star the repo, inspect every rule in plain ES modules, or file an issue if you hit a
+            false positive on your stack.
+          </p>
+        </div>
+        <div class="cta-actions">
+          <a
+            class="btn btn-primary"
+            href={SITE_META.repoUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Open on GitHub ↗
+          </a>
+          <a class="btn btn-secondary" href={withBase('privacy/')}>
+            Privacy Policy
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .section-alt {
+    background: color-mix(in srgb, var(--bg-surface) 58%, transparent);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+
+  /* Hero */
+  .hero {
+    padding-top: 3rem;
+  }
+
+  .hero-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 2.5rem;
+    align-items: center;
+  }
+
+  @media (min-width: 1024px) {
+    .hero-grid {
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 3rem;
+    }
+  }
+
+  .hero-copy,
+  .hero-demo {
+    min-width: 0;
+  }
+
+  .hero-kicker-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .accent-crimson {
+    color: var(--crimson);
+  }
+
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 1.75rem;
+  }
+
+  .hero-metrics {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.75rem;
+    margin: 2rem 0 0;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border);
+  }
+
+  @media (min-width: 640px) {
+    .hero-metrics {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
+
+  .hero-metrics dt {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  .hero-metrics dd {
+    margin: 0.25rem 0 0;
+    font-family: var(--font-display);
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+
+  /* Feature Stages */
+  .stage-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 3rem;
+  }
+
+  .group-header {
+    max-width: 720px;
+    margin-bottom: 1.25rem;
+  }
+
+  .group-header h3 {
+    font-size: 1.5rem;
+    margin-bottom: 0.45rem;
+  }
+
+  .group-header p {
+    margin: 0;
+    color: var(--text-secondary);
+  }
+
+  .feature-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+
+  @media (min-width: 768px) {
+    .feature-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  .feature-card {
+    background: var(--bg-surface);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 1.35rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+    min-width: 0;
+    transition: border-color 150ms ease;
+  }
+
+  .feature-card:hover {
+    border-color: var(--border-bright);
+  }
+
+  .feature-card-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .where-chip {
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    color: var(--text-muted);
+  }
+
+  .feature-card h4 {
+    margin: 0.15rem 0 0;
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+    color: var(--text-primary);
+  }
+
+  .feature-summary {
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: 0.95rem;
+  }
+
+  .feature-proof {
+    margin: auto 0 0;
+    padding-top: 0.65rem;
+    border-top: 1px dashed var(--border);
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--pass-fg);
+  }
+
+  /* Install & Permissions */
+  .install-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+    margin-bottom: 2rem;
+  }
+
+  @media (min-width: 900px) {
+    .install-grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  .step-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    min-width: 0;
+  }
+
+  .step-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    border-radius: var(--radius-sm);
+    background: var(--cyan);
+    color: var(--brand-contrast);
+    font-family: var(--font-mono);
+    font-weight: 700;
+    font-size: 0.95rem;
+  }
+
+  .step-card p {
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: 0.94rem;
+  }
+
+  .step-card pre {
+    margin: 0.35rem 0 0;
+    padding: 0.85rem;
+    border-radius: var(--radius-sm);
+    background: var(--bg-canvas);
+    border: 1px solid var(--border);
+    overflow-x: auto;
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    color: var(--cyan);
+    line-height: 1.55;
+  }
+
+  .step-card code {
+    font-family: var(--font-mono);
+    font-size: 0.86em;
+  }
+
+  .perms-block {
+    padding: 1.5rem;
+  }
+
+  .perms-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .table-scroll {
+    overflow-x: auto;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.92rem;
+  }
+
+  th,
+  td {
+    text-align: left;
+    padding: 0.75rem 0.85rem;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+
+  th {
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+    background: var(--bg-card);
+  }
+
+  td code {
+    font-family: var(--font-mono);
+    font-size: 0.84rem;
+    color: var(--cyan);
+  }
+
+  .scope-pill {
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    color: var(--text-secondary);
+    white-space: nowrap;
+  }
+
+  /* FAQ */
+  .faq-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    max-width: 900px;
+  }
+
+  .faq-item {
+    background: var(--bg-surface);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 1.1rem 1.25rem;
+  }
+
+  .faq-item summary {
+    font-family: var(--font-display);
+    font-size: 1.08rem;
+    font-weight: 700;
+    cursor: pointer;
+    list-style: none;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .faq-item summary::after {
+    content: '+';
+    font-family: var(--font-mono);
+    font-size: 1.25rem;
+    color: var(--cyan);
+    flex-shrink: 0;
+  }
+
+  .faq-item[open] summary::after {
+    content: '-';
+  }
+
+  .faq-item p {
+    margin: 0.85rem 0 0;
+    color: var(--text-secondary);
+    font-size: 0.96rem;
+  }
+
+  /* CTA Banner */
+  .cta-banner {
+    background: var(--bg-surface);
+    border: 1.5px solid var(--cyan);
+    border-radius: var(--radius-lg);
+    padding: 2rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    box-shadow: var(--glow-cyan);
+  }
+
+  .cta-banner h2 {
+    margin-top: 0.75rem;
+    font-size: clamp(1.45rem, 2.5vw, 2rem);
+  }
+
+  .cta-banner p {
+    margin: 0.6rem 0 0;
+    color: var(--text-secondary);
+    max-width: 620px;
+  }
+
+  .cta-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+</style>

@@ -1,0 +1,145 @@
+---
+import { SCREENSHOTS } from '../data/site';
+---
+
+<div class="shot-showcase">
+  <div class="shot-tabs" role="tablist" aria-label="Extension interface screenshots">
+    {SCREENSHOTS.map((shot, idx) => (
+      <button
+        type="button"
+        role="tab"
+        id={`shot-tab-${shot.id}`}
+        class={`shot-tab ${idx === 0 ? 'is-active' : ''}`}
+        aria-selected={idx === 0 ? 'true' : 'false'}
+        aria-controls={`shot-panel-${shot.id}`}
+        data-shot-index={idx}
+      >
+        {shot.tabLabel}
+      </button>
+    ))}
+  </div>
+
+  <div class="shot-panels">
+    {SCREENSHOTS.map((shot, idx) => (
+      <figure
+        id={`shot-panel-${shot.id}`}
+        role="tabpanel"
+        aria-labelledby={`shot-tab-${shot.id}`}
+        class="shot-panel"
+        hidden={idx !== 0}
+      >
+        <div class="shot-img-wrap">
+          <img
+            src={shot.src}
+            alt={shot.alt}
+            width="1280"
+            height="800"
+            loading={idx === 0 ? 'eager' : 'lazy'}
+            decoding="async"
+          />
+        </div>
+        <figcaption class="shot-caption">
+          <strong>{shot.title}</strong>
+          <p>{shot.caption}</p>
+        </figcaption>
+      </figure>
+    ))}
+  </div>
+</div>
+
+<script is:inline>
+  (() => {
+    const tabs = Array.from(document.querySelectorAll('.shot-tab'));
+    const panels = Array.from(document.querySelectorAll('.shot-panel'));
+    if (!tabs.length) return;
+
+    function select(idx) {
+      tabs.forEach((t, i) => {
+        const active = i === idx;
+        t.classList.toggle('is-active', active);
+        t.setAttribute('aria-selected', String(active));
+      });
+      panels.forEach((p, i) => {
+        p.hidden = i !== idx;
+      });
+    }
+
+    tabs.forEach((t, idx) => {
+      t.addEventListener('click', () => select(idx));
+    });
+  })();
+</script>
+
+<style>
+  .shot-showcase {
+    background: var(--bg-surface);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+  }
+
+  .shot-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    padding: 0.875rem 1rem;
+    background: var(--bg-card);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .shot-tab {
+    padding: 0.5rem 0.9rem;
+    border-radius: var(--radius-sm);
+    border: 1.5px solid var(--border);
+    background: var(--bg-surface);
+    color: var(--text-secondary);
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .shot-tab.is-active {
+    border-color: var(--cyan);
+    background: var(--info-bg);
+    color: var(--info-fg);
+  }
+
+  .shot-panel {
+    margin: 0;
+  }
+
+  .shot-panel[hidden] {
+    display: none;
+  }
+
+  .shot-img-wrap {
+    background: #070810;
+    padding: 1rem;
+  }
+
+  .shot-img-wrap img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border);
+  }
+
+  .shot-caption {
+    padding: 1rem 1.25rem 1.25rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .shot-caption strong {
+    font-family: var(--font-display);
+    font-size: 1.05rem;
+    color: var(--text-primary);
+  }
+
+  .shot-caption p {
+    margin: 0.35rem 0 0;
+    color: var(--text-secondary);
+    font-size: 0.94rem;
+  }
+</style>

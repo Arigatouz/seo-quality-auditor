@@ -1,0 +1,126 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE_META, withBase } from '../data/site';
+---
+
+<BaseLayout
+  title="Privacy Policy | SEO Quality & Anti-Slop Auditor"
+  description="Local-first privacy policy for SEO Quality & Anti-Slop Auditor: zero developer telemetry, on-device storage, least-privilege activeTab access, and opt-in BYO-key AI."
+  canonicalPath="privacy/"
+>
+  <section class="section">
+    <div class="container privacy-wrap">
+      <p class="eyebrow">CHROME WEB STORE &amp; FIREFOX ADD-ONS DISCLOSURE</p>
+      <h1>Privacy Policy</h1>
+      <p class="lead">
+        <strong>SEO Quality &amp; Anti-Slop Auditor</strong> is a local-first browser extension
+        built by {SITE_META.author}. Effective date: December 2026 (v{SITE_META.version}).
+      </p>
+
+      <div class="policy-stack">
+        <article class="surface-card">
+          <h2>1. Zero Developer Telemetry or Servers</h2>
+          <p>
+            The extension contains no analytics, ads, tracking scripts, crash reporters, or remote
+            developer backends. We never collect, view, log, store, or sell your browsing history,
+            draft text, or audit scores.
+          </p>
+        </article>
+
+        <article class="surface-card">
+          <h2>2. Strictly On-Device Storage</h2>
+          <p>
+            Theme preferences, voice calibration settings, before/after audit score history (up to
+            30 URLs and 10 snapshots per URL), and optional user-supplied API keys stay strictly on
+            your device using <code>chrome.storage.local</code>. When you enable{' '}
+            <strong>Session-only API keys</strong> in Settings, API keys are stored in{' '}
+            <code>chrome.storage.session</code> and cleared automatically when your browser closes.
+          </p>
+        </article>
+
+        <article class="surface-card">
+          <h2>3. On-Demand, Least-Privilege Site Access</h2>
+          <p>
+            Core page audits run via <code>activeTab</code> strictly when you click the toolbar
+            icon. Site-wide feed/sitemap scans and tab-switched audits request optional host
+            permission strictly for the specific origin you choose. All site scanner requests
+            enforce same-origin SSRF pinning with cookies omitted (<code>credentials: 'omit'</code>
+            ), a 10-second timeout, and a 2 MB response cap.
+          </p>
+        </article>
+
+        <article class="surface-card">
+          <h2>4. Optional AI Review (User-Initiated Only)</h2>
+          <p>
+            Deterministic 16-rule Search SEO audits, 6-rule Human Voice checks, Workbench
+            re-scoring, and zero-key <strong>Chrome Built-in AI</strong> (<code>LanguageModel</code>{' '}
+            API) run 100% locally on your device with zero network transmission.
+          </p>
+          <p>
+            If you explicitly configure a cloud bring-your-own-key provider (Google Gemini, OpenAI,
+            DeepSeek, Z.ai, Anthropic Claude, Opper AI, or a custom HTTPS / localhost endpoint),
+            confirm the in-UI consent dialog, and click <strong>AI Review</strong>, the extension
+            sends the active tab's URL, headings, and up to 4,800 characters of extracted text
+            directly from your browser to that provider under that provider's privacy policy.
+          </p>
+        </article>
+
+        <article class="surface-card">
+          <h2>5. Data Deletion &amp; Contact</h2>
+          <p>
+            You can wipe stored URL history, clear individual API keys, or remove all local
+            extension data at any time from the Side Panel (<strong>History -&gt; Clear History</strong>,{' '}
+            <strong>Settings -&gt; Clear Key</strong>) or by uninstalling the extension. Questions
+            or security reports can be opened on{' '}
+            <a href={SITE_META.repoUrl} target="_blank" rel="noopener noreferrer">
+              GitHub ({SITE_META.repoOwner}/{SITE_META.repoName}) ↗
+            </a>
+            .
+          </p>
+        </article>
+      </div>
+
+      <div class="policy-back">
+        <a class="btn btn-secondary" href={withBase('')}>← Back to Product Overview</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .privacy-wrap {
+    max-width: 860px;
+  }
+
+  .policy-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    margin-top: 2rem;
+  }
+
+  .policy-stack h2 {
+    font-size: 1.25rem;
+    margin-bottom: 0.65rem;
+    color: var(--cyan);
+  }
+
+  .policy-stack p {
+    margin: 0 0 0.75rem;
+    color: var(--text-secondary);
+  }
+
+  .policy-stack p:last-child {
+    margin-bottom: 0;
+  }
+
+  .policy-stack code {
+    font-family: var(--font-mono);
+    font-size: 0.86em;
+    color: var(--text-primary);
+  }
+
+  .policy-back {
+    margin-top: 2rem;
+  }
+</style>

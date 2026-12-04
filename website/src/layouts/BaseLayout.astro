@@ -1,0 +1,238 @@
+---
+import '../styles/global.css';
+import { SITE_META, withBase } from '../data/site';
+
+interface Props {
+  title: string;
+  description: string;
+  canonicalPath?: string;
+  jsonLd?: Record<string, unknown> | readonly Record<string, unknown>[];
+}
+
+const {
+  title,
+  description,
+  canonicalPath = '',
+  jsonLd
+} = Astro.props;
+
+const canonicalUrl = new URL(canonicalPath.replace(/^\/+/, ''), SITE_META.siteUrl).href;
+const ogImageUrl = new URL('media/video-poster.jpg', SITE_META.siteUrl).href;
+const currentPath = Astro.url.pathname;
+
+const defaultSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: SITE_META.name,
+  applicationCategory: 'DeveloperApplication',
+  operatingSystem: 'Chrome, Brave, Edge, Arc, Chromium',
+  softwareVersion: SITE_META.version,
+  datePublished: '2026-12-01',
+  dateModified: '2026-12-04',
+  license: 'https://opensource.org/licenses/MIT',
+  offers: {
+    '@type': 'Offer',
+    price: '0',
+    priceCurrency: 'USD'
+  },
+  url: SITE_META.siteUrl,
+  description,
+  author: {
+    '@type': 'Person',
+    name: SITE_META.author,
+    url: SITE_META.authorUrl
+  }
+};
+
+const schemas = jsonLd
+  ? Array.isArray(jsonLd)
+    ? [defaultSchema, ...jsonLd]
+    : [defaultSchema, jsonLd]
+  : [defaultSchema];
+---
+
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="author" content={SITE_META.author} />
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="icon" type="image/png" href={withBase('images/icon-128.png')} />
+
+    <!-- Open Graph / Social -->
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl} />
+
+    <!-- Fonts matching extension design tokens -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap"
+    />
+
+    {schemas.map((schema) => (
+      <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+    ))}
+
+    <script is:inline>
+      (() => {
+        try {
+          const saved = localStorage.getItem('seo-auditor-theme');
+          if (saved === 'light' || saved === 'dark') {
+            document.documentElement.dataset.theme = saved;
+          }
+        } catch {
+          // Ignore storage restrictions
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="brand-link" href={withBase('')}>
+          <svg viewBox="0 0 48 48" width="38" height="38" aria-hidden="true">
+            <path
+              d="M 8 3 L 36 3 L 45 12 L 45 40 Q 45 45 40 45 L 8 45 Q 3 45 3 40 L 3 8 Q 3 3 8 3 Z"
+              fill="#0c0c16"
+              stroke="#2d324c"
+              stroke-width="1.8"
+            />
+            <line
+              x1="29.5"
+              y1="29.5"
+              x2="37.5"
+              y2="37.5"
+              stroke="#ff00ff"
+              stroke-width="4.2"
+              stroke-linecap="round"
+            />
+            <path
+              d="M 12.4 27.0 A 10.5 10.5 0 1 1 31.3 19.2"
+              fill="none"
+              stroke="#00f3ff"
+              stroke-width="3.4"
+              stroke-linecap="round"
+            />
+            <path
+              d="M 30.7 24.9 A 10.5 10.5 0 0 1 17.1 30.7"
+              fill="none"
+              stroke="#ff00ff"
+              stroke-width="3.4"
+              stroke-linecap="round"
+            />
+            <path
+              d="M 16.2 21.2 L 19.7 24.7 L 26.5 17.6"
+              fill="none"
+              stroke="#05ffa1"
+              stroke-width="3.2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+          <span>
+            <span class="brand-name">{SITE_META.name}</span>
+            <span class="brand-sub">CHROME MV3 SIDE PANEL · v{SITE_META.version}</span>
+          </span>
+        </a>
+
+        <nav class="nav-links" aria-label="Primary navigation">
+          <a href={withBase('#demo')}>Live Demo</a>
+          <a href={withBase('#features')}>12 Features</a>
+          <a href={withBase('#screens')}>Screenshots</a>
+          <a href={withBase('#install')}>Install</a>
+          <a href={withBase('#faq')}>FAQ</a>
+          <a
+            href={withBase('privacy/')}
+            aria-current={currentPath.includes('/privacy') ? 'page' : undefined}
+          >
+            Privacy
+          </a>
+        </nav>
+
+        <div class="header-actions">
+          <button
+            type="button"
+            id="theme-toggle-btn"
+            class="btn btn-secondary btn-sm"
+            aria-label="Toggle light and dark theme"
+          >
+            Light Mode
+          </button>
+          <a
+            class="btn btn-primary btn-sm"
+            href={SITE_META.repoUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            GitHub Repo ↗
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main-content">
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <div>
+          <strong>{SITE_META.name}</strong> · Built by{' '}
+          <a href={SITE_META.authorUrl} target="_blank" rel="noopener noreferrer">
+            {SITE_META.author}
+          </a>{' '}
+          · MIT Open Source · Updated <time datetime="2026-12-04">2026-12-04</time>.
+        </div>
+        <div class="footer-links">
+          <a href={withBase('')}>Home</a>
+          <a href={withBase('privacy/')}>Privacy Policy</a>
+          <a href={SITE_META.repoUrl} target="_blank" rel="noopener noreferrer">GitHub</a>
+          <a
+            href="https://developers.google.com/search/docs/fundamentals/creating-helpful-content"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Google Search Central ↗
+          </a>
+        </div>
+      </div>
+    </footer>
+
+    <script is:inline>
+      (() => {
+        const btn = document.getElementById('theme-toggle-btn');
+        if (!btn) return;
+        function syncLabel() {
+          const isLight = document.documentElement.dataset.theme === 'light';
+          btn.textContent = isLight ? 'Dark Mode' : 'Light Mode';
+          btn.setAttribute('aria-pressed', String(isLight));
+        }
+        syncLabel();
+        btn.addEventListener('click', () => {
+          const next = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
+          document.documentElement.dataset.theme = next;
+          try {
+            localStorage.setItem('seo-auditor-theme', next);
+          } catch {
+            // Ignore
+          }
+          syncLabel();
+        });
+      })();
+    </script>
+  </body>
+</html>

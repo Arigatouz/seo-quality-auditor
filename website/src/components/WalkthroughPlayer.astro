@@ -1,0 +1,174 @@
+---
+import { VIDEO_CHAPTERS, withBase } from '../data/site';
+---
+
+<div class="player-shell">
+  <div class="video-frame">
+    <video
+      id="walkthrough-video"
+      controls
+      preload="metadata"
+      playsinline
+      width="1280"
+      height="720"
+      poster={withBase('media/video-poster.jpg')}
+    >
+      <source src={withBase('media/walkthrough-demo.mp4')} type="video/mp4" />
+      Your browser does not support HTML5 video. You can{' '}
+      <a href={withBase('media/walkthrough-demo.mp4')}>download the walkthrough MP4 directly</a>.
+    </video>
+  </div>
+
+  <div class="chapter-bar">
+    <div class="chapter-bar-head">
+      <span class="chapter-kicker">JUMP TO ANY CHAPTER (6M 26S · NARRATED BY ALIG)</span>
+      <span id="active-chapter-readout" class="badge badge-info">00:00 · Intro: The Slop Gap</span>
+    </div>
+
+    <div class="chapter-grid" role="group" aria-label="Walkthrough video chapters">
+      {VIDEO_CHAPTERS.map((ch, idx) => (
+        <button
+          type="button"
+          class={`chapter-btn ${idx === 0 ? 'is-active' : ''}`}
+          data-seconds={ch.seconds}
+          data-label={`${ch.timeLabel} · ${ch.title}`}
+        >
+          <span class="ch-time">{ch.timeLabel}</span>
+          <span class="ch-title">{ch.title}</span>
+        </button>
+      ))}
+    </div>
+  </div>
+</div>
+
+<script is:inline>
+  (() => {
+    const video = document.getElementById('walkthrough-video');
+    const readout = document.getElementById('active-chapter-readout');
+    const buttons = Array.from(document.querySelectorAll('.chapter-btn'));
+    if (!video || buttons.length === 0) return;
+
+    function highlightChapter(currentSec) {
+      let activeIdx = 0;
+      for (let i = 0; i < buttons.length; i++) {
+        const s = Number(buttons[i].dataset.seconds || 0);
+        if (currentSec >= s - 0.15) activeIdx = i;
+      }
+      buttons.forEach((btn, idx) => {
+        btn.classList.toggle('is-active', idx === activeIdx);
+      });
+      if (readout && buttons[activeIdx]) {
+        readout.textContent = buttons[activeIdx].dataset.label || '';
+      }
+    }
+
+    for (const btn of buttons) {
+      btn.addEventListener('click', () => {
+        const sec = Number(btn.dataset.seconds || 0);
+        video.currentTime = sec;
+        highlightChapter(sec);
+        video.play().catch(() => {
+          // Ignore autoplay blocks if browser requires direct video click
+        });
+      });
+    }
+
+    video.addEventListener('timeupdate', () => {
+      highlightChapter(video.currentTime);
+    });
+  })();
+</script>
+
+<style>
+  .player-shell {
+    background: var(--bg-surface);
+    border: 1.5px solid var(--border-bright);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    box-shadow: var(--glow-cyan);
+  }
+
+  .video-frame {
+    background: #05060b;
+    aspect-ratio: 16 / 9;
+    width: 100%;
+    overflow: hidden;
+  }
+
+  .video-frame video {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .chapter-bar {
+    padding: 1.25rem;
+    border-top: 1px solid var(--border);
+    background: var(--bg-surface);
+  }
+
+  .chapter-bar-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+  }
+
+  .chapter-kicker {
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--text-secondary);
+  }
+
+  .chapter-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(205px, 1fr));
+    gap: 0.5rem;
+  }
+
+  .chapter-btn {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    text-align: left;
+    padding: 0.5rem 0.7rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background: var(--bg-card);
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: border-color 140ms ease, color 140ms ease, background-color 140ms ease;
+  }
+
+  .chapter-btn:hover {
+    border-color: var(--cyan);
+    color: var(--text-primary);
+  }
+
+  .chapter-btn.is-active {
+    border-color: var(--cyan);
+    background: var(--info-bg);
+    color: var(--text-primary);
+  }
+
+  .ch-time {
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: var(--cyan);
+    flex-shrink: 0;
+  }
+
+  .ch-title {
+    font-size: 0.82rem;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+</style>

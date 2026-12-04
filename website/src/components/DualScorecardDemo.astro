@@ -1,0 +1,461 @@
+---
+// Interactive Dual-Scorecard Demo matching the real Side Panel's Search SEO vs Human Voice comparison
+const RING_C = 2 * Math.PI * 36; // 226.19
+---
+
+<div class="score-demo" aria-label="Interactive Dual Scorecard comparison">
+  <div class="demo-topbar">
+    <div class="demo-dots" aria-hidden="true">
+      <span class="dot-red"></span>
+      <span class="dot-yellow"></span>
+      <span class="dot-green"></span>
+    </div>
+    <span class="demo-title">Side Panel · Live Dual-Score Preview</span>
+    <span id="demo-status-pill" class="badge badge-fail">Slop Gap: 32 pts</span>
+  </div>
+
+  <div class="demo-tabs" role="tablist" aria-label="Compare audited article drafts">
+    <button
+      type="button"
+      role="tab"
+      id="demo-tab-slop"
+      class="demo-tab is-active"
+      aria-selected="true"
+      data-preset="slop"
+    >
+      AI Brochure Draft (83 / 51)
+    </button>
+    <button
+      type="button"
+      role="tab"
+      id="demo-tab-builder"
+      class="demo-tab"
+      aria-selected="false"
+      data-preset="builder"
+    >
+      Edited Builder Post (93 / 96)
+    </button>
+  </div>
+
+  <div class="demo-rings">
+    <div class="ring-card">
+      <div class="ring-wrap">
+        <svg viewBox="0 0 88 88" width="96" height="96" aria-hidden="true">
+          <circle class="ring-track" cx="44" cy="44" r="36" />
+          <circle
+            id="demo-seo-arc"
+            class="ring-arc ring-seo"
+            cx="44"
+            cy="44"
+            r="36"
+            stroke-dasharray={RING_C.toFixed(2)}
+            stroke-dashoffset={(RING_C * (1 - 0.83)).toFixed(2)}
+          />
+        </svg>
+        <span id="demo-seo-num" class="ring-num ring-num-seo">83</span>
+      </div>
+      <div class="ring-label">Search SEO (16)</div>
+    </div>
+
+    <div class="ring-card">
+      <div class="ring-wrap">
+        <svg viewBox="0 0 88 88" width="96" height="96" aria-hidden="true">
+          <circle class="ring-track" cx="44" cy="44" r="36" />
+          <circle
+            id="demo-voice-arc"
+            class="ring-arc ring-voice"
+            cx="44"
+            cy="44"
+            r="36"
+            stroke-dasharray={RING_C.toFixed(2)}
+            stroke-dashoffset={(RING_C * (1 - 0.51)).toFixed(2)}
+          />
+        </svg>
+        <span id="demo-voice-num" class="ring-num ring-num-voice">51</span>
+      </div>
+      <div class="ring-label">Human Voice (6)</div>
+    </div>
+  </div>
+
+  <div class="pillar-grid" id="demo-pillars">
+    <div class="pillar-row">
+      <div class="pillar-meta">
+        <span>Content &amp; Originality</span>
+        <strong id="p-val-0">68</strong>
+      </div>
+      <div class="bar-track"><div id="p-bar-0" class="bar-fill bar-warn" style="width: 68%"></div></div>
+    </div>
+    <div class="pillar-row">
+      <div class="pillar-meta">
+        <span>E-E-A-T &amp; Provenance</span>
+        <strong id="p-val-1">96</strong>
+      </div>
+      <div class="bar-track"><div id="p-bar-1" class="bar-fill bar-cyan" style="width: 96%"></div></div>
+    </div>
+    <div class="pillar-row">
+      <div class="pillar-meta">
+        <span>Metadata &amp; Schema</span>
+        <strong id="p-val-2">84</strong>
+      </div>
+      <div class="bar-track"><div id="p-bar-2" class="bar-fill bar-cyan" style="width: 84%"></div></div>
+    </div>
+    <div class="pillar-row">
+      <div class="pillar-meta">
+        <span>Core Web Vitals &amp; UX</span>
+        <strong id="p-val-3">95</strong>
+      </div>
+      <div class="bar-track"><div id="p-bar-3" class="bar-fill bar-mint" style="width: 95%"></div></div>
+    </div>
+  </div>
+
+  <ul class="evidence-feed" id="demo-evidence" aria-live="polite">
+    <li class="ev-fail">
+      <span class="ev-tag">RISK</span>
+      <span>Roman-numeral textbook outline headings (&quot;I. Introduction: A New Dawn...&quot;)</span>
+    </li>
+    <li class="ev-fail">
+      <span class="ev-tag">RISK</span>
+      <span>5 hard LLM clichés and synthetic brochure intro with zero debugging friction</span>
+    </li>
+    <li class="ev-warn">
+      <span class="ev-tag">POLISH</span>
+      <span>Title renders at 712px (&gt;600px SERP limit) and image uses placeholder alt=&quot;image&quot;</span>
+    </li>
+  </ul>
+</div>
+
+<script is:inline>
+  (() => {
+    const C = 2 * Math.PI * 36;
+    const PRESETS = {
+      slop: {
+        seo: 83,
+        voice: 51,
+        pillText: 'Slop Gap: 32 pts',
+        pillCls: 'badge badge-fail',
+        voiceColor: 'var(--crimson)',
+        pillars: [
+          { val: 68, cls: 'bar-fill bar-warn' },
+          { val: 96, cls: 'bar-fill bar-cyan' },
+          { val: 84, cls: 'bar-fill bar-cyan' },
+          { val: 95, cls: 'bar-fill bar-mint' }
+        ],
+        evidence: [
+          { cls: 'ev-fail', tag: 'RISK', text: 'Roman-numeral textbook outline headings ("I. Introduction: A New Dawn...")' },
+          { cls: 'ev-fail', tag: 'RISK', text: '5 hard LLM clichés and synthetic brochure intro with zero debugging friction' },
+          { cls: 'ev-warn', tag: 'POLISH', text: 'Title renders at 712px (>600px SERP limit) and image uses placeholder alt="image"' }
+        ]
+      },
+      builder: {
+        seo: 93,
+        voice: 96,
+        pillText: '+45 Voice · Authentic',
+        pillCls: 'badge badge-pass',
+        voiceColor: 'var(--mint)',
+        pillars: [
+          { val: 95, cls: 'bar-fill bar-mint' },
+          { val: 98, cls: 'bar-fill bar-cyan' },
+          { val: 96, cls: 'bar-fill bar-cyan' },
+          { val: 96, cls: 'bar-fill bar-mint' }
+        ],
+        evidence: [
+          { cls: 'ev-pass', tag: 'PASS', text: 'Direct builder opening citing real Angular 19.2 HTTP 404 failure mode' },
+          { cls: 'ev-pass', tag: 'PASS', text: 'Varied sentence rhythm, typed error.cause code snippet, and clear trade-offs' },
+          { cls: 'ev-pass', tag: 'PASS', text: 'Title fits 401px / 600px SERP limit with measured 1280x800 image dimensions' }
+        ]
+      }
+    };
+
+    const tabs = Array.from(document.querySelectorAll('.demo-tab'));
+    const seoArc = document.getElementById('demo-seo-arc');
+    const voiceArc = document.getElementById('demo-voice-arc');
+    const seoNum = document.getElementById('demo-seo-num');
+    const voiceNum = document.getElementById('demo-voice-num');
+    const pill = document.getElementById('demo-status-pill');
+    const evList = document.getElementById('demo-evidence');
+
+    function applyPreset(key) {
+      const p = PRESETS[key];
+      if (!p) return;
+      for (const t of tabs) {
+        const active = t.dataset.preset === key;
+        t.classList.toggle('is-active', active);
+        t.setAttribute('aria-selected', String(active));
+      }
+      if (seoArc) seoArc.setAttribute('stroke-dashoffset', (C * (1 - p.seo / 100)).toFixed(2));
+      if (voiceArc) {
+        voiceArc.setAttribute('stroke-dashoffset', (C * (1 - p.voice / 100)).toFixed(2));
+        voiceArc.style.stroke = p.voiceColor;
+      }
+      if (seoNum) seoNum.textContent = String(p.seo);
+      if (voiceNum) {
+        voiceNum.textContent = String(p.voice);
+        voiceNum.style.color = p.voiceColor;
+      }
+      if (pill) {
+        pill.textContent = p.pillText;
+        pill.className = p.pillCls;
+      }
+      p.pillars.forEach((pl, idx) => {
+        const valEl = document.getElementById(`p-val-${idx}`);
+        const barEl = document.getElementById(`p-bar-${idx}`);
+        if (valEl) valEl.textContent = String(pl.val);
+        if (barEl) {
+          barEl.className = pl.cls;
+          barEl.style.width = `${pl.val}%`;
+        }
+      });
+      if (evList) {
+        evList.replaceChildren();
+        for (const item of p.evidence) {
+          const li = document.createElement('li');
+          li.className = item.cls;
+          const tag = document.createElement('span');
+          tag.className = 'ev-tag';
+          tag.textContent = item.tag;
+          const txt = document.createElement('span');
+          txt.textContent = item.text;
+          li.append(tag, txt);
+          evList.appendChild(li);
+        }
+      }
+    }
+
+    for (const tab of tabs) {
+      tab.addEventListener('click', () => applyPreset(tab.dataset.preset));
+    }
+  })();
+</script>
+
+<style>
+  .score-demo {
+    background: var(--bg-surface);
+    border: 1.5px solid var(--border-bright);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    box-shadow: var(--glow-cyan);
+  }
+
+  .demo-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.75rem 1rem;
+    background: var(--bg-card);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .demo-dots {
+    display: flex;
+    gap: 6px;
+  }
+
+  .demo-dots span {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+  }
+
+  .dot-red { background: var(--crimson); }
+  .dot-yellow { background: var(--yellow); }
+  .dot-green { background: var(--mint); }
+
+  .demo-title {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--text-secondary);
+    flex: 1;
+  }
+
+  .demo-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem;
+    padding: 0.875rem 1rem 0;
+  }
+
+  .demo-tab {
+    padding: 0.55rem 0.75rem;
+    border-radius: var(--radius-sm);
+    border: 1.5px solid var(--border);
+    background: var(--bg-card);
+    color: var(--text-secondary);
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: border-color 150ms ease, color 150ms ease, background-color 150ms ease;
+  }
+
+  .demo-tab.is-active {
+    border-color: var(--cyan);
+    background: var(--info-bg);
+    color: var(--info-fg);
+  }
+
+  .demo-rings {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+    padding: 1rem;
+  }
+
+  .ring-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 0.875rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.45rem;
+  }
+
+  .ring-wrap {
+    position: relative;
+    width: 96px;
+    height: 96px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .ring-wrap svg {
+    transform: rotate(-90deg);
+  }
+
+  .ring-track {
+    fill: none;
+    stroke: var(--border);
+    stroke-width: 7;
+  }
+
+  .ring-arc {
+    fill: none;
+    stroke-width: 7;
+    stroke-linecap: round;
+    transition: stroke-dashoffset 400ms cubic-bezier(0.16, 1, 0.3, 1), stroke 250ms ease;
+  }
+
+  .ring-seo { stroke: var(--cyan); }
+  .ring-voice { stroke: var(--crimson); }
+
+  .ring-num {
+    position: absolute;
+    font-family: var(--font-display);
+    font-size: 1.65rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ring-num-seo { color: var(--cyan); }
+  .ring-num-voice { color: var(--crimson); }
+
+  .ring-label {
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .pillar-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.625rem;
+    padding: 0 1rem 1rem;
+  }
+
+  .pillar-row {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 0.55rem 0.7rem;
+  }
+
+  .pillar-meta {
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--text-secondary);
+    margin-bottom: 0.35rem;
+  }
+
+  .pillar-meta strong {
+    color: var(--text-primary);
+  }
+
+  .bar-track {
+    height: 6px;
+    border-radius: 99px;
+    background: var(--bg-canvas);
+    overflow: hidden;
+  }
+
+  .bar-fill {
+    height: 100%;
+    border-radius: 99px;
+    transition: width 350ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .bar-cyan { background: var(--cyan); }
+  .bar-mint { background: var(--mint); }
+  .bar-warn { background: var(--yellow); }
+
+  .evidence-feed {
+    list-style: none;
+    margin: 0;
+    padding: 0 1rem 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .evidence-feed li {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.55rem;
+    padding: 0.55rem 0.75rem;
+    border-radius: var(--radius-sm);
+    font-size: 0.83rem;
+    line-height: 1.4;
+    border: 1px solid var(--border);
+  }
+
+  .ev-fail {
+    background: var(--fail-bg);
+    border-color: var(--fail-border) !important;
+  }
+
+  .ev-warn {
+    background: var(--warn-bg);
+    border-color: var(--warn-border) !important;
+  }
+
+  .ev-pass {
+    background: var(--pass-bg);
+    border-color: var(--pass-border) !important;
+  }
+
+  .ev-tag {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    font-weight: 700;
+    padding: 0.12rem 0.42rem;
+    border-radius: 4px;
+    flex-shrink: 0;
+    margin-top: 1px;
+    background: var(--bg-surface);
+    color: var(--text-primary);
+  }
+
+  @media (max-width: 480px) {
+    .demo-tabs,
+    .pillar-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
