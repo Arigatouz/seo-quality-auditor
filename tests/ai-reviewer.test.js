@@ -158,7 +158,8 @@ test('runSemanticReview works for Anthropic Claude with browser access header', 
 });
 
 test('testProviderConnection checks each provider and surfaces HTTP errors clearly', async () => {
-  for (const pid of Object.keys(AI_PROVIDERS)) {
+  for (const [pid, cfg] of Object.entries(AI_PROVIDERS)) {
+    if (cfg.kind === 'chrome-prompt-api') continue;
     await withMockFetch(async () => {
       const payload =
         pid === 'gemini'
@@ -236,4 +237,21 @@ test('runSemanticReview handles Gemini thought parts, Z.ai reasoning_content, an
       /truncated at token limit \(length\)/
     );
   });
+});
+
+test('runSemanticReview aborts cleanly with isUserAbort when AbortSignal is cancelled', async () => {
+  const controller = new AbortController();
+  controller.abort();
+
+  await assert.rejects(
+    () =>
+      runSemanticReview({
+        provider: 'openai',
+        apiKey: 'sk-test',
+        audit: SAMPLE_AUDIT,
+        snapshot: SAMPLE_SNAPSHOT,
+        signal: controller.signal
+      }),
+    (err) => err?.name === 'AbortError' && err?.isUserAbort === true
+  );
 });

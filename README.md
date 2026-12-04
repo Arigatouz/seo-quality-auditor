@@ -1,181 +1,82 @@
-# Google Quality & Anti-Slop Auditor (Chrome Extension)
+# SEO Quality & Anti-Slop Auditor (Chrome Extension v1.1.0)
 
-A Manifest V3 Chrome Side Panel extension styled with the **AliDevHub Design System** (`#0a0a0f` / `#12121a` / `#00f3ff` / `#ff00ff` cyberpunk neon-noir dark & high-contrast light themes). It audits live webpages, blog posts, feeds, and sitemaps against Google Search Central documentation and the Search Quality Rater Guidelines (including the October–November 2026 updates).
+A Manifest V3 Chrome Side Panel extension and automated evaluation suite (built by **AliDevHub**, with high-contrast dark & light themes).
 
-> **Interactive Web & Extension Guides**
-> - **[Addon Features & How-To Guide (`docs/features.html`)](docs/features.html)** — Interactive 10-feature showcase with step-by-step instructions and clickable UI previews.
-> - **[Interactive SEO Mindmap (`docs/guide.html`)](docs/guide.html)** — Pan-and-zoom drawing board mapping all 16 scoring rules directly to official Google docs.
+It audits live webpages, blog feeds, and sitemaps with **Dual Scorecards**, separating **Search SEO & Technical Compliance (`0-100`)** from **Human Voice, Anti-Slop Craft & Reader Resonance (`0-100`)**, so lifeless AI brochure copy or textbook outlines never hide behind passing `<meta>` tags.
 
----
-
-## Table of Contents
-
-1. [How It Works (Workflow)](#how-it-works-workflow)
-2. [Install Unpacked in Chrome](#install-unpacked-in-chrome)
-3. [Feature-by-Feature How-To Guide](#feature-by-feature-how-to-guide)
-   - [1. 16-Rule Page Audit & Scorecard](#1-16-rule-page-audit--scorecard)
-   - [2. Live On-Page DOM Highlighter](#2-live-on-page-dom-highlighter)
-   - [3. Targeted Enhancement Prompts (`Issue` & `All Issues`)](#3-targeted-enhancement-prompts-issue--all-issues)
-   - [4. BYO-Key AI Semantic Reviewer (6 Providers)](#4-byo-key-ai-semantic-reviewer-6-providers)
-   - [5. Site-Wide Feed & Sitemap Scanner (`Scan Feed`)](#5-site-wide-feed--sitemap-scanner-scan-feed)
-   - [6. 10-Post Deep Audit Ranking](#6-10-post-deep-audit-ranking)
-   - [7. Internal Link Gaps & Keyword Cannibalization](#7-internal-link-gaps--keyword-cannibalization)
-   - [8. Before / After Score History & Deltas](#8-before--after-score-history--deltas)
-   - [9. Core Web Vitals & Technical UX](#9-core-web-vitals--technical-ux)
-   - [10. Markdown Export, Auto-Audit, Themes & 2026 Docs](#10-markdown-export-auto-audit-themes--2026-docs)
-4. [Privacy & Caveats](#privacy--caveats)
-5. [Run Automated Tests & Blog Evals](#run-automated-tests--blog-evals)
+> **Interactive Extension Guides**
+> - **[Step-by-Step Mermaid Mindmap & Execution Pipeline (`docs/pipeline.html`)](docs/pipeline.html):** Interactive 8-step walkthrough (`01 Trigger` → `08 Site & Evals`) with pan/zoom Mindmap, live data-flow diagram, payload snapshots, and copyable GitHub-ready Mermaid `.mmd` code (`mindmap`, `flowchart`, `sequenceDiagram`).
+> - **[Visual Tour & Interactive Playground (`docs/features.html`)](docs/features.html):** 4-stage interactive visual tour, 12 live sandboxes, and a Human Visual / Agent Spec (`llms.txt`) toggle.
+> - **[Interactive SEO & Voice Mindmap (`docs/guide.html`)](docs/guide.html):** Pan-and-zoom architecture board mapping every rule to verbatim official Google Search Central quotes.
 
 ---
 
-## How It Works (Workflow)
+## Core Capabilities
 
-```mermaid
-flowchart LR
-  A["1. Open Active Tab"] --> B["2. Click Audit\n(0–100 Score & Tier)"]
-  B --> C["3. Highlight on Page\n(Spot Clichés / Walls / Images)"]
-  C --> D["4. Copy Prompt for Enhancement\n([AUTHOR_TODO] Guardrails)"]
-  D --> E["5. Re-Audit & Verify\n(+pts History Delta & AI Review)"]
-```
+### 1. Dual Scorecards (`Search SEO 0–100` + `Human Voice 0–100`) & 4 Pillar Bars
+- **Search SEO & Technical Quality (`16` source-verified checks across `4` Pillars):**
+  - **Content & Originality:** Main content depth & code-to-prose balance, clichés/antithesis, scannability & sequential H1→H4 hierarchy, first-hand proof & weasel-claim checks, and contraction-safe programmatic repetition checks.
+  - **E-E-A-T & Provenance:** `@graph` + `@id` `Person` / `Organization` & `ProfilePage` resolution, `article#author-bp` `author.name` purity, timezone-safe date freshness integrity (`dateModified >= datePublished`), primary citations, affiliate `rel="sponsored"`/`nofollow` compliance, and public-suffix-safe site accountability links.
+  - **Metadata, Schema & Discover:** `<title>` / `<h1>` alignment & clickbait guard, SERP pixel-width meta descriptions, broken-image (`naturalWidth === 0`) & placeholder `alt="image"` checks, JSON-LD visible match, and OpenGraph / Google Discover `>=1200px` readiness.
+  - **Technical, AI Features & CWV:** Self-referencing `rel="canonical"`, `hreflang` cluster reciprocity, **HTTP `X-Robots-Tag` & AI Overviews snippet eligibility** (`nosnippet` / `data-nosnippet`), hidden text / 1-char links / **Gen-AI prompt-injection spam** (with scroll-reveal `opacity: 0` protection), mobile `<meta name="viewport">`, mixed-content `http://` asset detection, and live buffered **LCP**, **INP**, **CLS**, and **TTFB** (with framework-safe support for Angular `NgOptimizedImage[fill]` and Next.js `fill`).
+- **Human Voice & Anti-Slop (`6` craft & reader-resonance checks in `shared/voice-engine.js`):**
+  1. **LLM Clichés & Rhetorical Antithesis:** Catches `"delve into"`, `"in today's fast-paced world"`, and repeated `"It's not just X, it's Y"` formulas without penalizing isolated technical verbs like `"leverage"`.
+  2. **Heading Authenticity vs. AI Outline Scaffolding:** Flags Roman-numeral outlines (`I. Introduction: A New Dawn...`), `Executive Summary`, `Core Identity`, `Signature Features`, duplicate `H2 === H1`, and meta throat-clearing intros.
+  3. **Brochure Hype vs. Lived Friction:** Contrasts press-release praise (`paradigm shift`, `distinct area of excellence`, `reactive superpowers`) against concrete debugging friction, exact versions tested, traps, and explicit `"don't"` rules.
+  4. **Sentence Rhythm, Punchy Hooks & Anti-Symmetry:** Rewards crisp `4–10` word thesis lines, natural burstiness (`σ`), and flags monotonous `[Model X] leads in..., [Model Y] excels in...` catalog templates.
+  5. **Reader Connection & Closing Reflection:** Supports **Auto-Adapt**, **Direct Builder Voice**, **Docs / Editorial (Neutral 3rd-Person)**, and **Reference / Cheat-Sheet** profiles, and automatically pauses English-only prose heuristics when `<html lang>` is non-English.
+  6. **Concrete Specificity vs. Weasel Claims:** Flags uncited `"studies show / experts agree"` claims while crediting exact semver versions, metrics, code blocks, and tables.
+
+### 2. Cut-the-Fluff + Socratic `[YOUR_TAKE]` Humanizer
+Instead of rewriting AI slop into *fake-casual AI slop*, the **Voice** tab lists exact brochure/scaffolding lines to cut and generates **2–3 pointed Socratic questions** with `[YOUR_TAKE: ...]` and `[AUTHOR_TODO: ...]` slots.
+
+### 3. Live `Workbench` Tab (SERP Simulator, `<5ms` Draft Re-Scorer, Safe `<img>` & JSON-LD Fixes)
+- **Pixel-Width SERP Preview & Instant Draft Re-Scorer:** Edit `<title>`, `<meta name="description">`, `<h1>`, or paste rewritten Markdown/prose (debounced for large drafts) to watch **Draft SEO** and **Draft Voice** scores update live (`<5ms`).
+- **Auto-Measured `<img>` Fix Snippets:** Reads `naturalWidth × naturalHeight` directly from the live tab to generate escaped, copy-ready `<img width="..." height="..." alt="...">` tags (automatically skipping Angular/Next `fill` images).
+- **Safe `<head>` + `BlogPosting` / `ProfilePage` JSON-LD Generator:** Copy clean metadata and `</script>`-escaped JSON-LD populated strictly from verified DOM facts.
+
+### 4. Single-Element Live Spotlight (`Spotlight ↗`)
+Click **Spotlight ↗** on any individual finding to scroll straight to that exact DOM element on the webpage with a floating diagnostic badge.
+
+### 5. Quote-Verified AI Critic (Local Chrome Built-in AI + 6 BYO-Key Providers)
+Supports zero-key on-device Chrome AI alongside 6 cloud providers with strict HTTPS/localhost endpoint validation, request timeouts, prompt-injection fencing, optional session-only key storage (`chrome.storage.session`), and a one-time cloud consent confirmation. Every AI-reported `aiSlopFlags` item is verified against extracted page text: **any non-verbatim quote is automatically discarded**.
+
+| Provider | Default Model | Endpoint / Mode | Notes |
+| --- | --- | --- | --- |
+| **Chrome Built-in AI (Local)** | `gemini-nano-local` | `LanguageModel` Prompt API (On-Device) | Zero API key, 100% local in Chrome |
+| **Google Gemini API** | `gemini-2.5-flash` | `https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent` | Uses `x-goog-api-key` |
+| **OpenAI API** | `gpt-4o-mini` | `https://api.openai.com/v1/chat/completions` | Uses `response_format: json_object` |
+| **DeepSeek API** | `deepseek-chat` | `https://api.deepseek.com/chat/completions` | Uses `response_format: json_object` |
+| **Z.ai (GLM)** | `glm-4.7` | `https://api.z.ai/api/paas/v4/chat/completions` | Supports Coding Plan endpoint override |
+| **Anthropic Claude API** | `claude-sonnet-4-6` | `https://api.anthropic.com/v1/messages` | Direct browser access header |
+| **Opper AI** | `claude-sonnet-4-6` | `https://api.opper.ai/v3/compat/chat/completions` | OpenAI-compatible router |
+
+### 6. Site-Wide Scanner & Backlog Exporters (`Site & Links`)
+Auto-discovers `<link rel="alternate">` feeds, `/feed`, `/feed.xml`, `/rss.xml`, `/atom.xml`, `/sitemap_index.xml`, `/sitemap.xml`, and `robots.txt` `Sitemap:` directives with strict same-origin SSRF guards and bounded fetch concurrency (`5` workers). Ranks `10 / 25 / All` pages weakest-first by `min(SEO, Voice)`, detects internal cross-link gaps & keyword cannibalization (including after Deep Audit on sitemap-only sites), and exports **Markdown**, formula-safe **CSV**, or **JSON** backlogs.
+
+### 7. Least-Privilege Permissions & Local-First Privacy
+- Uses `activeTab` + `optional_host_permissions` instead of static `<all_urls>`. Clicking the toolbar icon audits the current tab immediately with zero install warnings, and Site Scan, tab-switch audits, and cloud AI request permission only for the specific origin you choose.
+- Zero developer analytics, tracking, or remote servers.
 
 ---
 
 ## Install Unpacked in Chrome
 
-1. Open `chrome://extensions` in Google Chrome.
-2. Enable **Developer mode** (top-right toggle).
-3. Click **Load unpacked** and select this repository folder (`/Users/alig/SEO` or your cloned folder).
-4. Open any article or landing page (e.g., `https://blog.alidevhub.com`) and click the **Google Quality & Anti-Slop Auditor** toolbar icon to open the Side Panel.
+1. Open `chrome://extensions` and enable **Developer mode**.
+2. Click **Load unpacked** and select this repository folder (or extract the built `seo-quality-anti-slop-auditor-v1.1.0.zip`).
+3. Visit any `http://` or `https://` webpage and click the **SEO Quality & Anti-Slop Auditor** toolbar icon.
 
 ---
 
-## Feature-by-Feature How-To Guide
-
-### 1. 16-Rule Page Audit & Scorecard
-*Where:* **Top Bar → `Audit`** · **`All Checks` / `Issues (N)` tabs**
-
-1. Open any webpage and click **Audit** (or turn on **Auto-audit when switching or loading tabs** in **Settings (`⚙`)**).
-2. Inspect the Scorecard ring (`0–100`) and Risk Tier badge:
-   - **Low Derank Risk:** `score >= 82` and `0` failed checks.
-   - **Needs Human Polish:** `score 62–81`, `1–2` failed checks, or `>= 4` warnings.
-   - **High Derank Risk:** `score < 62` or `>= 3` failed checks.
-3. Click **`Issues (N)`** to filter straight to Risk/Polish items, or **`Expand all / Collapse all`** to inspect every check card and its official Google reference link.
-
-> Main-content extraction separates `<article>` / `<main>` from nav/footer chrome and treats `<pre>` code blocks as legitimate technical content.
-
----
-
-### 2. Live On-Page DOM Highlighter
-*Where:* **Check Card → `Highlight on page`** · **Toolbar → `Clear highlights`**
-
-1. Expand any check card with flagged DOM matches (such as **AI Filler & Clichés**, **Human Readability & Cadence**, or **Images & Alt Quality**).
-2. Click **Highlight on page**.
-3. Chrome scrolls smoothly to the first matching node and draws an isolated visual outline over each flagged paragraph or `<img>` directly on the live webpage.
-4. Click **Clear highlights** in the Side Panel toolbar to remove all visual markers cleanly.
-
----
-
-### 3. Targeted Enhancement Prompts (`Issue` & `All Issues`)
-*Where:* **Check Card → `Copy Prompt for Enhancement`** · **Toolbar → `Copy All Prompt`**
-
-1. Click **Settings (`⚙`)** to customize:
-   - **Target Audience / Tone:** `Technical / Engineering`, `Tutorial / Step-by-Step`, or `General Reader`.
-   - **Include extracted page text & headings in copied prompts:** Toggle on/off.
-   - **Max Extracted Content Length:** `3,000`, `6,000`, or `12,000` characters.
-2. Click **Copy Prompt for Enhancement** inside any individual `Risk` / `Polish` card to copy a focused prompt with that issue's exact evidence and official Google quote/URL—or click **Copy All Prompt** in the toolbar to combine every active issue.
-3. Paste into your LLM or editor. Built-in guardrails instruct the AI to preserve your code/voice and insert `[AUTHOR_TODO: ...]` markers rather than fabricating fake benchmarks or personal stories.
-
----
-
-### 4. BYO-Key AI Semantic Reviewer (6 Providers)
-*Where:* **Settings (`⚙`) → `Optional AI Semantic Reviewer (BYO Key)`** · **Toolbar → `AI Review`**
-
-Evaluate real *Information Gain* and *E-E-A-T* depth using your own API key (stored locally per provider in `chrome.storage.local` and sent **only** to your selected provider):
-
-1. Open **Settings (`⚙`)** and select a **Provider**.
-2. Paste your API key, customize **Model ID** (or leave blank for the default), and optionally set a **Custom Endpoint URL**.
-3. Click **Test Connection** to verify credentials and measure live response latency, then click **Save Settings**.
-4. After running **Audit**, click **AI Review** in the toolbar to inspect `Information Gain (0–100)`, `Verdict`, `E-E-A-T Strengths`, `AI Slop Flags`, and `Rewrite Suggestions`.
-
-| Provider | Default Model | Default Endpoint | Notes |
-| --- | --- | --- | --- |
-| **Google Gemini API** | `gemini-2.5-flash` | `https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent` | Uses `x-goog-api-key` |
-| **OpenAI API** | `gpt-4o-mini` | `https://api.openai.com/v1/chat/completions` | Uses `response_format: json_object` |
-| **DeepSeek API** | `deepseek-chat` | `https://api.deepseek.com/chat/completions` | Uses `response_format: json_object` |
-| **Z.ai (GLM)** | `glm-4.7` | `https://api.z.ai/api/paas/v4/chat/completions` | Supports Coding Plan endpoint override (`https://api.z.ai/api/coding/paas/v4/chat/completions`) and models like `glm-5.3` / `glm-4.7-flash` |
-| **Anthropic Claude API** | `claude-sonnet-4-6` | `https://api.anthropic.com/v1/messages` | Uses `anthropic-dangerous-direct-browser-access: true` |
-| **Opper AI** | `claude-sonnet-4-6` | `https://api.opper.ai/v3/compat/chat/completions` | OpenAI-compatible multi-model router |
-
----
-
-### 5. Site-Wide Feed & Sitemap Scanner (`Scan Feed`)
-*Where:* **Tab → `Site & Links` → `Scan Feed`**
-
-1. Navigate to any page on your domain and open the **Site & Links** tab.
-2. Click **Scan Feed** to inspect `/feed.xml`, `/rss.xml`, or `/sitemap.xml` automatically.
-3. Review total discovered posts, daily publishing burst checks (flags `>= 5 posts/day`), and duplicate or templated title clusters mapped to Google's Scaled Content Abuse policy.
-
----
-
-### 6. 10-Post Deep Audit Ranking
-*Where:* **Tab → `Site & Links` → `Deep Audit (10 Posts)`**
-
-1. Click **Deep Audit (10 Posts)** in the **Site & Links** tab.
-2. The extension fetches up to 10 recent post URLs from your origin feed/sitemap and runs the deterministic scoring engine on each.
-3. Inspect the ranked table sorted **weakest-first** so you immediately know which existing articles drag quality down and need an update first.
-
----
-
-### 7. Internal Link Gaps & Keyword Cannibalization
-*Where:* **Tab → `Site & Links` (runs automatically with `Deep Audit (10 Posts)`)**
-
-- Scroll below the 10-post table after running **Deep Audit (10 Posts)** to inspect:
-  - **Missing Internal Links:** Pairs of related posts sharing topic tokens with zero outbound links connecting them.
-  - **Cannibalization Warnings:** Pairs of posts with `>= 45%` title token overlap that may compete for the same search intent.
-
----
-
-### 8. Before / After Score History & Deltas
-*Where:* **Tab → `History`** · **Scorecard Delta Pill**
-
-1. Run **Audit** on an article before editing to store its baseline snapshot locally (`up to 10 snapshots per URL` in `chrome.storage.local`).
-2. Edit your post, reload the tab, and click **Audit** again.
-3. The Scorecard displays your exact delta (`+pts`), and the **History** tab lists saved timestamps per URL with a **Clear History** button whenever you want to reset local logs.
-
----
-
-### 9. Core Web Vitals & Technical UX
-*Where:* **`All Checks` → `Core Web Vitals & Page Experience`**
-
-1. Let the target page finish loading and click **Audit**.
-2. Inspect live buffered **LCP** (`<= 2.5s` good), **CLS** (`<= 0.1` good), and **TTFB** (`<= 800ms` good) metrics, plus automated checks for missing `<img>` `width`/`height` dimensions, `loading="lazy"` on above-the-fold hero images, and render-blocking `<head>` scripts.
-
----
-
-### 10. Markdown Export, Auto-Audit, Themes & 2026 Docs
-*Where:* **Toolbar → `Copy MD Report` / `Theme` / `Guide ?`** · **Tab → `2026 Docs`**
-
-- **`Copy MD Report`:** Copies a complete Markdown report with the score summary, tier, and flagged check recommendations.
-- **`Theme: Auto / Dark / Light`:** Cycles through system-matched `Auto`, `AliDevHub Dark`, and `AliDevHub Light`.
-- **`Guide ?` & `Visual Guide ↗`:** Opens the interactive **SEO Mindmap Drawing Board** ([docs/guide.html](docs/guide.html)) with pan/zoom, animated connector flows, live sandboxes, and a top switcher to **[docs/features.html](docs/features.html)**.
-- **`2026 Docs` Tab:** Browse verified October–November 2026 Google Search Central updates and launch **Features & How-To ↗** directly from the panel.
-
----
-
-## Privacy & Caveats
-
-- **Local-First Storage:** Settings, score history, and per-provider API keys stay inside `chrome.storage.local` on your machine.
-- **Direct API Calls Only When Triggered:** BYO-Key requests go directly from Chrome to the AI provider you selected—only when you click **AI Review** or **Test Connection**.
-- **Official Signals vs. Proprietary Algorithms:** Google's SpamBrain and core ranking weights are proprietary. This tool measures observable structural, metadata, performance, and quality signals documented in Google Search Central and the Search Quality Evaluator Guidelines.
-
----
-
-## Run Automated Tests & Blog Evals
+## Run the 4-Layer Zero-Slop Evaluation & Test Suite
 
 ```sh
-# Run unit tests + eval assertions + guide integrity tests
-node --test tests/audit-engine.test.js tests/ai-reviewer.test.js tests/guide-docs.test.js evals/assert-eval-quality.test.mjs
+# 1. Run unit tests + Security/Hardening suite + Ground-Truth Benchmark + DOM/HTML Extractor Parity + Eval Proof Assertions
+node --test tests/*.test.js evals/*.test.mjs
 
-# Re-run live blog evaluation script (requires network access)
+# 2. Re-run live dual-site evaluation (with raw-HTML proof checks)
 node evals/run-blog-evals.mjs
+
+# 3. Verify live Google Search Central URLs, HTML #fragment IDs & verbatim quotes + Chrome Web Store package
+node evals/verify-google-docs.mjs && node scripts/package-extension.mjs --verify-only
 ```

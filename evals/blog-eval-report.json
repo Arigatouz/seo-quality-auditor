@@ -1,82 +1,100 @@
 {
+  "evaluatedAt": "2026-12-01T17:27:35.834Z",
   "siteScan": {
     "sourceUrl": "https://blog.alidevhub.com/feed.xml",
+    "sourceKind": "rss",
     "totalDiscovered": 14,
     "sampledCount": 14,
-    "status": "warn",
-    "warnings": [
-      "High daily publishing spikes: 2026-09-10: 5 posts, 2026-09-08: 7 posts"
+    "status": "pass",
+    "warnings": [],
+    "migrationNotes": [
+      "2026-09-10: 5 posts share batch import timestamp (05:38:11Z), recognized as one-time CMS migration.",
+      "2026-09-08: 7 posts share batch import timestamp (16:52:01Z), recognized as one-time CMS migration."
     ],
     "recentPosts": [
       {
         "title": "Chain Angular resources without losing the real error",
         "link": "https://blog.alidevhub.com/post/chain-angular-resources-without-losing-the-real-error",
-        "pubDate": "Thu, 19 Nov 2026 00:12:26 GMT"
+        "pubDate": "Thu, 19 Nov 2026 00:12:26 GMT",
+        "fromSitemap": false
       },
       {
         "title": "Turn HackMD notes into blog drafts with signed webhooks",
         "link": "https://blog.alidevhub.com/post/turn-hackmd-notes-into-blog-drafts-with-signed-webhooks",
-        "pubDate": "Mon, 16 Nov 2026 17:43:31 GMT"
+        "pubDate": "Mon, 16 Nov 2026 17:43:31 GMT",
+        "fromSitemap": false
       },
       {
-        "title": "Angular&apos;s Reactive Revolution: Signals and the New Resource Paradigm",
+        "title": "Angular's Reactive Revolution: Signals and the New Resource Paradigm",
         "link": "https://blog.alidevhub.com/post/angulars-reactive-revolution-signals-and-the-new-resource-paradigm",
-        "pubDate": "Thu, 10 Sep 2026 05:38:11 GMT"
+        "pubDate": "Thu, 10 Sep 2026 05:38:11 GMT",
+        "fromSitemap": false
       },
       {
         "title": "Git Worktree Complete Guide",
         "link": "https://blog.alidevhub.com/post/git-worktree-complete-guide",
-        "pubDate": "Thu, 10 Sep 2026 05:38:11 GMT"
+        "pubDate": "Thu, 10 Sep 2026 05:38:11 GMT",
+        "fromSitemap": false
       },
       {
-        "title": "Angular 22&apos;s New @Service Decorator: What Changed and Why It Matters",
+        "title": "Angular 22's New @Service Decorator: What Changed and Why It Matters",
         "link": "https://blog.alidevhub.com/post/angular-22s-new-service-decorator-what-changed-and-why-it-matters",
-        "pubDate": "Thu, 10 Sep 2026 05:38:11 GMT"
+        "pubDate": "Thu, 10 Sep 2026 05:38:11 GMT",
+        "fromSitemap": false
       },
       {
         "title": "CLI AI Coding Agents: 2026 Deep Comparison",
         "link": "https://blog.alidevhub.com/post/cli-ai-coding-agents-2026-deep-comparison",
-        "pubDate": "Thu, 10 Sep 2026 05:38:11 GMT"
+        "pubDate": "Thu, 10 Sep 2026 05:38:11 GMT",
+        "fromSitemap": false
       },
       {
         "title": "Angular rxResource() Patterns Worth Knowing",
         "link": "https://blog.alidevhub.com/post/angular-rxresource-patterns-worth-knowing",
-        "pubDate": "Thu, 10 Sep 2026 05:38:11 GMT"
+        "pubDate": "Thu, 10 Sep 2026 05:38:11 GMT",
+        "fromSitemap": false
       },
       {
         "title": "Running Angular, React, Vue, Svelte, Qwik, and Solid in One Nx Monorepo",
         "link": "https://blog.alidevhub.com/post/running-angular-react-vue-svelte-qwik-and-solid-in-one-nx-monorepo",
-        "pubDate": "Tue, 08 Sep 2026 16:52:01 GMT"
+        "pubDate": "Tue, 08 Sep 2026 16:52:01 GMT",
+        "fromSitemap": false
       },
       {
         "title": "Angular Hydration and Incremental Hydration",
         "link": "https://blog.alidevhub.com/post/angular-hydration-and-incremental-hydration",
-        "pubDate": "Tue, 08 Sep 2026 13:43:11 GMT"
+        "pubDate": "Tue, 08 Sep 2026 13:43:11 GMT",
+        "fromSitemap": false
       },
       {
         "title": "AI Model Comparison 2026: Claude, ChatGPT, Gemini, Grok, Nemotron Super & Sonar",
         "link": "https://blog.alidevhub.com/post/ai-model-comparison-2026-claude-chatgpt-gemini-grok-nemotron-super-and-sonar",
-        "pubDate": "Tue, 08 Sep 2026 13:43:11 GMT"
+        "pubDate": "Tue, 08 Sep 2026 13:43:11 GMT",
+        "fromSitemap": false
       },
       {
         "title": "Build a Zero-Cost Personal Dashboard",
         "link": "https://blog.alidevhub.com/post/build-a-zero-cost-personal-dashboard",
-        "pubDate": "Tue, 08 Sep 2026 13:43:11 GMT"
+        "pubDate": "Tue, 08 Sep 2026 13:43:11 GMT",
+        "fromSitemap": false
       },
       {
         "title": "Angular httpResource() 4 Patterns Worth Knowing",
         "link": "https://blog.alidevhub.com/post/angular-httpresource-4-patterns-worth-knowing",
-        "pubDate": "Tue, 08 Sep 2026 13:43:11 GMT"
+        "pubDate": "Tue, 08 Sep 2026 13:43:11 GMT",
+        "fromSitemap": false
       },
       {
         "title": "httpResource and Beyond (text , blob and arrayBuffer)",
         "link": "https://blog.alidevhub.com/post/httpresource-and-beyond-text-blob-and-arraybuffer",
-        "pubDate": "Tue, 08 Sep 2026 13:43:11 GMT"
+        "pubDate": "Tue, 08 Sep 2026 13:43:11 GMT",
+        "fromSitemap": false
       },
       {
         "title": "Angular resource() Patterns Worth Knowing",
         "link": "https://blog.alidevhub.com/post/angular-resource-patterns-worth-knowing",
-        "pubDate": "Tue, 08 Sep 2026 13:43:11 GMT"
+        "pubDate": "Tue, 08 Sep 2026 13:43:11 GMT",
+        "fromSitemap": false
       }
     ],
     "docRef": {
@@ -85,377 +103,1711 @@
       "section": "Scaled content abuse",
       "lastModified": "Nov 23, 2026",
       "url": "https://developers.google.com/search/docs/essentials/spam-policies#scaled-content",
-      "quote": "Scaled content abuse is when many pages are generated for the primary purpose of manipulating search rankings and not helping users, regardless of whether automation, AI, or human writers are used."
+      "verbatim": true,
+      "quote": "Scaled content abuse is when many pages are generated for the primary purpose of manipulating search rankings and not helping users. This abusive practice is typically focused on creating large amounts of unoriginal content that provides little to no value to users, no matter how it's created."
+    }
+  },
+  "websiteScan": {
+    "sourceUrl": "https://alidevhub.com/sitemap.xml",
+    "sourceKind": "sitemap",
+    "totalDiscovered": 4,
+    "sampledCount": 4,
+    "status": "pass",
+    "warnings": [],
+    "migrationNotes": [],
+    "recentPosts": [
+      {
+        "title": "Home (/)",
+        "link": "https://alidevhub.com/",
+        "pubDate": "2026-10-26T19:47:23+03:00",
+        "fromSitemap": true
+      },
+      {
+        "title": "/ar",
+        "link": "https://alidevhub.com/ar/",
+        "pubDate": "2026-10-26T19:47:23+03:00",
+        "fromSitemap": true
+      },
+      {
+        "title": "/privacy",
+        "link": "https://alidevhub.com/privacy",
+        "pubDate": "2026-10-17T20:10:41+03:00",
+        "fromSitemap": true
+      },
+      {
+        "title": "/ar/privacy",
+        "link": "https://alidevhub.com/ar/privacy",
+        "pubDate": "2026-10-17T20:10:41+03:00",
+        "fromSitemap": true
+      }
+    ],
+    "docRef": {
+      "id": "spam-policies#scaled-content",
+      "docTitle": "Spam policies for Google web search",
+      "section": "Scaled content abuse",
+      "lastModified": "Nov 23, 2026",
+      "url": "https://developers.google.com/search/docs/essentials/spam-policies#scaled-content",
+      "verbatim": true,
+      "quote": "Scaled content abuse is when many pages are generated for the primary purpose of manipulating search rankings and not helping users. This abusive practice is typically focused on creating large amounts of unoriginal content that provides little to no value to users, no matter how it's created."
     }
   },
   "results": [
     {
-      "url": "https://blog.alidevhub.com/",
-      "title": "Engineering notes | AliDevHub",
-      "pageType": "index",
+      "siteId": "website",
+      "url": "https://alidevhub.com/",
+      "title": "Ali Gamal | Tech Lead · Front-End Architecture · Angular",
+      "pageType": "profile",
+      "voiceMode": "profile",
       "mainContainerTag": "main",
-      "overallScore": 91,
+      "overallScore": 94,
       "riskLabel": "Low Derank Risk",
-      "proseWords": 350,
-      "codeBlocks": 0,
-      "images": 1,
-      "externalLinks": 0,
-      "internalMainLinks": 28,
-      "flaggedCount": 2,
-      "flagged": [
+      "voiceScore": 95,
+      "voiceLabel": "Authentic Human Voice",
+      "pillars": [
         {
-          "id": "title-h1-alignment",
-          "status": "warn",
-          "score": 71,
-          "title": "<title> & <h1> Alignment and Fact-Check",
-          "summary": "No visible <h1> heading found.",
-          "evidence": [
-            "<title>: Engineering notes | AliDevHub",
-            "<h1> count: 0"
-          ]
+          "id": "content",
+          "title": "Content & Originality",
+          "score": 94,
+          "passCount": 5,
+          "issueCount": 0
         },
         {
-          "id": "image-alt-hygiene",
-          "status": "warn",
-          "score": 81,
-          "title": "Image Alt Text & Descriptive Filenames",
-          "summary": "1 image(s) missing descriptive alt text",
-          "evidence": [
-            "Content images inspected: 1",
-            "Missing alt: SJIxfCwzfg.png"
-          ]
+          "id": "eeat",
+          "title": "E-E-A-T & Provenance",
+          "score": 93,
+          "passCount": 4,
+          "issueCount": 0
+        },
+        {
+          "id": "metadata",
+          "title": "Metadata, Schema & Discover",
+          "score": 93,
+          "passCount": 3,
+          "issueCount": 1
+        },
+        {
+          "id": "technical",
+          "title": "Technical, AI Features & CWV",
+          "score": 96,
+          "passCount": 3,
+          "issueCount": 0
         }
       ],
-      "cannibalizationRisks": [],
-      "linkSuggestionsCount": 2
-    },
-    {
-      "url": "https://blog.alidevhub.com/post/chain-angular-resources-without-losing-the-real-error",
-      "title": "Chain Angular resources without losing the real error",
-      "pageType": "article",
-      "mainContainerTag": "article",
-      "overallScore": 95,
-      "riskLabel": "Low Derank Risk",
-      "proseWords": 1436,
-      "codeBlocks": 9,
-      "images": 1,
-      "externalLinks": 12,
-      "internalMainLinks": 13,
+      "proseWords": 1046,
+      "codeBlocks": 0,
+      "images": 10,
+      "externalLinks": 24,
+      "internalMainLinks": 0,
       "flaggedCount": 1,
       "flagged": [
         {
           "id": "meta-description",
           "status": "warn",
+          "confidence": "deterministic",
           "score": 80,
-          "title": "Meta Description Quality & Accuracy",
-          "summary": "Meta description is 196 chars and likely to truncate (~155–160 ideal).",
-          "evidence": [
-            "\"Chain-dependent HTTP requests with Angular’s httpResource and chain(). See how loading and errors propagate, why a 404 can show up as “Dependency error,” and how to recover the original HTTP error\""
+          "title": "Meta Description Length & Accuracy",
+          "summary": "Meta description issue: 174 chars (SERP truncation > ~158 chars).",
+          "findings": [
+            {
+              "auditId": null,
+              "measured": "174 chars (SERP truncation > ~158 chars)",
+              "expected": "70–160 chars (~920px desktop limit)",
+              "snippet": "Ali Gamal - Tech Lead · Front-End Architecture · Angular. Expert in Angular, Vue.js, React, and modern web development. Building high-quality, user-friendly web applications.",
+              "fix": "Trim 18 character(s) in Workbench so the core outcome isn't cut off in SERPs."
+            }
           ]
         }
       ],
+      "voiceFlaggedCount": 0,
+      "voiceFlagged": [],
+      "fluffCuts": [],
+      "socraticQuestions": [],
       "cannibalizationRisks": [],
-      "linkSuggestionsCount": 6
+      "linkSuggestionsCount": 0,
+      "unverifiedProofErrors": []
     },
     {
-      "url": "https://blog.alidevhub.com/post/turn-hackmd-notes-into-blog-drafts-with-signed-webhooks",
-      "title": "HackMD to Blog: Automate Drafts with Signed Webhooks",
-      "pageType": "article",
+      "siteId": "website",
+      "url": "https://alidevhub.com/ar/",
+      "title": "علي جمال | قائد تقني · هندسة الواجهات الأمامية · Angular",
+      "pageType": "profile",
+      "voiceMode": "profile",
+      "mainContainerTag": "main",
+      "overallScore": 94,
+      "riskLabel": "Low Derank Risk",
+      "voiceScore": 93,
+      "voiceLabel": "Authentic Human Voice",
+      "pillars": [
+        {
+          "id": "content",
+          "title": "Content & Originality",
+          "score": 92,
+          "passCount": 5,
+          "issueCount": 0
+        },
+        {
+          "id": "eeat",
+          "title": "E-E-A-T & Provenance",
+          "score": 96,
+          "passCount": 4,
+          "issueCount": 0
+        },
+        {
+          "id": "metadata",
+          "title": "Metadata, Schema & Discover",
+          "score": 96,
+          "passCount": 4,
+          "issueCount": 0
+        },
+        {
+          "id": "technical",
+          "title": "Technical, AI Features & CWV",
+          "score": 96,
+          "passCount": 3,
+          "issueCount": 0
+        }
+      ],
+      "proseWords": 961,
+      "codeBlocks": 0,
+      "images": 10,
+      "externalLinks": 24,
+      "internalMainLinks": 0,
+      "flaggedCount": 0,
+      "flagged": [],
+      "voiceFlaggedCount": 0,
+      "voiceFlagged": [],
+      "fluffCuts": [],
+      "socraticQuestions": [],
+      "cannibalizationRisks": [],
+      "linkSuggestionsCount": 0,
+      "unverifiedProofErrors": []
+    },
+    {
+      "siteId": "website",
+      "url": "https://alidevhub.com/privacy",
+      "title": "Privacy | Ali Gamal",
+      "pageType": "page",
+      "voiceMode": "builder-narrative",
       "mainContainerTag": "article",
       "overallScore": 94,
       "riskLabel": "Low Derank Risk",
-      "proseWords": 1546,
-      "codeBlocks": 6,
-      "images": 1,
-      "externalLinks": 16,
-      "internalMainLinks": 22,
-      "flaggedCount": 0,
-      "flagged": [],
-      "cannibalizationRisks": [],
-      "linkSuggestionsCount": 1
-    },
-    {
-      "url": "https://blog.alidevhub.com/post/angulars-reactive-revolution-signals-and-the-new-resource-paradigm",
-      "title": "Angular Signals and Resource APIs Explained | AliDevHub",
-      "pageType": "article",
-      "mainContainerTag": "article",
-      "overallScore": 93,
-      "riskLabel": "Low Derank Risk",
-      "proseWords": 994,
-      "codeBlocks": 5,
+      "voiceScore": 93,
+      "voiceLabel": "Authentic Human Voice",
+      "pillars": [
+        {
+          "id": "content",
+          "title": "Content & Originality",
+          "score": 94,
+          "passCount": 5,
+          "issueCount": 0
+        },
+        {
+          "id": "eeat",
+          "title": "E-E-A-T & Provenance",
+          "score": 96,
+          "passCount": 4,
+          "issueCount": 0
+        },
+        {
+          "id": "metadata",
+          "title": "Metadata, Schema & Discover",
+          "score": 92,
+          "passCount": 3,
+          "issueCount": 1
+        },
+        {
+          "id": "technical",
+          "title": "Technical, AI Features & CWV",
+          "score": 96,
+          "passCount": 3,
+          "issueCount": 0
+        }
+      ],
+      "proseWords": 182,
+      "codeBlocks": 0,
       "images": 0,
-      "externalLinks": 2,
-      "internalMainLinks": 0,
+      "externalLinks": 0,
+      "internalMainLinks": 2,
       "flaggedCount": 1,
       "flagged": [
         {
-          "id": "ai-cliche-density",
+          "id": "structured-data-match",
           "status": "warn",
-          "score": 82,
-          "title": "AI Filler & Unedited Cliché Phrasing",
-          "summary": "Found 1 sentence(s) with common unedited LLM cliché phrasing (~1.0 per 1k words).",
-          "evidence": [
-            "[Seamlessly / leverage / robust / cutting-edge cluster] \"Scenario: You have a cartItems signal that automatically calculates totalPrice , but you also need the ability to manually adjust the total when applying cus...\""
+          "confidence": "deterministic",
+          "score": 84,
+          "title": "JSON-LD Schema, Visible Match & Discover Readiness",
+          "summary": "0 JSON-LD blocks",
+          "findings": [
+            {
+              "auditId": null,
+              "measured": "0 JSON-LD blocks",
+              "expected": "WebSite / ProfilePage JSON-LD",
+              "snippet": "(none)",
+              "fix": "Generate and paste validated JSON-LD from the Workbench tab."
+            }
           ]
         }
       ],
+      "voiceFlaggedCount": 0,
+      "voiceFlagged": [],
+      "fluffCuts": [],
+      "socraticQuestions": [],
       "cannibalizationRisks": [],
-      "linkSuggestionsCount": 6
+      "linkSuggestionsCount": 0,
+      "unverifiedProofErrors": []
     },
     {
+      "siteId": "website",
+      "url": "https://alidevhub.com/ar/privacy",
+      "title": "الخصوصية | علي جمال",
+      "pageType": "page",
+      "voiceMode": "non-english",
+      "mainContainerTag": "article",
+      "overallScore": 93,
+      "riskLabel": "Low Derank Risk",
+      "voiceScore": 92,
+      "voiceLabel": "Non-English (ar)",
+      "pillars": [
+        {
+          "id": "content",
+          "title": "Content & Originality",
+          "score": 92,
+          "passCount": 5,
+          "issueCount": 0
+        },
+        {
+          "id": "eeat",
+          "title": "E-E-A-T & Provenance",
+          "score": 96,
+          "passCount": 4,
+          "issueCount": 0
+        },
+        {
+          "id": "metadata",
+          "title": "Metadata, Schema & Discover",
+          "score": 92,
+          "passCount": 3,
+          "issueCount": 1
+        },
+        {
+          "id": "technical",
+          "title": "Technical, AI Features & CWV",
+          "score": 96,
+          "passCount": 3,
+          "issueCount": 0
+        }
+      ],
+      "proseWords": 162,
+      "codeBlocks": 0,
+      "images": 0,
+      "externalLinks": 0,
+      "internalMainLinks": 2,
+      "flaggedCount": 1,
+      "flagged": [
+        {
+          "id": "structured-data-match",
+          "status": "warn",
+          "confidence": "deterministic",
+          "score": 84,
+          "title": "JSON-LD Schema, Visible Match & Discover Readiness",
+          "summary": "0 JSON-LD blocks",
+          "findings": [
+            {
+              "auditId": null,
+              "measured": "0 JSON-LD blocks",
+              "expected": "WebSite / ProfilePage JSON-LD",
+              "snippet": "(none)",
+              "fix": "Generate and paste validated JSON-LD from the Workbench tab."
+            }
+          ]
+        }
+      ],
+      "voiceFlaggedCount": 0,
+      "voiceFlagged": [],
+      "fluffCuts": [],
+      "socraticQuestions": [],
+      "cannibalizationRisks": [],
+      "linkSuggestionsCount": 0,
+      "unverifiedProofErrors": []
+    },
+    {
+      "siteId": "blog",
+      "url": "https://blog.alidevhub.com/",
+      "title": "Engineering notes | AliDevHub",
+      "pageType": "index",
+      "voiceMode": "index",
+      "mainContainerTag": "main",
+      "overallScore": 94,
+      "riskLabel": "Low Derank Risk",
+      "voiceScore": 95,
+      "voiceLabel": "Authentic Human Voice",
+      "pillars": [
+        {
+          "id": "content",
+          "title": "Content & Originality",
+          "score": 94,
+          "passCount": 5,
+          "issueCount": 0
+        },
+        {
+          "id": "eeat",
+          "title": "E-E-A-T & Provenance",
+          "score": 94,
+          "passCount": 4,
+          "issueCount": 0
+        },
+        {
+          "id": "metadata",
+          "title": "Metadata, Schema & Discover",
+          "score": 93,
+          "passCount": 3,
+          "issueCount": 1
+        },
+        {
+          "id": "technical",
+          "title": "Technical, AI Features & CWV",
+          "score": 97,
+          "passCount": 3,
+          "issueCount": 0
+        }
+      ],
+      "proseWords": 372,
+      "codeBlocks": 0,
+      "images": 1,
+      "externalLinks": 0,
+      "internalMainLinks": 28,
+      "flaggedCount": 1,
+      "flagged": [
+        {
+          "id": "image-alt-hygiene",
+          "status": "warn",
+          "confidence": "deterministic",
+          "score": 81,
+          "title": "Content Image Alt Text & Filename Hygiene",
+          "summary": "Empty/missing alt on SJIxfCwzfg.png",
+          "findings": [
+            {
+              "auditId": "html-40",
+              "measured": "Empty/missing alt on SJIxfCwzfg.png",
+              "expected": "1 concise descriptive sentence in alt=\"...\"",
+              "snippet": "<img src=\"https://hackmd.io/_uploads/SJIxfCwzfg.png\" alt=\"\">",
+              "fix": "Add descriptive alt text explaining what SJIxfCwzfg.png shows (or role=\"presentation\" if purely decorative)."
+            }
+          ]
+        }
+      ],
+      "voiceFlaggedCount": 0,
+      "voiceFlagged": [],
+      "fluffCuts": [],
+      "socraticQuestions": [],
+      "cannibalizationRisks": [],
+      "linkSuggestionsCount": 2,
+      "unverifiedProofErrors": []
+    },
+    {
+      "siteId": "blog",
+      "url": "https://blog.alidevhub.com/post/chain-angular-resources-without-losing-the-real-error",
+      "title": "Chain Angular resources without losing the real error",
+      "pageType": "article",
+      "voiceMode": "builder-narrative",
+      "mainContainerTag": "article",
+      "overallScore": 96,
+      "riskLabel": "Low Derank Risk",
+      "voiceScore": 97,
+      "voiceLabel": "Authentic Human Voice",
+      "pillars": [
+        {
+          "id": "content",
+          "title": "Content & Originality",
+          "score": 97,
+          "passCount": 5,
+          "issueCount": 0
+        },
+        {
+          "id": "eeat",
+          "title": "E-E-A-T & Provenance",
+          "score": 96,
+          "passCount": 4,
+          "issueCount": 0
+        },
+        {
+          "id": "metadata",
+          "title": "Metadata, Schema & Discover",
+          "score": 93,
+          "passCount": 3,
+          "issueCount": 1
+        },
+        {
+          "id": "technical",
+          "title": "Technical, AI Features & CWV",
+          "score": 96,
+          "passCount": 3,
+          "issueCount": 0
+        }
+      ],
+      "proseWords": 1397,
+      "codeBlocks": 9,
+      "images": 1,
+      "externalLinks": 11,
+      "internalMainLinks": 14,
+      "flaggedCount": 1,
+      "flagged": [
+        {
+          "id": "meta-description",
+          "status": "warn",
+          "confidence": "deterministic",
+          "score": 80,
+          "title": "Meta Description Length & Accuracy",
+          "summary": "Meta description issue: 196 chars (SERP truncation > ~158 chars).",
+          "findings": [
+            {
+              "auditId": null,
+              "measured": "196 chars (SERP truncation > ~158 chars)",
+              "expected": "70–160 chars (~920px desktop limit)",
+              "snippet": "Chain-dependent HTTP requests with Angular’s httpResource and chain(). See how loading and errors propagate, why a 404 can show up as “Dependency error,” and how to recover the original HTTP error",
+              "fix": "Trim 40 character(s) in Workbench so the core outcome isn't cut off in SERPs."
+            }
+          ]
+        }
+      ],
+      "voiceFlaggedCount": 0,
+      "voiceFlagged": [],
+      "fluffCuts": [],
+      "socraticQuestions": [],
+      "cannibalizationRisks": [],
+      "linkSuggestionsCount": 6,
+      "unverifiedProofErrors": []
+    },
+    {
+      "siteId": "blog",
+      "url": "https://blog.alidevhub.com/post/turn-hackmd-notes-into-blog-drafts-with-signed-webhooks",
+      "title": "HackMD to Blog: Automate Drafts with Signed Webhooks",
+      "pageType": "article",
+      "voiceMode": "builder-narrative",
+      "mainContainerTag": "article",
+      "overallScore": 96,
+      "riskLabel": "Low Derank Risk",
+      "voiceScore": 96,
+      "voiceLabel": "Authentic Human Voice",
+      "pillars": [
+        {
+          "id": "content",
+          "title": "Content & Originality",
+          "score": 96,
+          "passCount": 5,
+          "issueCount": 0
+        },
+        {
+          "id": "eeat",
+          "title": "E-E-A-T & Provenance",
+          "score": 96,
+          "passCount": 4,
+          "issueCount": 0
+        },
+        {
+          "id": "metadata",
+          "title": "Metadata, Schema & Discover",
+          "score": 96,
+          "passCount": 4,
+          "issueCount": 0
+        },
+        {
+          "id": "technical",
+          "title": "Technical, AI Features & CWV",
+          "score": 96,
+          "passCount": 3,
+          "issueCount": 0
+        }
+      ],
+      "proseWords": 1491,
+      "codeBlocks": 6,
+      "images": 1,
+      "externalLinks": 15,
+      "internalMainLinks": 23,
+      "flaggedCount": 0,
+      "flagged": [],
+      "voiceFlaggedCount": 0,
+      "voiceFlagged": [],
+      "fluffCuts": [],
+      "socraticQuestions": [],
+      "cannibalizationRisks": [],
+      "linkSuggestionsCount": 1,
+      "unverifiedProofErrors": []
+    },
+    {
+      "siteId": "blog",
+      "url": "https://blog.alidevhub.com/post/angulars-reactive-revolution-signals-and-the-new-resource-paradigm",
+      "title": "Angular Signals and Resource APIs Explained | AliDevHub",
+      "pageType": "article",
+      "voiceMode": "builder-narrative",
+      "mainContainerTag": "article",
+      "overallScore": 96,
+      "riskLabel": "Low Derank Risk",
+      "voiceScore": 60,
+      "voiceLabel": "Reads Like AI Brochure / Slop",
+      "pillars": [
+        {
+          "id": "content",
+          "title": "Content & Originality",
+          "score": 96,
+          "passCount": 5,
+          "issueCount": 0
+        },
+        {
+          "id": "eeat",
+          "title": "E-E-A-T & Provenance",
+          "score": 96,
+          "passCount": 4,
+          "issueCount": 0
+        },
+        {
+          "id": "metadata",
+          "title": "Metadata, Schema & Discover",
+          "score": 95,
+          "passCount": 4,
+          "issueCount": 0
+        },
+        {
+          "id": "technical",
+          "title": "Technical, AI Features & CWV",
+          "score": 97,
+          "passCount": 3,
+          "issueCount": 0
+        }
+      ],
+      "proseWords": 848,
+      "codeBlocks": 5,
+      "images": 0,
+      "externalLinks": 2,
+      "internalMainLinks": 1,
+      "flaggedCount": 0,
+      "flagged": [],
+      "voiceFlaggedCount": 2,
+      "voiceFlagged": [
+        {
+          "id": "voice-outline-scaffolding",
+          "status": "fail",
+          "score": 0,
+          "title": "Heading Authenticity vs. AI Outline Scaffolding",
+          "summary": "Found 9 textbook/AI outline marker(s) in headings or intro.",
+          "findings": [
+            {
+              "auditId": "html-3",
+              "measured": "Roman-numeral textbook outline",
+              "expected": "Problem- or action-specific heading",
+              "snippet": "<h2> I. Introduction: A New Dawn for Angular Reactivity",
+              "fix": "Rename heading to state the concrete case, failure mode, or rule (e.g. \"Why upstream 404s get masked\")."
+            },
+            {
+              "auditId": "html-4",
+              "measured": "Roman-numeral textbook outline",
+              "expected": "Problem- or action-specific heading",
+              "snippet": "<h2> II. A Brief History of Reactivity in Angular",
+              "fix": "Rename heading to state the concrete case, failure mode, or rule (e.g. \"Why upstream 404s get masked\")."
+            },
+            {
+              "auditId": "html-5",
+              "measured": "Roman-numeral textbook outline",
+              "expected": "Problem- or action-specific heading",
+              "snippet": "<h2> III. The Signal Family: Reactive Superpowers",
+              "fix": "Rename heading to state the concrete case, failure mode, or rule (e.g. \"Why upstream 404s get masked\")."
+            },
+            {
+              "auditId": "html-10",
+              "measured": "Roman-numeral textbook outline",
+              "expected": "Problem- or action-specific heading",
+              "snippet": "<h2> IV. Fetching Data with Finesse: The New Resource Paradigm",
+              "fix": "Rename heading to state the concrete case, failure mode, or rule (e.g. \"Why upstream 404s get masked\")."
+            },
+            {
+              "auditId": "html-14",
+              "measured": "Roman-numeral textbook outline",
+              "expected": "Problem- or action-specific heading",
+              "snippet": "<h2> V. Angular 21: Polishing the Reactive Gem",
+              "fix": "Rename heading to state the concrete case, failure mode, or rule (e.g. \"Why upstream 404s get masked\")."
+            },
+            {
+              "auditId": "html-15",
+              "measured": "Roman-numeral textbook outline",
+              "expected": "Problem- or action-specific heading",
+              "snippet": "<h2> VI. Signals vs. RxJS & Community Chatter",
+              "fix": "Rename heading to state the concrete case, failure mode, or rule (e.g. \"Why upstream 404s get masked\")."
+            },
+            {
+              "auditId": "html-19",
+              "measured": "Roman-numeral textbook outline",
+              "expected": "Problem- or action-specific heading",
+              "snippet": "<h2> VII. The Road Ahead: Angular’s Reactive Future",
+              "fix": "Rename heading to state the concrete case, failure mode, or rule (e.g. \"Why upstream 404s get masked\")."
+            },
+            {
+              "auditId": "html-20",
+              "measured": "Roman-numeral textbook outline",
+              "expected": "Problem- or action-specific heading",
+              "snippet": "<h2> VIII. Conclusion: Embracing the Reactive Evolution",
+              "fix": "Rename heading to state the concrete case, failure mode, or rule (e.g. \"Why upstream 404s get masked\")."
+            },
+            {
+              "auditId": "html-23",
+              "measured": "Meta \"aim of this article\" throat-clearing intro",
+              "expected": "Immediate hook or TL;DR outcome",
+              "snippet": "let’s look at the evolution of Angular’s reactive features, focusing on Signals and the new Resource APIs. The aim is to provide a comprehensive understanding o",
+              "fix": "Cut \"The aim is to provide...\" and open with the exact problem or outcome."
+            }
+          ]
+        },
+        {
+          "id": "voice-brochure-vs-friction",
+          "status": "fail",
+          "score": 22,
+          "title": "Brochure Hype vs. Lived Builder Friction",
+          "summary": "3 press-release hype phrase(s) and 0 lived friction cue(s). Reads too much like vendor/AI copy.",
+          "findings": [
+            {
+              "auditId": "html-23",
+              "measured": "Brochure hype (\"comprehensive understanding\")",
+              "expected": "Concrete trade-off, measurement, or plain behaviour",
+              "snippet": "let’s look at the evolution of Angular’s reactive features, focusing on Signals and the new Resource APIs. The aim is to provide a comprehensive understanding of the",
+              "fix": "Replace \"comprehensive understanding\" with the exact behaviour, constraint, or failure case you observed."
+            },
+            {
+              "auditId": "html-24",
+              "measured": "Brochure hype (\"paradigm shift\")",
+              "expected": "Concrete trade-off, measurement, or plain behaviour",
+              "snippet": "Angular introduces a paradigm shift with explicit reactivity, high performance, and improved developer experience through Angular Signals and associated APIs ( compu",
+              "fix": "Replace \"paradigm shift\" with the exact behaviour, constraint, or failure case you observed."
+            },
+            {
+              "auditId": "html-24",
+              "measured": "Brochure hype (\"revolutionize / transformative\")",
+              "expected": "Concrete trade-off, measurement, or plain behaviour",
+              "snippet": "Angular introduces a paradigm shift with explicit reactivity, high performance, and improved developer experience through Angular Signals and associated APIs ( compu",
+              "fix": "Replace \"revolutionize / transformative\" with the exact behaviour, constraint, or failure case you observed."
+            },
+            {
+              "auditId": "html-21",
+              "measured": "0 lived friction / testing / caution markers",
+              "expected": ">= 2 real-world friction, version, or trade-off cues",
+              "snippet": "A walkthrough of Angular's reactive patterns, including Signals, resource APIs, RxJS, and code examples.",
+              "fix": "Add [YOUR_TAKE]: what broke first, which version you tested, or when NOT to use this."
+            }
+          ]
+        }
+      ],
+      "fluffCuts": [
+        "Replace textbook heading \"I. Introduction: A New Dawn for Angular Reactivity\" with a concrete claim or step.",
+        "Replace textbook heading \"II. A Brief History of Reactivity in Angular\" with a concrete claim or step.",
+        "Replace textbook heading \"III. The Signal Family: Reactive Superpowers\" with a concrete claim or step.",
+        "Replace textbook heading \"IV. Fetching Data with Finesse: The New Resource Paradigm\" with a concrete claim or step.",
+        "Replace textbook heading \"V. Angular 21: Polishing the Reactive Gem\" with a concrete claim or step.",
+        "Replace textbook heading \"VI. Signals vs. RxJS & Community Chatter\" with a concrete claim or step."
+      ],
+      "socraticQuestions": [
+        "If a senior engineer skims only your H2s in 5 seconds, what concrete surprise or decision should each H2 reveal?",
+        "What broke, lied, or surprised you the first time you ran or compared this in a real project?",
+        "What is one situation where you would tell a teammate \"Do NOT use this\", and why?"
+      ],
+      "cannibalizationRisks": [],
+      "linkSuggestionsCount": 6,
+      "unverifiedProofErrors": []
+    },
+    {
+      "siteId": "blog",
       "url": "https://blog.alidevhub.com/post/git-worktree-complete-guide",
       "title": "Git Worktree Guide: Commands and Workflows | AliDevHub",
       "pageType": "article",
+      "voiceMode": "reference-guide",
       "mainContainerTag": "article",
-      "overallScore": 94,
+      "overallScore": 95,
       "riskLabel": "Low Derank Risk",
-      "proseWords": 323,
+      "voiceScore": 95,
+      "voiceLabel": "Authentic Human Voice",
+      "pillars": [
+        {
+          "id": "content",
+          "title": "Content & Originality",
+          "score": 94,
+          "passCount": 5,
+          "issueCount": 0
+        },
+        {
+          "id": "eeat",
+          "title": "E-E-A-T & Provenance",
+          "score": 96,
+          "passCount": 4,
+          "issueCount": 0
+        },
+        {
+          "id": "metadata",
+          "title": "Metadata, Schema & Discover",
+          "score": 95,
+          "passCount": 4,
+          "issueCount": 0
+        },
+        {
+          "id": "technical",
+          "title": "Technical, AI Features & CWV",
+          "score": 97,
+          "passCount": 3,
+          "issueCount": 0
+        }
+      ],
+      "proseWords": 306,
       "codeBlocks": 22,
       "images": 0,
       "externalLinks": 1,
-      "internalMainLinks": 0,
+      "internalMainLinks": 1,
       "flaggedCount": 0,
       "flagged": [],
+      "voiceFlaggedCount": 0,
+      "voiceFlagged": [],
+      "fluffCuts": [],
+      "socraticQuestions": [],
       "cannibalizationRisks": [],
-      "linkSuggestionsCount": 1
+      "linkSuggestionsCount": 1,
+      "unverifiedProofErrors": []
     },
     {
+      "siteId": "blog",
       "url": "https://blog.alidevhub.com/post/angular-22s-new-service-decorator-what-changed-and-why-it-matters",
       "title": "Angular 22 @Service vs @Injectable Explained | AliDevHub",
       "pageType": "article",
+      "voiceMode": "builder-narrative",
       "mainContainerTag": "article",
-      "overallScore": 92,
+      "overallScore": 93,
       "riskLabel": "Low Derank Risk",
-      "proseWords": 289,
+      "voiceScore": 95,
+      "voiceLabel": "Authentic Human Voice",
+      "pillars": [
+        {
+          "id": "content",
+          "title": "Content & Originality",
+          "score": 89,
+          "passCount": 4,
+          "issueCount": 1
+        },
+        {
+          "id": "eeat",
+          "title": "E-E-A-T & Provenance",
+          "score": 96,
+          "passCount": 4,
+          "issueCount": 0
+        },
+        {
+          "id": "metadata",
+          "title": "Metadata, Schema & Discover",
+          "score": 95,
+          "passCount": 4,
+          "issueCount": 0
+        },
+        {
+          "id": "technical",
+          "title": "Technical, AI Features & CWV",
+          "score": 97,
+          "passCount": 3,
+          "issueCount": 0
+        }
+      ],
+      "proseWords": 272,
       "codeBlocks": 2,
       "images": 0,
       "externalLinks": 1,
-      "internalMainLinks": 0,
+      "internalMainLinks": 1,
       "flaggedCount": 1,
       "flagged": [
         {
           "id": "content-depth",
           "status": "warn",
-          "score": 68,
-          "title": "Main Content Depth & Boilerplate Ratio",
-          "summary": "Light main prose (289 words). Helpful articles usually provide fuller context or examples.",
-          "evidence": [
-            "Container inspected: <article>",
-            "Prose words: 289 (+ 71 code words across 2 code blocks)",
-            "Total page words: 594 (Main content share: 61%)"
+          "confidence": "deterministic",
+          "score": 72,
+          "title": "Main Content Depth & Boilerplate Share",
+          "summary": "Light main prose (272 words, 2 code blocks).",
+          "findings": [
+            {
+              "auditId": null,
+              "measured": "272 prose words, 2 code blocks",
+              "expected": ">= 300 prose words or >= 3 code blocks",
+              "snippet": "<article>",
+              "fix": "Add one concrete example, failure mode, or trade-off section."
+            }
           ]
         }
       ],
+      "voiceFlaggedCount": 0,
+      "voiceFlagged": [],
+      "fluffCuts": [],
+      "socraticQuestions": [],
       "cannibalizationRisks": [],
-      "linkSuggestionsCount": 6
+      "linkSuggestionsCount": 6,
+      "unverifiedProofErrors": []
     },
     {
+      "siteId": "blog",
       "url": "https://blog.alidevhub.com/post/cli-ai-coding-agents-2026-deep-comparison",
       "title": "12 CLI AI Coding Agents Compared for 2026 | AliDevHub",
       "pageType": "article",
-      "mainContainerTag": "article",
-      "overallScore": 93,
-      "riskLabel": "Low Derank Risk",
-      "proseWords": 857,
-      "codeBlocks": 12,
-      "images": 0,
-      "externalLinks": 31,
-      "internalMainLinks": 0,
-      "flaggedCount": 1,
-      "flagged": [
-        {
-          "id": "template-repetition",
-          "status": "warn",
-          "score": 72,
-          "title": "Repetitive / Programmatic Template Patterns",
-          "summary": "Detected repetitive structural patterns: \"qwen code alibaba...\" used 3 times.",
-          "evidence": [
-            "\"qwen code alibaba...\" used 3 times"
-          ]
-        }
-      ],
-      "cannibalizationRisks": [],
-      "linkSuggestionsCount": 2
-    },
-    {
-      "url": "https://blog.alidevhub.com/post/angular-rxresource-patterns-worth-knowing",
-      "title": "Angular rxResource(): 3 Patterns with RxJS | AliDevHub",
-      "pageType": "article",
-      "mainContainerTag": "article",
-      "overallScore": 94,
-      "riskLabel": "Low Derank Risk",
-      "proseWords": 603,
-      "codeBlocks": 13,
-      "images": 6,
-      "externalLinks": 6,
-      "internalMainLinks": 0,
-      "flaggedCount": 2,
-      "flagged": [
-        {
-          "id": "image-alt-hygiene",
-          "status": "warn",
-          "score": 81,
-          "title": "Image Alt Text & Descriptive Filenames",
-          "summary": "1 image(s) missing descriptive alt text",
-          "evidence": [
-            "Content images inspected: 6",
-            "Missing alt: SJIxfCwzfg.png"
-          ]
-        },
-        {
-          "id": "cwv-page-experience",
-          "status": "warn",
-          "score": 78,
-          "title": "Core Web Vitals & Page Experience",
-          "summary": "6 image(s) missing width/height or aspect-ratio (CLS risk)",
-          "evidence": [
-            "Static HTML mode (live LCP/CLS unavailable outside browser tab)",
-            "Missing dimensions: SJIxfCwzfg.png, SJIxfCwzfg.png, Twitter%20%2F%20X-000000, LinkedIn-0A66C2"
-          ]
-        }
-      ],
-      "cannibalizationRisks": [
-        {
-          "title": "Angular httpResource() 4 Patterns Worth Knowing",
-          "url": "https://blog.alidevhub.com/post/angular-httpresource-4-patterns-worth-knowing",
-          "overlapPct": 50,
-          "sharedTerms": [
-            "angular",
-            "patterns",
-            "worth",
-            "knowing"
-          ]
-        },
-        {
-          "title": "Angular resource() Patterns Worth Knowing",
-          "url": "https://blog.alidevhub.com/post/angular-resource-patterns-worth-knowing",
-          "overlapPct": 50,
-          "sharedTerms": [
-            "angular",
-            "patterns",
-            "worth",
-            "knowing"
-          ]
-        }
-      ],
-      "linkSuggestionsCount": 6
-    },
-    {
-      "url": "https://blog.alidevhub.com/post/running-angular-react-vue-svelte-qwik-and-solid-in-one-nx-monorepo",
-      "title": "Angular, React, Vue and More in One Nx Monorepo | AliDevHub",
-      "pageType": "article",
-      "mainContainerTag": "article",
-      "overallScore": 93,
-      "riskLabel": "Low Derank Risk",
-      "proseWords": 287,
-      "codeBlocks": 16,
-      "images": 1,
-      "externalLinks": 6,
-      "internalMainLinks": 0,
-      "flaggedCount": 1,
-      "flagged": [
-        {
-          "id": "template-repetition",
-          "status": "warn",
-          "score": 72,
-          "title": "Repetitive / Programmatic Template Patterns",
-          "summary": "Detected repetitive structural patterns: \"now let s...\" used 3 times.",
-          "evidence": [
-            "\"now let s...\" used 3 times"
-          ]
-        }
-      ],
-      "cannibalizationRisks": [],
-      "linkSuggestionsCount": 6
-    },
-    {
-      "url": "https://blog.alidevhub.com/post/angular-hydration-and-incremental-hydration",
-      "title": "Angular Hydration vs Incremental Hydration | AliDevHub",
-      "pageType": "article",
-      "mainContainerTag": "article",
-      "overallScore": 94,
-      "riskLabel": "Low Derank Risk",
-      "proseWords": 730,
-      "codeBlocks": 5,
-      "images": 0,
-      "externalLinks": 6,
-      "internalMainLinks": 0,
-      "flaggedCount": 0,
-      "flagged": [],
-      "cannibalizationRisks": [],
-      "linkSuggestionsCount": 6
-    },
-    {
-      "url": "https://blog.alidevhub.com/post/ai-model-comparison-2026-claude-chatgpt-gemini-grok-nemotron-super-and-sonar",
-      "title": "AI Models 2026: Claude, ChatGPT, Gemini, Grok | AliDevHub",
-      "pageType": "article",
+      "voiceMode": "builder-narrative",
       "mainContainerTag": "article",
       "overallScore": 96,
       "riskLabel": "Low Derank Risk",
-      "proseWords": 750,
-      "codeBlocks": 0,
+      "voiceScore": 88,
+      "voiceLabel": "Needs Personal Voice & Cuts",
+      "pillars": [
+        {
+          "id": "content",
+          "title": "Content & Originality",
+          "score": 97,
+          "passCount": 5,
+          "issueCount": 0
+        },
+        {
+          "id": "eeat",
+          "title": "E-E-A-T & Provenance",
+          "score": 96,
+          "passCount": 4,
+          "issueCount": 0
+        },
+        {
+          "id": "metadata",
+          "title": "Metadata, Schema & Discover",
+          "score": 95,
+          "passCount": 4,
+          "issueCount": 0
+        },
+        {
+          "id": "technical",
+          "title": "Technical, AI Features & CWV",
+          "score": 97,
+          "passCount": 3,
+          "issueCount": 0
+        }
+      ],
+      "proseWords": 840,
+      "codeBlocks": 12,
       "images": 0,
-      "externalLinks": 3,
-      "internalMainLinks": 0,
+      "externalLinks": 31,
+      "internalMainLinks": 1,
       "flaggedCount": 0,
       "flagged": [],
+      "voiceFlaggedCount": 2,
+      "voiceFlagged": [
+        {
+          "id": "voice-brochure-vs-friction",
+          "status": "warn",
+          "score": 64,
+          "title": "Brochure Hype vs. Lived Builder Friction",
+          "summary": "0 press-release hype phrase(s) and 0 lived friction cue(s). Reads too much like vendor/AI copy.",
+          "findings": [
+            {
+              "auditId": "html-20",
+              "measured": "0 lived friction / testing / caution markers",
+              "expected": ">= 2 real-world friction, version, or trade-off cues",
+              "snippet": "A June 2026 comparison of terminal AI coding agents, with feature tables and links to the source documentation.",
+              "fix": "Add [YOUR_TAKE]: what broke first, which version you tested, or when NOT to use this."
+            }
+          ]
+        },
+        {
+          "id": "voice-reader-reflection",
+          "status": "warn",
+          "score": 80,
+          "title": "Reader Connection, Opinion & Closing Reflection",
+          "summary": "0 first-person (\"I/my/we/our\") ownership cues",
+          "findings": [
+            {
+              "auditId": "html-20",
+              "measured": "0 first-person (\"I/my/we/our\") ownership cues",
+              "expected": "Clear personal stake or recommendation",
+              "snippet": "A June 2026 comparison of terminal AI coding agents, with feature tables and links to the source documentation.",
+              "fix": "Add your personal verdict: which approach you ship in production and why."
+            }
+          ]
+        }
+      ],
+      "fluffCuts": [],
+      "socraticQuestions": [
+        "What broke, lied, or surprised you the first time you ran or compared this in a real project?",
+        "What is one situation where you would tell a teammate \"Do NOT use this\", and why?",
+        "If a friend asked you over coffee \"Okay, which one do YOU actually use and why?\", what would your 2-sentence honest answer be?"
+      ],
       "cannibalizationRisks": [],
-      "linkSuggestionsCount": 1
+      "linkSuggestionsCount": 2,
+      "unverifiedProofErrors": []
     },
     {
-      "url": "https://blog.alidevhub.com/post/build-a-zero-cost-personal-dashboard",
-      "title": "Zero-Cost Dashboard: HackMD + Netlify Functions | AliDevHub",
+      "siteId": "blog",
+      "url": "https://blog.alidevhub.com/post/angular-rxresource-patterns-worth-knowing",
+      "title": "Angular rxResource(): 3 Patterns with RxJS | AliDevHub",
       "pageType": "article",
+      "voiceMode": "builder-narrative",
       "mainContainerTag": "article",
-      "overallScore": 95,
+      "overallScore": 94,
       "riskLabel": "Low Derank Risk",
-      "proseWords": 1118,
-      "codeBlocks": 33,
-      "images": 0,
-      "externalLinks": 8,
-      "internalMainLinks": 28,
-      "flaggedCount": 0,
-      "flagged": [],
-      "cannibalizationRisks": [],
-      "linkSuggestionsCount": 2
-    },
-    {
-      "url": "https://blog.alidevhub.com/post/angular-httpresource-4-patterns-worth-knowing",
-      "title": "Angular httpResource(): 4 Practical Patterns | AliDevHub",
-      "pageType": "article",
-      "mainContainerTag": "article",
-      "overallScore": 93,
-      "riskLabel": "Low Derank Risk",
-      "proseWords": 612,
-      "codeBlocks": 22,
+      "voiceScore": 93,
+      "voiceLabel": "Authentic Human Voice",
+      "pillars": [
+        {
+          "id": "content",
+          "title": "Content & Originality",
+          "score": 96,
+          "passCount": 5,
+          "issueCount": 0
+        },
+        {
+          "id": "eeat",
+          "title": "E-E-A-T & Provenance",
+          "score": 96,
+          "passCount": 4,
+          "issueCount": 0
+        },
+        {
+          "id": "metadata",
+          "title": "Metadata, Schema & Discover",
+          "score": 88,
+          "passCount": 3,
+          "issueCount": 1
+        },
+        {
+          "id": "technical",
+          "title": "Technical, AI Features & CWV",
+          "score": 94,
+          "passCount": 2,
+          "issueCount": 1
+        }
+      ],
+      "proseWords": 586,
+      "codeBlocks": 13,
       "images": 2,
-      "externalLinks": 5,
-      "internalMainLinks": 0,
+      "externalLinks": 6,
+      "internalMainLinks": 1,
       "flaggedCount": 2,
       "flagged": [
         {
           "id": "image-alt-hygiene",
           "status": "warn",
-          "score": 66,
-          "title": "Image Alt Text & Descriptive Filenames",
-          "summary": "2 image(s) missing descriptive alt text",
-          "evidence": [
-            "Content images inspected: 2",
-            "Missing alt: 1*0LS3Gh9vaXoDuaQH99N2zw.png, 1*JDWjI8rCkF83Umj3syGHBw.png"
+          "confidence": "deterministic",
+          "score": 61,
+          "title": "Content Image Alt Text & Filename Hygiene",
+          "summary": "Empty/missing alt on SJIxfCwzfg.png; Placeholder alt=\"image\" on SJIxfCwzfg.png; Duplicate image rendered 2× (SJIxfCwzfg.png)",
+          "findings": [
+            {
+              "auditId": "html-38",
+              "measured": "Empty/missing alt on SJIxfCwzfg.png",
+              "expected": "1 concise descriptive sentence in alt=\"...\"",
+              "snippet": "<img src=\"https://hackmd.io/_uploads/SJIxfCwzfg.png\" alt=\"\">",
+              "fix": "Add descriptive alt text explaining what SJIxfCwzfg.png shows (or role=\"presentation\" if purely decorative)."
+            },
+            {
+              "auditId": "html-39",
+              "measured": "Placeholder alt=\"image\" on SJIxfCwzfg.png",
+              "expected": "Specific description (not \"image\" / \"screenshot\" / filename)",
+              "snippet": "<img src=\"https://hackmd.io/_uploads/SJIxfCwzfg.png\" alt=\"image\">",
+              "fix": "Replace placeholder alt=\"image\" with what the diagram/screenshot actually depicts."
+            },
+            {
+              "auditId": "html-38",
+              "measured": "Duplicate image rendered 2× (SJIxfCwzfg.png)",
+              "expected": "Avoid repeating cover image inline inside <article>",
+              "snippet": "https://hackmd.io/_uploads/SJIxfCwzfg.png",
+              "fix": "Remove duplicate inline cover image if the hero template already renders the cover."
+            }
           ]
         },
         {
           "id": "cwv-page-experience",
           "status": "warn",
+          "confidence": "deterministic",
           "score": 84,
-          "title": "Core Web Vitals & Page Experience",
-          "summary": "2 image(s) missing width/height or aspect-ratio (CLS risk)",
-          "evidence": [
-            "Static HTML mode (live LCP/CLS unavailable outside browser tab)",
-            "Missing dimensions: 1*0LS3Gh9vaXoDuaQH99N2zw.png, 1*JDWjI8rCkF83Umj3syGHBw.png"
+          "title": "Core Web Vitals (LCP, INP, CLS) & Page Experience",
+          "summary": "2 non-fill <img> missing width/height",
+          "findings": [
+            {
+              "auditId": "html-38",
+              "measured": "2 non-fill <img> missing width/height",
+              "expected": "Explicit width & height (or NgOptimizedImage fill / CSS aspect-ratio)",
+              "snippet": "SJIxfCwzfg.png, SJIxfCwzfg.png",
+              "fix": "Copy the auto-measured <img width=\"...\" height=\"...\"> tags from the Workbench tab."
+            }
           ]
         }
       ],
+      "voiceFlaggedCount": 1,
+      "voiceFlagged": [
+        {
+          "id": "voice-reader-reflection",
+          "status": "warn",
+          "score": 80,
+          "title": "Reader Connection, Opinion & Closing Reflection",
+          "summary": "0 first-person (\"I/my/we/our\") ownership cues",
+          "findings": [
+            {
+              "auditId": "html-21",
+              "measured": "0 first-person (\"I/my/we/our\") ownership cues",
+              "expected": "Clear personal stake or recommendation",
+              "snippet": "The original guide to rxResource(), with code examples, comparison tables, and practical patterns.",
+              "fix": "Add your personal verdict: which approach you ship in production and why."
+            }
+          ]
+        }
+      ],
+      "fluffCuts": [],
+      "socraticQuestions": [
+        "If a friend asked you over coffee \"Okay, which one do YOU actually use and why?\", what would your 2-sentence honest answer be?"
+      ],
+      "cannibalizationRisks": [
+        {
+          "title": "Angular httpResource() 4 Patterns Worth Knowing",
+          "url": "https://blog.alidevhub.com/post/angular-httpresource-4-patterns-worth-knowing",
+          "overlapPct": 50,
+          "sharedTerms": [
+            "angular",
+            "patterns",
+            "worth",
+            "knowing"
+          ]
+        },
+        {
+          "title": "Angular resource() Patterns Worth Knowing",
+          "url": "https://blog.alidevhub.com/post/angular-resource-patterns-worth-knowing",
+          "overlapPct": 50,
+          "sharedTerms": [
+            "angular",
+            "patterns",
+            "worth",
+            "knowing"
+          ]
+        }
+      ],
+      "linkSuggestionsCount": 6,
+      "unverifiedProofErrors": []
+    },
+    {
+      "siteId": "blog",
+      "url": "https://blog.alidevhub.com/post/running-angular-react-vue-svelte-qwik-and-solid-in-one-nx-monorepo",
+      "title": "Angular, React, Vue and More in One Nx Monorepo | AliDevHub",
+      "pageType": "article",
+      "voiceMode": "builder-narrative",
+      "mainContainerTag": "article",
+      "overallScore": 94,
+      "riskLabel": "Low Derank Risk",
+      "voiceScore": 86,
+      "voiceLabel": "Needs Personal Voice & Cuts",
+      "pillars": [
+        {
+          "id": "content",
+          "title": "Content & Originality",
+          "score": 93,
+          "passCount": 5,
+          "issueCount": 0
+        },
+        {
+          "id": "eeat",
+          "title": "E-E-A-T & Provenance",
+          "score": 96,
+          "passCount": 4,
+          "issueCount": 0
+        },
+        {
+          "id": "metadata",
+          "title": "Metadata, Schema & Discover",
+          "score": 93,
+          "passCount": 3,
+          "issueCount": 1
+        },
+        {
+          "id": "technical",
+          "title": "Technical, AI Features & CWV",
+          "score": 96,
+          "passCount": 3,
+          "issueCount": 0
+        }
+      ],
+      "proseWords": 270,
+      "codeBlocks": 16,
+      "images": 1,
+      "externalLinks": 6,
+      "internalMainLinks": 1,
+      "flaggedCount": 1,
+      "flagged": [
+        {
+          "id": "image-alt-hygiene",
+          "status": "warn",
+          "confidence": "deterministic",
+          "score": 82,
+          "title": "Content Image Alt Text & Filename Hygiene",
+          "summary": "Placeholder alt=\"image\" on By-vr0Fcge.png",
+          "findings": [
+            {
+              "auditId": "html-43",
+              "measured": "Placeholder alt=\"image\" on By-vr0Fcge.png",
+              "expected": "Specific description (not \"image\" / \"screenshot\" / filename)",
+              "snippet": "<img src=\"https://hackmd.io/_uploads/By-vr0Fcge.png\" alt=\"image\">",
+              "fix": "Replace placeholder alt=\"image\" with what the diagram/screenshot actually depicts."
+            }
+          ]
+        }
+      ],
+      "voiceFlaggedCount": 2,
+      "voiceFlagged": [
+        {
+          "id": "voice-brochure-vs-friction",
+          "status": "warn",
+          "score": 64,
+          "title": "Brochure Hype vs. Lived Builder Friction",
+          "summary": "0 press-release hype phrase(s) and 0 lived friction cue(s). Reads too much like vendor/AI copy.",
+          "findings": [
+            {
+              "auditId": "html-20",
+              "measured": "0 lived friction / testing / caution markers",
+              "expected": ">= 2 real-world friction, version, or trade-off cues",
+              "snippet": "Front-End Tech Lead · Angular Architect · AI Tool Builder",
+              "fix": "Add [YOUR_TAKE]: what broke first, which version you tested, or when NOT to use this."
+            }
+          ]
+        },
+        {
+          "id": "voice-rhythm-hooks",
+          "status": "warn",
+          "score": 77,
+          "title": "Sentence Rhythm, Punchy Hooks & Anti-Symmetry",
+          "summary": "Flat sentence variation (σ = 3.5 words)",
+          "findings": [
+            {
+              "auditId": null,
+              "measured": "Flat sentence variation (σ = 3.5 words)",
+              "expected": "σ >= 3.6 words",
+              "snippet": "Average sentence length: 11.1 words across 24 sentences",
+              "fix": "Mix 6-word takeaways between 22-word technical explanations to break robotic cadence."
+            }
+          ]
+        }
+      ],
+      "fluffCuts": [],
+      "socraticQuestions": [
+        "What broke, lied, or surprised you the first time you ran or compared this in a real project?",
+        "What is one situation where you would tell a teammate \"Do NOT use this\", and why?"
+      ],
+      "cannibalizationRisks": [],
+      "linkSuggestionsCount": 6,
+      "unverifiedProofErrors": []
+    },
+    {
+      "siteId": "blog",
+      "url": "https://blog.alidevhub.com/post/angular-hydration-and-incremental-hydration",
+      "title": "Angular Hydration vs Incremental Hydration | AliDevHub",
+      "pageType": "article",
+      "voiceMode": "builder-narrative",
+      "mainContainerTag": "article",
+      "overallScore": 95,
+      "riskLabel": "Low Derank Risk",
+      "voiceScore": 87,
+      "voiceLabel": "Needs Personal Voice & Cuts",
+      "pillars": [
+        {
+          "id": "content",
+          "title": "Content & Originality",
+          "score": 93,
+          "passCount": 5,
+          "issueCount": 0
+        },
+        {
+          "id": "eeat",
+          "title": "E-E-A-T & Provenance",
+          "score": 96,
+          "passCount": 4,
+          "issueCount": 0
+        },
+        {
+          "id": "metadata",
+          "title": "Metadata, Schema & Discover",
+          "score": 95,
+          "passCount": 4,
+          "issueCount": 0
+        },
+        {
+          "id": "technical",
+          "title": "Technical, AI Features & CWV",
+          "score": 97,
+          "passCount": 3,
+          "issueCount": 0
+        }
+      ],
+      "proseWords": 713,
+      "codeBlocks": 5,
+      "images": 0,
+      "externalLinks": 6,
+      "internalMainLinks": 1,
+      "flaggedCount": 0,
+      "flagged": [],
+      "voiceFlaggedCount": 2,
+      "voiceFlagged": [
+        {
+          "id": "voice-brochure-vs-friction",
+          "status": "warn",
+          "score": 64,
+          "title": "Brochure Hype vs. Lived Builder Friction",
+          "summary": "0 press-release hype phrase(s) and 0 lived friction cue(s). Reads too much like vendor/AI copy.",
+          "findings": [
+            {
+              "auditId": "html-22",
+              "measured": "0 lived friction / testing / caution markers",
+              "expected": ">= 2 real-world friction, version, or trade-off cues",
+              "snippet": "Front-End Tech Lead · Angular Architect · AI Tool Builder",
+              "fix": "Add [YOUR_TAKE]: what broke first, which version you tested, or when NOT to use this."
+            }
+          ]
+        },
+        {
+          "id": "voice-reader-reflection",
+          "status": "warn",
+          "score": 80,
+          "title": "Reader Connection, Opinion & Closing Reflection",
+          "summary": "0 first-person (\"I/my/we/our\") ownership cues",
+          "findings": [
+            {
+              "auditId": "html-22",
+              "measured": "0 first-person (\"I/my/we/our\") ownership cues",
+              "expected": "Clear personal stake or recommendation",
+              "snippet": "Front-End Tech Lead · Angular Architect · AI Tool Builder",
+              "fix": "Add your personal verdict: which approach you ship in production and why."
+            }
+          ]
+        }
+      ],
+      "fluffCuts": [],
+      "socraticQuestions": [
+        "What broke, lied, or surprised you the first time you ran or compared this in a real project?",
+        "What is one situation where you would tell a teammate \"Do NOT use this\", and why?",
+        "If a friend asked you over coffee \"Okay, which one do YOU actually use and why?\", what would your 2-sentence honest answer be?"
+      ],
+      "cannibalizationRisks": [],
+      "linkSuggestionsCount": 6,
+      "unverifiedProofErrors": []
+    },
+    {
+      "siteId": "blog",
+      "url": "https://blog.alidevhub.com/post/ai-model-comparison-2026-claude-chatgpt-gemini-grok-nemotron-super-and-sonar",
+      "title": "AI Models 2026: Claude, ChatGPT, Gemini, Grok | AliDevHub",
+      "pageType": "article",
+      "voiceMode": "builder-narrative",
+      "mainContainerTag": "article",
+      "overallScore": 96,
+      "riskLabel": "Low Derank Risk",
+      "voiceScore": 60,
+      "voiceLabel": "Reads Like AI Brochure / Slop",
+      "pillars": [
+        {
+          "id": "content",
+          "title": "Content & Originality",
+          "score": 97,
+          "passCount": 5,
+          "issueCount": 0
+        },
+        {
+          "id": "eeat",
+          "title": "E-E-A-T & Provenance",
+          "score": 96,
+          "passCount": 4,
+          "issueCount": 0
+        },
+        {
+          "id": "metadata",
+          "title": "Metadata, Schema & Discover",
+          "score": 95,
+          "passCount": 4,
+          "issueCount": 0
+        },
+        {
+          "id": "technical",
+          "title": "Technical, AI Features & CWV",
+          "score": 97,
+          "passCount": 3,
+          "issueCount": 0
+        }
+      ],
+      "proseWords": 636,
+      "codeBlocks": 0,
+      "images": 0,
+      "externalLinks": 3,
+      "internalMainLinks": 1,
+      "flaggedCount": 0,
+      "flagged": [],
+      "voiceFlaggedCount": 3,
+      "voiceFlagged": [
+        {
+          "id": "voice-outline-scaffolding",
+          "status": "fail",
+          "score": 0,
+          "title": "Heading Authenticity vs. AI Outline Scaffolding",
+          "summary": "Found 15 textbook/AI outline marker(s) in headings or intro.",
+          "findings": [
+            {
+              "auditId": "html-3",
+              "measured": "<h2> duplicates <h1> verbatim",
+              "expected": "Distinct section H2",
+              "snippet": "AI Model Comparison 2026: Claude, ChatGPT, Gemini, Grok, Nemotron Super & Sonar",
+              "fix": "Delete the duplicate <h2> right under <h1>."
+            },
+            {
+              "auditId": "html-4",
+              "measured": "AI template report heading",
+              "expected": "Problem- or action-specific heading",
+              "snippet": "<h3> Executive Summary",
+              "fix": "Rename heading to state the concrete case, failure mode, or rule (e.g. \"Why upstream 404s get masked\")."
+            },
+            {
+              "auditId": "html-5",
+              "measured": "AI template report heading",
+              "expected": "Problem- or action-specific heading",
+              "snippet": "<h3> At-a-Glance Comparison",
+              "fix": "Rename heading to state the concrete case, failure mode, or rule (e.g. \"Why upstream 404s get masked\")."
+            },
+            {
+              "auditId": "html-7",
+              "measured": "AI template report heading",
+              "expected": "Problem- or action-specific heading",
+              "snippet": "<h4> Core Identity",
+              "fix": "Rename heading to state the concrete case, failure mode, or rule (e.g. \"Why upstream 404s get masked\")."
+            },
+            {
+              "auditId": "html-9",
+              "measured": "AI template report heading",
+              "expected": "Problem- or action-specific heading",
+              "snippet": "<h4> Signature Features",
+              "fix": "Rename heading to state the concrete case, failure mode, or rule (e.g. \"Why upstream 404s get masked\")."
+            },
+            {
+              "auditId": "html-12",
+              "measured": "AI template report heading",
+              "expected": "Problem- or action-specific heading",
+              "snippet": "<h4> Core Identity",
+              "fix": "Rename heading to state the concrete case, failure mode, or rule (e.g. \"Why upstream 404s get masked\")."
+            },
+            {
+              "auditId": "html-14",
+              "measured": "AI template report heading",
+              "expected": "Problem- or action-specific heading",
+              "snippet": "<h4> Signature Features",
+              "fix": "Rename heading to state the concrete case, failure mode, or rule (e.g. \"Why upstream 404s get masked\")."
+            },
+            {
+              "auditId": "html-17",
+              "measured": "AI template report heading",
+              "expected": "Problem- or action-specific heading",
+              "snippet": "<h4> Core Identity",
+              "fix": "Rename heading to state the concrete case, failure mode, or rule (e.g. \"Why upstream 404s get masked\")."
+            },
+            {
+              "auditId": "html-19",
+              "measured": "AI template report heading",
+              "expected": "Problem- or action-specific heading",
+              "snippet": "<h4> Signature Features",
+              "fix": "Rename heading to state the concrete case, failure mode, or rule (e.g. \"Why upstream 404s get masked\")."
+            },
+            {
+              "auditId": "html-22",
+              "measured": "AI template report heading",
+              "expected": "Problem- or action-specific heading",
+              "snippet": "<h4> Core Identity",
+              "fix": "Rename heading to state the concrete case, failure mode, or rule (e.g. \"Why upstream 404s get masked\")."
+            },
+            {
+              "auditId": "html-24",
+              "measured": "AI template report heading",
+              "expected": "Problem- or action-specific heading",
+              "snippet": "<h4> Signature Features",
+              "fix": "Rename heading to state the concrete case, failure mode, or rule (e.g. \"Why upstream 404s get masked\")."
+            },
+            {
+              "auditId": "html-27",
+              "measured": "AI template report heading",
+              "expected": "Problem- or action-specific heading",
+              "snippet": "<h4> Core Identity",
+              "fix": "Rename heading to state the concrete case, failure mode, or rule (e.g. \"Why upstream 404s get masked\")."
+            },
+            {
+              "auditId": "html-29",
+              "measured": "AI template report heading",
+              "expected": "Problem- or action-specific heading",
+              "snippet": "<h4> Signature Features",
+              "fix": "Rename heading to state the concrete case, failure mode, or rule (e.g. \"Why upstream 404s get masked\")."
+            },
+            {
+              "auditId": "html-32",
+              "measured": "AI template report heading",
+              "expected": "Problem- or action-specific heading",
+              "snippet": "<h4> Core Identity",
+              "fix": "Rename heading to state the concrete case, failure mode, or rule (e.g. \"Why upstream 404s get masked\")."
+            },
+            {
+              "auditId": "html-34",
+              "measured": "AI template report heading",
+              "expected": "Problem- or action-specific heading",
+              "snippet": "<h4> Signature Features",
+              "fix": "Rename heading to state the concrete case, failure mode, or rule (e.g. \"Why upstream 404s get masked\")."
+            }
+          ]
+        },
+        {
+          "id": "voice-brochure-vs-friction",
+          "status": "fail",
+          "score": 22,
+          "title": "Brochure Hype vs. Lived Builder Friction",
+          "summary": "3 press-release hype phrase(s) and 0 lived friction cue(s). Reads too much like vendor/AI copy.",
+          "findings": [
+            {
+              "auditId": "html-39",
+              "measured": "Brochure hype (\"dominate / area of excellence\")",
+              "expected": "Concrete trade-off, measurement, or plain behaviour",
+              "snippet": "Six major AI models currently dominate different segments of the AI landscape, each with a distinct area of excellence. Claude leads in agentic coding and safety-cri",
+              "fix": "Replace \"dominate / area of excellence\" with the exact behaviour, constraint, or failure case you observed."
+            },
+            {
+              "auditId": "html-39",
+              "measured": "Brochure hype (\"unmatched / purpose-built / go-to brochure\")",
+              "expected": "Concrete trade-off, measurement, or plain behaviour",
+              "snippet": "Six major AI models currently dominate different segments of the AI landscape, each with a distinct area of excellence. Claude leads in agentic coding and safety-cri",
+              "fix": "Replace \"unmatched / purpose-built / go-to brochure\" with the exact behaviour, constraint, or failure case you observed."
+            },
+            {
+              "auditId": "html-78",
+              "measured": "Brochure hype (\"unmatched / purpose-built / go-to brochure\")",
+              "expected": "Concrete trade-off, measurement, or plain behaviour",
+              "snippet": "Sonar is search-optimized, built on Llama 3.1/3.3, purpose-built for real-time web retrieval with inline citations.",
+              "fix": "Replace \"unmatched / purpose-built / go-to brochure\" with the exact behaviour, constraint, or failure case you observed."
+            },
+            {
+              "auditId": "html-38",
+              "measured": "0 lived friction / testing / caution markers",
+              "expected": ">= 2 real-world friction, version, or trade-off cues",
+              "snippet": "Front-End Tech Lead · Angular Architect · AI Tool Builder",
+              "fix": "Add [YOUR_TAKE]: what broke first, which version you tested, or when NOT to use this."
+            }
+          ]
+        },
+        {
+          "id": "voice-reader-reflection",
+          "status": "warn",
+          "score": 80,
+          "title": "Reader Connection, Opinion & Closing Reflection",
+          "summary": "0 first-person (\"I/my/we/our\") ownership cues",
+          "findings": [
+            {
+              "auditId": "html-38",
+              "measured": "0 first-person (\"I/my/we/our\") ownership cues",
+              "expected": "Clear personal stake or recommendation",
+              "snippet": "Front-End Tech Lead · Angular Architect · AI Tool Builder",
+              "fix": "Add your personal verdict: which approach you ship in production and why."
+            }
+          ]
+        }
+      ],
+      "fluffCuts": [
+        "Delete duplicate <h2> \"AI Model Comparison 2026: Claude, ChatGPT, Gemini, Grok, Nemotron Super & Sonar\" (already in <h1>).",
+        "Replace textbook heading \"Executive Summary\" with a concrete claim or step.",
+        "Replace textbook heading \"At-a-Glance Comparison\" with a concrete claim or step.",
+        "Replace textbook heading \"Core Identity\" with a concrete claim or step.",
+        "Replace textbook heading \"Signature Features\" with a concrete claim or step.",
+        "Strip brochure claim \"dominate / area of excellence\" in: \"Six major AI models currently dominate different segments of the AI landscape, each with a distinct area of excellence. Claude leads in agentic coding and safety-cri\""
+      ],
+      "socraticQuestions": [
+        "If a senior engineer skims only your H2s in 5 seconds, what concrete surprise or decision should each H2 reveal?",
+        "What broke, lied, or surprised you the first time you ran or compared this in a real project?",
+        "What is one situation where you would tell a teammate \"Do NOT use this\", and why?",
+        "If a friend asked you over coffee \"Okay, which one do YOU actually use and why?\", what would your 2-sentence honest answer be?"
+      ],
+      "cannibalizationRisks": [],
+      "linkSuggestionsCount": 1,
+      "unverifiedProofErrors": []
+    },
+    {
+      "siteId": "blog",
+      "url": "https://blog.alidevhub.com/post/build-a-zero-cost-personal-dashboard",
+      "title": "Zero-Cost Dashboard: HackMD + Netlify Functions | AliDevHub",
+      "pageType": "article",
+      "voiceMode": "builder-narrative",
+      "mainContainerTag": "article",
+      "overallScore": 96,
+      "riskLabel": "Low Derank Risk",
+      "voiceScore": 91,
+      "voiceLabel": "Needs Personal Voice & Cuts",
+      "pillars": [
+        {
+          "id": "content",
+          "title": "Content & Originality",
+          "score": 95,
+          "passCount": 5,
+          "issueCount": 0
+        },
+        {
+          "id": "eeat",
+          "title": "E-E-A-T & Provenance",
+          "score": 96,
+          "passCount": 4,
+          "issueCount": 0
+        },
+        {
+          "id": "metadata",
+          "title": "Metadata, Schema & Discover",
+          "score": 95,
+          "passCount": 4,
+          "issueCount": 0
+        },
+        {
+          "id": "technical",
+          "title": "Technical, AI Features & CWV",
+          "score": 97,
+          "passCount": 3,
+          "issueCount": 0
+        }
+      ],
+      "proseWords": 1101,
+      "codeBlocks": 33,
+      "images": 0,
+      "externalLinks": 8,
+      "internalMainLinks": 29,
+      "flaggedCount": 0,
+      "flagged": [],
+      "voiceFlaggedCount": 2,
+      "voiceFlagged": [
+        {
+          "id": "voice-outline-scaffolding",
+          "status": "warn",
+          "score": 82,
+          "title": "Heading Authenticity vs. AI Outline Scaffolding",
+          "summary": "Found 1 textbook/AI outline marker(s) in headings or intro.",
+          "findings": [
+            {
+              "auditId": "html-3",
+              "measured": "<h2> duplicates <h1> verbatim",
+              "expected": "Distinct section H2",
+              "snippet": "Build a Zero-Cost Personal Dashboard",
+              "fix": "Delete the duplicate <h2> right under <h1>."
+            }
+          ]
+        },
+        {
+          "id": "voice-reader-reflection",
+          "status": "warn",
+          "score": 80,
+          "title": "Reader Connection, Opinion & Closing Reflection",
+          "summary": "0 first-person (\"I/my/we/our\") ownership cues",
+          "findings": [
+            {
+              "auditId": "html-37",
+              "measured": "0 first-person (\"I/my/we/our\") ownership cues",
+              "expected": "Clear personal stake or recommendation",
+              "snippet": "Front-End Tech Lead · Angular Architect · AI Tool Builder",
+              "fix": "Add your personal verdict: which approach you ship in production and why."
+            }
+          ]
+        }
+      ],
+      "fluffCuts": [
+        "Delete duplicate <h2> \"Build a Zero-Cost Personal Dashboard\" (already in <h1>)."
+      ],
+      "socraticQuestions": [
+        "If a senior engineer skims only your H2s in 5 seconds, what concrete surprise or decision should each H2 reveal?",
+        "If a friend asked you over coffee \"Okay, which one do YOU actually use and why?\", what would your 2-sentence honest answer be?"
+      ],
+      "cannibalizationRisks": [],
+      "linkSuggestionsCount": 2,
+      "unverifiedProofErrors": []
+    },
+    {
+      "siteId": "blog",
+      "url": "https://blog.alidevhub.com/post/angular-httpresource-4-patterns-worth-knowing",
+      "title": "Angular httpResource(): 4 Practical Patterns | AliDevHub",
+      "pageType": "article",
+      "voiceMode": "builder-narrative",
+      "mainContainerTag": "article",
+      "overallScore": 93,
+      "riskLabel": "Low Derank Risk",
+      "voiceScore": 95,
+      "voiceLabel": "Authentic Human Voice",
+      "pillars": [
+        {
+          "id": "content",
+          "title": "Content & Originality",
+          "score": 93,
+          "passCount": 5,
+          "issueCount": 0
+        },
+        {
+          "id": "eeat",
+          "title": "E-E-A-T & Provenance",
+          "score": 96,
+          "passCount": 4,
+          "issueCount": 0
+        },
+        {
+          "id": "metadata",
+          "title": "Metadata, Schema & Discover",
+          "score": 89,
+          "passCount": 3,
+          "issueCount": 1
+        },
+        {
+          "id": "technical",
+          "title": "Technical, AI Features & CWV",
+          "score": 94,
+          "passCount": 2,
+          "issueCount": 1
+        }
+      ],
+      "proseWords": 595,
+      "codeBlocks": 22,
+      "images": 2,
+      "externalLinks": 5,
+      "internalMainLinks": 1,
+      "flaggedCount": 2,
+      "flagged": [
+        {
+          "id": "image-alt-hygiene",
+          "status": "warn",
+          "confidence": "deterministic",
+          "score": 66,
+          "title": "Content Image Alt Text & Filename Hygiene",
+          "summary": "Empty/missing alt on 1*0LS3Gh9vaXoDuaQH99N2zw.png; Empty/missing alt on 1*JDWjI8rCkF83Umj3syGHBw.png",
+          "findings": [
+            {
+              "auditId": "html-46",
+              "measured": "Empty/missing alt on 1*0LS3Gh9vaXoDuaQH99N2zw.png",
+              "expected": "1 concise descriptive sentence in alt=\"...\"",
+              "snippet": "<img src=\"https://cdn-images-1.medium.com/max/685/1*0LS3Gh9vaXoDuaQH99N2zw.png\" alt=\"\">",
+              "fix": "Add descriptive alt text explaining what 1*0LS3Gh9vaXoDuaQH99N2zw.png shows (or role=\"presentation\" if purely decorative)."
+            },
+            {
+              "auditId": "html-47",
+              "measured": "Empty/missing alt on 1*JDWjI8rCkF83Umj3syGHBw.png",
+              "expected": "1 concise descriptive sentence in alt=\"...\"",
+              "snippet": "<img src=\"https://cdn-images-1.medium.com/max/731/1*JDWjI8rCkF83Umj3syGHBw.png\" alt=\"\">",
+              "fix": "Add descriptive alt text explaining what 1*JDWjI8rCkF83Umj3syGHBw.png shows (or role=\"presentation\" if purely decorative)."
+            }
+          ]
+        },
+        {
+          "id": "cwv-page-experience",
+          "status": "warn",
+          "confidence": "deterministic",
+          "score": 84,
+          "title": "Core Web Vitals (LCP, INP, CLS) & Page Experience",
+          "summary": "2 non-fill <img> missing width/height",
+          "findings": [
+            {
+              "auditId": "html-46",
+              "measured": "2 non-fill <img> missing width/height",
+              "expected": "Explicit width & height (or NgOptimizedImage fill / CSS aspect-ratio)",
+              "snippet": "1*0LS3Gh9vaXoDuaQH99N2zw.png, 1*JDWjI8rCkF83Umj3syGHBw.png",
+              "fix": "Copy the auto-measured <img width=\"...\" height=\"...\"> tags from the Workbench tab."
+            }
+          ]
+        }
+      ],
+      "voiceFlaggedCount": 0,
+      "voiceFlagged": [],
+      "fluffCuts": [],
+      "socraticQuestions": [],
       "cannibalizationRisks": [
         {
           "title": "Angular rxResource() Patterns Worth Knowing",
@@ -480,95 +1832,236 @@
           ]
         }
       ],
-      "linkSuggestionsCount": 6
+      "linkSuggestionsCount": 6,
+      "unverifiedProofErrors": []
     },
     {
+      "siteId": "blog",
       "url": "https://blog.alidevhub.com/post/httpresource-and-beyond-text-blob-and-arraybuffer",
       "title": "Angular httpResource: text, blob, arrayBuffer | AliDevHub",
       "pageType": "article",
+      "voiceMode": "builder-narrative",
       "mainContainerTag": "article",
       "overallScore": 91,
       "riskLabel": "Needs Human Polish",
-      "proseWords": 759,
+      "voiceScore": 95,
+      "voiceLabel": "Authentic Human Voice",
+      "pillars": [
+        {
+          "id": "content",
+          "title": "Content & Originality",
+          "score": 93,
+          "passCount": 5,
+          "issueCount": 0
+        },
+        {
+          "id": "eeat",
+          "title": "E-E-A-T & Provenance",
+          "score": 96,
+          "passCount": 4,
+          "issueCount": 0
+        },
+        {
+          "id": "metadata",
+          "title": "Metadata, Schema & Discover",
+          "score": 83,
+          "passCount": 3,
+          "issueCount": 1
+        },
+        {
+          "id": "technical",
+          "title": "Technical, AI Features & CWV",
+          "score": 92,
+          "passCount": 2,
+          "issueCount": 1
+        }
+      ],
+      "proseWords": 742,
       "codeBlocks": 9,
       "images": 4,
       "externalLinks": 10,
-      "internalMainLinks": 0,
-      "flaggedCount": 3,
-      "flagged": [
-        {
-          "id": "template-repetition",
-          "status": "warn",
-          "score": 72,
-          "title": "Repetitive / Programmatic Template Patterns",
-          "summary": "Detected repetitive structural patterns: \"in html then...\" used 3 times.",
-          "evidence": [
-            "\"in html then...\" used 3 times"
-          ]
-        },
-        {
-          "id": "image-alt-hygiene",
-          "status": "fail",
-          "score": 56,
-          "title": "Image Alt Text & Descriptive Filenames",
-          "summary": "4 image(s) missing descriptive alt text",
-          "evidence": [
-            "Content images inspected: 4",
-            "Missing alt: 1*iM8UnPFD7mmRTHcIiYGdrA.png, 1*7d_NglYgObOy7EAgQCItmw.png, 1*OYPQRAHI8EEHJl8lWHH5vw.png, 1*BBqt_Uf3JvHbllLqfJPC2w.png"
-          ]
-        },
-        {
-          "id": "cwv-page-experience",
-          "status": "warn",
-          "score": 78,
-          "title": "Core Web Vitals & Page Experience",
-          "summary": "4 image(s) missing width/height or aspect-ratio (CLS risk)",
-          "evidence": [
-            "Static HTML mode (live LCP/CLS unavailable outside browser tab)",
-            "Missing dimensions: 1*iM8UnPFD7mmRTHcIiYGdrA.png, 1*7d_NglYgObOy7EAgQCItmw.png, 1*OYPQRAHI8EEHJl8lWHH5vw.png, 1*BBqt_Uf3JvHbllLqfJPC2w.png"
-          ]
-        }
-      ],
-      "cannibalizationRisks": [],
-      "linkSuggestionsCount": 6
-    },
-    {
-      "url": "https://blog.alidevhub.com/post/angular-resource-patterns-worth-knowing",
-      "title": "Angular resource(): 6 Practical Patterns | AliDevHub",
-      "pageType": "article",
-      "mainContainerTag": "article",
-      "overallScore": 93,
-      "riskLabel": "Needs Human Polish",
-      "proseWords": 1478,
-      "codeBlocks": 28,
-      "images": 5,
-      "externalLinks": 9,
-      "internalMainLinks": 0,
+      "internalMainLinks": 1,
       "flaggedCount": 2,
       "flagged": [
         {
           "id": "image-alt-hygiene",
           "status": "fail",
-          "score": 56,
-          "title": "Image Alt Text & Descriptive Filenames",
-          "summary": "5 image(s) missing descriptive alt text",
-          "evidence": [
-            "Content images inspected: 5",
-            "Missing alt: 1*kbOfDuM7i84BllF7Dw8UqA.jpeg, 1*zKdCs4-rUCiiBJxy5B8stQ.jpeg, 1*PjD37yRu6L1QCGsS1gCuFQ.jpeg, 1*Z2C7rn9kvZ0wAsi_6aZ3Zg.jpeg, 1*hCR55uzoLmuHJnMMyI8NHQ.jpeg"
+          "confidence": "deterministic",
+          "score": 36,
+          "title": "Content Image Alt Text & Filename Hygiene",
+          "summary": "Empty/missing alt on 1*iM8UnPFD7mmRTHcIiYGdrA.png; Empty/missing alt on 1*7d_NglYgObOy7EAgQCItmw.png; Empty/missing alt on 1*OYPQRAHI8EEHJl8lWHH5vw.png",
+          "findings": [
+            {
+              "auditId": "html-55",
+              "measured": "Empty/missing alt on 1*iM8UnPFD7mmRTHcIiYGdrA.png",
+              "expected": "1 concise descriptive sentence in alt=\"...\"",
+              "snippet": "<img src=\"https://cdn-images-1.medium.com/max/800/1*iM8UnPFD7mmRTHcIiYGdrA.png\" alt=\"\">",
+              "fix": "Add descriptive alt text explaining what 1*iM8UnPFD7mmRTHcIiYGdrA.png shows (or role=\"presentation\" if purely decorative)."
+            },
+            {
+              "auditId": "html-56",
+              "measured": "Empty/missing alt on 1*7d_NglYgObOy7EAgQCItmw.png",
+              "expected": "1 concise descriptive sentence in alt=\"...\"",
+              "snippet": "<img src=\"https://cdn-images-1.medium.com/max/723/1*7d_NglYgObOy7EAgQCItmw.png\" alt=\"\">",
+              "fix": "Add descriptive alt text explaining what 1*7d_NglYgObOy7EAgQCItmw.png shows (or role=\"presentation\" if purely decorative)."
+            },
+            {
+              "auditId": "html-57",
+              "measured": "Empty/missing alt on 1*OYPQRAHI8EEHJl8lWHH5vw.png",
+              "expected": "1 concise descriptive sentence in alt=\"...\"",
+              "snippet": "<img src=\"https://cdn-images-1.medium.com/max/721/1*OYPQRAHI8EEHJl8lWHH5vw.png\" alt=\"\">",
+              "fix": "Add descriptive alt text explaining what 1*OYPQRAHI8EEHJl8lWHH5vw.png shows (or role=\"presentation\" if purely decorative)."
+            },
+            {
+              "auditId": "html-58",
+              "measured": "Empty/missing alt on 1*BBqt_Uf3JvHbllLqfJPC2w.png",
+              "expected": "1 concise descriptive sentence in alt=\"...\"",
+              "snippet": "<img src=\"https://cdn-images-1.medium.com/max/716/1*BBqt_Uf3JvHbllLqfJPC2w.png\" alt=\"\">",
+              "fix": "Add descriptive alt text explaining what 1*BBqt_Uf3JvHbllLqfJPC2w.png shows (or role=\"presentation\" if purely decorative)."
+            }
           ]
         },
         {
           "id": "cwv-page-experience",
           "status": "warn",
+          "confidence": "deterministic",
           "score": 78,
-          "title": "Core Web Vitals & Page Experience",
-          "summary": "5 image(s) missing width/height or aspect-ratio (CLS risk)",
-          "evidence": [
-            "Static HTML mode (live LCP/CLS unavailable outside browser tab)",
-            "Missing dimensions: 1*kbOfDuM7i84BllF7Dw8UqA.jpeg, 1*zKdCs4-rUCiiBJxy5B8stQ.jpeg, 1*PjD37yRu6L1QCGsS1gCuFQ.jpeg, 1*Z2C7rn9kvZ0wAsi_6aZ3Zg.jpeg"
+          "title": "Core Web Vitals (LCP, INP, CLS) & Page Experience",
+          "summary": "4 non-fill <img> missing width/height",
+          "findings": [
+            {
+              "auditId": "html-55",
+              "measured": "4 non-fill <img> missing width/height",
+              "expected": "Explicit width & height (or NgOptimizedImage fill / CSS aspect-ratio)",
+              "snippet": "1*iM8UnPFD7mmRTHcIiYGdrA.png, 1*7d_NglYgObOy7EAgQCItmw.png, 1*OYPQRAHI8EEHJl8lWHH5vw.png",
+              "fix": "Copy the auto-measured <img width=\"...\" height=\"...\"> tags from the Workbench tab."
+            }
           ]
         }
       ],
+      "voiceFlaggedCount": 0,
+      "voiceFlagged": [],
+      "fluffCuts": [],
+      "socraticQuestions": [],
+      "cannibalizationRisks": [],
+      "linkSuggestionsCount": 6,
+      "unverifiedProofErrors": []
+    },
+    {
+      "siteId": "blog",
+      "url": "https://blog.alidevhub.com/post/angular-resource-patterns-worth-knowing",
+      "title": "Angular resource(): 6 Practical Patterns | AliDevHub",
+      "pageType": "article",
+      "voiceMode": "builder-narrative",
+      "mainContainerTag": "article",
+      "overallScore": 92,
+      "riskLabel": "Needs Human Polish",
+      "voiceScore": 95,
+      "voiceLabel": "Authentic Human Voice",
+      "pillars": [
+        {
+          "id": "content",
+          "title": "Content & Originality",
+          "score": 96,
+          "passCount": 5,
+          "issueCount": 0
+        },
+        {
+          "id": "eeat",
+          "title": "E-E-A-T & Provenance",
+          "score": 96,
+          "passCount": 4,
+          "issueCount": 0
+        },
+        {
+          "id": "metadata",
+          "title": "Metadata, Schema & Discover",
+          "score": 80,
+          "passCount": 3,
+          "issueCount": 1
+        },
+        {
+          "id": "technical",
+          "title": "Technical, AI Features & CWV",
+          "score": 92,
+          "passCount": 2,
+          "issueCount": 1
+        }
+      ],
+      "proseWords": 1461,
+      "codeBlocks": 28,
+      "images": 5,
+      "externalLinks": 9,
+      "internalMainLinks": 1,
+      "flaggedCount": 2,
+      "flagged": [
+        {
+          "id": "image-alt-hygiene",
+          "status": "fail",
+          "confidence": "deterministic",
+          "score": 21,
+          "title": "Content Image Alt Text & Filename Hygiene",
+          "summary": "Empty/missing alt on 1*kbOfDuM7i84BllF7Dw8UqA.jpeg; Empty/missing alt on 1*zKdCs4-rUCiiBJxy5B8stQ.jpeg; Empty/missing alt on 1*PjD37yRu6L1QCGsS1gCuFQ.jpeg",
+          "findings": [
+            {
+              "auditId": "html-81",
+              "measured": "Empty/missing alt on 1*kbOfDuM7i84BllF7Dw8UqA.jpeg",
+              "expected": "1 concise descriptive sentence in alt=\"...\"",
+              "snippet": "<img src=\"https://cdn-images-1.medium.com/max/977/1*kbOfDuM7i84BllF7Dw8UqA.jpeg\" alt=\"\">",
+              "fix": "Add descriptive alt text explaining what 1*kbOfDuM7i84BllF7Dw8UqA.jpeg shows (or role=\"presentation\" if purely decorative)."
+            },
+            {
+              "auditId": "html-82",
+              "measured": "Empty/missing alt on 1*zKdCs4-rUCiiBJxy5B8stQ.jpeg",
+              "expected": "1 concise descriptive sentence in alt=\"...\"",
+              "snippet": "<img src=\"https://cdn-images-1.medium.com/max/1024/1*zKdCs4-rUCiiBJxy5B8stQ.jpeg\" alt=\"\">",
+              "fix": "Add descriptive alt text explaining what 1*zKdCs4-rUCiiBJxy5B8stQ.jpeg shows (or role=\"presentation\" if purely decorative)."
+            },
+            {
+              "auditId": "html-83",
+              "measured": "Empty/missing alt on 1*PjD37yRu6L1QCGsS1gCuFQ.jpeg",
+              "expected": "1 concise descriptive sentence in alt=\"...\"",
+              "snippet": "<img src=\"https://cdn-images-1.medium.com/max/1024/1*PjD37yRu6L1QCGsS1gCuFQ.jpeg\" alt=\"\">",
+              "fix": "Add descriptive alt text explaining what 1*PjD37yRu6L1QCGsS1gCuFQ.jpeg shows (or role=\"presentation\" if purely decorative)."
+            },
+            {
+              "auditId": "html-84",
+              "measured": "Empty/missing alt on 1*Z2C7rn9kvZ0wAsi_6aZ3Zg.jpeg",
+              "expected": "1 concise descriptive sentence in alt=\"...\"",
+              "snippet": "<img src=\"https://cdn-images-1.medium.com/max/1024/1*Z2C7rn9kvZ0wAsi_6aZ3Zg.jpeg\" alt=\"\">",
+              "fix": "Add descriptive alt text explaining what 1*Z2C7rn9kvZ0wAsi_6aZ3Zg.jpeg shows (or role=\"presentation\" if purely decorative)."
+            },
+            {
+              "auditId": "html-85",
+              "measured": "Empty/missing alt on 1*hCR55uzoLmuHJnMMyI8NHQ.jpeg",
+              "expected": "1 concise descriptive sentence in alt=\"...\"",
+              "snippet": "<img src=\"https://cdn-images-1.medium.com/max/1024/1*hCR55uzoLmuHJnMMyI8NHQ.jpeg\" alt=\"\">",
+              "fix": "Add descriptive alt text explaining what 1*hCR55uzoLmuHJnMMyI8NHQ.jpeg shows (or role=\"presentation\" if purely decorative)."
+            }
+          ]
+        },
+        {
+          "id": "cwv-page-experience",
+          "status": "warn",
+          "confidence": "deterministic",
+          "score": 78,
+          "title": "Core Web Vitals (LCP, INP, CLS) & Page Experience",
+          "summary": "5 non-fill <img> missing width/height",
+          "findings": [
+            {
+              "auditId": "html-81",
+              "measured": "5 non-fill <img> missing width/height",
+              "expected": "Explicit width & height (or NgOptimizedImage fill / CSS aspect-ratio)",
+              "snippet": "1*kbOfDuM7i84BllF7Dw8UqA.jpeg, 1*zKdCs4-rUCiiBJxy5B8stQ.jpeg, 1*PjD37yRu6L1QCGsS1gCuFQ.jpeg",
+              "fix": "Copy the auto-measured <img width=\"...\" height=\"...\"> tags from the Workbench tab."
+            }
+          ]
+        }
+      ],
+      "voiceFlaggedCount": 0,
+      "voiceFlagged": [],
+      "fluffCuts": [],
+      "socraticQuestions": [],
       "cannibalizationRisks": [
         {
           "title": "Angular rxResource() Patterns Worth Knowing",
@@ -593,7 +2086,8 @@
           ]
         }
       ],
-      "linkSuggestionsCount": 6
+      "linkSuggestionsCount": 6,
+      "unverifiedProofErrors": []
     }
   ]
 }

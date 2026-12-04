@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="auto" data-motion="running">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="Step-by-step execution pipeline and Mermaid mindmap showing how SEO Quality &amp; Anti-Slop Auditor extracts DOM, scores SEO and voice, and verifies AI quotes.">
+  <meta name="author" content="AliDevHub">
+  <title>Step-by-Step Execution Pipeline | SEO Quality Auditor</title>
+  <link rel="stylesheet" href="pipeline.css">
+</head>
+<body>
+  <header class="pipe-header">
+    <div class="pipe-header-inner">
+      <div class="brand-lockup">
+        <svg class="brand-mark" viewBox="0 0 48 48" width="34" height="34" aria-hidden="true">
+          <path d="M 8 3 L 36 3 L 45 12 L 45 40 Q 45 45 40 45 L 8 45 Q 3 45 3 40 L 3 8 Q 3 3 8 3 Z" fill="#0c0c16" stroke="#2d324c" stroke-width="1.8"/>
+          <line x1="29.5" y1="29.5" x2="37.5" y2="37.5" stroke="#ff00ff" stroke-width="4.2" stroke-linecap="round"/>
+          <path d="M 12.4 27.0 A 10.5 10.5 0 1 1 31.3 19.2" fill="none" stroke="#00f3ff" stroke-width="3.4" stroke-linecap="round"/>
+          <path d="M 30.7 24.9 A 10.5 10.5 0 0 1 17.1 30.7" fill="none" stroke="#ff00ff" stroke-width="3.4" stroke-linecap="round"/>
+          <path d="M 16.2 21.2 L 19.7 24.7 L 26.5 17.6" fill="none" stroke="#05ffa1" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <div>
+          <p class="eyebrow">SEO QUALITY &amp; ANTI-SLOP AUDITOR · PIPELINE · BUILT BY ALIDEVHUB</p>
+          <h1>Step-by-Step Execution Pipeline</h1>
+        </div>
+      </div>
+
+      <nav class="mode-switch" aria-label="Guide sections">
+        <a href="guide.html" class="mode-pill">SEO Mindmap</a>
+        <a href="pipeline.html" class="mode-pill is-active" aria-current="page">Step-by-Step Pipeline</a>
+        <a href="features.html" class="mode-pill">Visual Tour</a>
+      </nav>
+
+      <div class="header-controls">
+        <button type="button" id="btn-prev" class="btn-outline" title="Previous step (Left Arrow)">◀ Prev</button>
+        <button type="button" id="btn-play" class="btn-primary" aria-pressed="false">Auto-Play ▶</button>
+        <button type="button" id="btn-next" class="btn-outline" title="Next step (Right Arrow)">Next ▶</button>
+        <button type="button" id="btn-motion" class="btn-outline">Pause Pulse</button>
+        <button type="button" id="btn-theme" class="btn-outline">Theme: Auto</button>
+      </div>
+    </div>
+
+    <nav class="stepper-strip" aria-label="8-step plugin execution pipeline">
+      <ol id="stepper-list" class="stepper-list"></ol>
+    </nav>
+  </header>
+
+  <main class="pipe-workspace">
+    <section class="diagram-column" aria-label="Interactive Mermaid visualizations">
+      <div class="tablist-bar">
+        <div class="diagram-tablist" role="tablist" aria-label="Diagram view mode">
+          <button type="button" role="tab" id="tab-mindmap" data-view="mindmap" aria-selected="true" tabindex="0">
+            1. Mermaid Mindmap (Interactive)
+          </button>
+          <button type="button" role="tab" id="tab-flowchart" data-view="flowchart" aria-selected="false" tabindex="-1">
+            2. Step-by-Step Data Flow
+          </button>
+          <button type="button" role="tab" id="tab-mermaid" data-view="mermaid" aria-selected="false" tabindex="-1">
+            3. Raw Mermaid (.mmd) Code
+          </button>
+        </div>
+
+        <div class="canvas-tools" id="canvas-tools">
+          <button type="button" id="btn-zoom-out" class="btn-hud" aria-label="Zoom out">−</button>
+          <span id="zoom-readout" class="zoom-readout">100%</span>
+          <button type="button" id="btn-zoom-in" class="btn-hud" aria-label="Zoom in">+</button>
+          <button type="button" id="btn-fit" class="btn-hud">Fit Diagram</button>
+        </div>
+      </div>
+
+      <div id="panels-host" class="panels-host">
+        <!-- Panel 1: Interactive Mermaid Mindmap -->
+        <div id="panel-mindmap" role="tabpanel" aria-labelledby="tab-mindmap" tabindex="0">
+          <div class="tabpanel-inner canvas-panel">
+            <div id="mindmap-viewport" class="svg-viewport" aria-label="Interactive Mermaid mindmap canvas">
+              <div id="mindmap-grid" class="svg-grid" aria-hidden="true"></div>
+              <div id="mindmap-stage" class="svg-stage">
+                <svg id="mindmap-svg" viewBox="0 0 1600 960" width="1600" height="960" role="img" aria-labelledby="mindmap-svg-title">
+                  <title id="mindmap-svg-title">Mermaid Mindmap of the SEO Quality and Anti-Slop Auditor 8-step lifecycle</title>
+                </svg>
+              </div>
+              <p class="viewport-hint">
+                Click any branch or step pill (<code>01</code>–<code>08</code>) · Drag to pan · Scroll to zoom · Use <code>←</code> / <code>→</code> keys to step
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Panel 2: Interactive Step-by-Step Flowchart -->
+        <div id="panel-flowchart" role="tabpanel" aria-labelledby="tab-flowchart" hidden="until-found">
+          <div class="tabpanel-inner flow-panel">
+            <div class="flow-scroll">
+              <svg id="flowchart-svg" class="flowchart-svg" viewBox="0 0 1240 690" role="img" aria-labelledby="flow-svg-title">
+                <title id="flow-svg-title">Step-by-step Mermaid Flowchart showing data moving from browser tab DOM through Dual SEO and Voice engines, AI quote verification, Workbench, and Site Scanner</title>
+              </svg>
+            </div>
+            <div id="sequence-strip" class="sequence-strip" aria-live="polite"></div>
+          </div>
+        </div>
+
+        <!-- Panel 3: Copyable Mermaid .mmd Source Blocks -->
+        <div id="panel-mermaid" role="tabpanel" aria-labelledby="tab-mermaid" hidden="until-found">
+          <div class="tabpanel-inner mmd-panel">
+            <div class="mmd-intro">
+              <p>
+                Every diagram below is <strong>100% valid GitHub / Notion / Mermaid v11 syntax</strong>. Copy any block directly into a Markdown <code>```mermaid</code> fence in your repo, PR description, or documentation.
+              </p>
+            </div>
+
+            <section class="mmd-card" aria-labelledby="mmd-mindmap-heading">
+              <div class="mmd-card-head">
+                <div>
+                  <h2 id="mmd-mindmap-heading">A. Full Plugin Architecture: Mermaid <code>mindmap</code></h2>
+                  <p class="mmd-sub">Maps all 8 execution stages, modules, Dual Scorecards, Voice rules, and verification gates.</p>
+                </div>
+                <span class="copy-wrap">
+                  <button type="button" class="copy-button" command="--copy" commandfor="code-mmd-mindmap">
+                    <span class="copy-icon" aria-hidden="true"></span>
+                    <span>Copy Mermaid mindmap</span>
+                  </button>
+                  <span class="copy-tip" role="status"></span>
+                </span>
+              </div>
+              <pre tabindex="0" class="mmd-pre"><code id="code-mmd-mindmap">mindmap
+  root((SEO Quality &amp; Anti-Slop Auditor v1.1))
+    Step 01 · Trigger &amp; Least-Privilege Context
+      service-worker.js MV3 Side Panel
+      windowId-scoped TAB_CONTEXT_CHANGED
+      activeTab + optional_host_permissions
+    Step 02 · 1-for-1 Parity Extraction
+      content/page-extractor.js Live DOM
+      shared/site-scanner.js Static HTML
+      Preserves main/article hero header H1
+      Buffered CWV LCP INP CLS TTFB + Viewport
+      NgOptimizedImage fill &amp; badge exclusions
+    Step 03 · Search SEO Engine 0-100
+      shared/audit-engine.js 16 Checks
+      4 Pillars: Effort 35% · EEAT 25% · Meta 25% · CWV 15%
+      JSON-LD @graph + @id Person &amp; ProfilePage
+      26 Verbatim Nov 2026 Google Docs Quotes
+    Step 04 · Human Voice Engine 0-100
+      shared/voice-engine.js 6 Craft Rules
+      Auto Mode: Builder vs Editorial vs Reference vs Non-English
+      Catches Roman-numeral outlines &amp; brochure hype
+      Rewards lived friction &amp; punchy cadence
+    Step 05 · Dual UI, Spotlight &amp; History
+      Dual SVG Rings SEO + Voice
+      Spotlight single DOM node + diagnostic pill
+      chrome.storage.local +SEO/+Voice deltas
+    Step 06 · Quote-Verified AI Critic
+      Chrome Built-in AI Local Gemini Nano 0-Key
+      6 Cloud APIs Gemini OpenAI DeepSeek Z.ai Claude Opper
+      verifyFlagsAgainstSnapshot drops hallucinated quotes
+    Step 07 · Live Authoring Workbench
+      SERP Pixel Meter 600px Title / 920px Desc
+      Under 5ms Live Markdown Draft Re-Scorer
+      naturalWidth x naturalHeight img &amp; safe JSON-LD generator
+      Socratic YOUR_TAKE &amp; AUTHOR_TODO prompts
+    Step 08 · Site Scanner &amp; 4-Layer Evals
+      RSS Atom Sitemap robots.txt 10 / 25 / All Posts
+      Same-origin SSRF guard &amp; 5-worker pool
+      Internal link gaps &amp; CSV/JSON/MD exports
+      Automated Unit + Security + Live Docs Evals</code></pre>
+            </section>
+
+            <section class="mmd-card" aria-labelledby="mmd-flow-heading">
+              <div class="mmd-card-head">
+                <div>
+                  <h2 id="mmd-flow-heading">B. Step-by-Step Execution Pipeline: Mermaid <code>flowchart TB</code></h2>
+                  <p class="mmd-sub">Shows exact inputs, modules, parallel engines, and anti-hallucination guardrails.</p>
+                </div>
+                <span class="copy-wrap">
+                  <button type="button" class="copy-button" command="--copy" commandfor="code-mmd-flowchart">
+                    <span class="copy-icon" aria-hidden="true"></span>
+                    <span>Copy Mermaid flowchart</span>
+                  </button>
+                  <span class="copy-tip" role="status"></span>
+                </span>
+              </div>
+              <pre tabindex="0" class="mmd-pre"><code id="code-mmd-flowchart">flowchart TB
+  S1["01 · Trigger &amp; Tab Context&lt;br/&gt;service-worker.js → sidepanel.js"] --&gt; S2["02 · 1-for-1 Parity Extraction&lt;br/&gt;page-extractor.js ⇄ parseHtmlToSnapshot()"]
+  S2 --&gt;|"Normalized PageSnapshot + data-seo-audit-id"| S3["03 · Search SEO &amp; CWV Engine (0–100)&lt;br/&gt;16 Rules · 4 Pillars · 26 Verbatim Google Docs"]
+  S2 --&gt;|"Prose + Headings + Code Ratio"| S4["04 · Human Voice &amp; Anti-Slop Engine (0–100)&lt;br/&gt;6 Craft Rules · Auto Mode (Builder / Editorial / Ref / Non-English)"]
+  S3 --&gt; S5["05 · Dual Scorecards, Spotlight ↗ &amp; History&lt;br/&gt;Side-by-side Rings · +SEO/+Voice Deltas"]
+  S4 --&gt; S5
+  S5 --&gt;|"Optional Stage 2"| S6["06 · Quote-Verified AI Critic&lt;br/&gt;Chrome Built-in AI (0-Key) or 6 Cloud APIs&lt;br/&gt;verifyFlagsAgainstSnapshot() drops non-verbatim quotes"]
+  S5 --&gt;|"Authoring Loop"| S7["07 · Live &lt;5ms Workbench &amp; Socratic Prompts&lt;br/&gt;600px/920px SERP Meter · [YOUR_TAKE] Slots · img/JSON-LD Fixes"]
+  S7 --&gt;|"Re-score &amp; Re-audit"| S5
+  S2 -. "Feed / Sitemap Batch" .-&gt; S8["08 · Site-Wide Deep Audit &amp; 4-Layer CI Evals&lt;br/&gt;CMS Migration Filter · Link Gaps · Markdown Backlog"]</code></pre>
+            </section>
+
+            <section class="mmd-card" aria-labelledby="mmd-seq-heading">
+              <div class="mmd-card-head">
+                <div>
+                  <h2 id="mmd-seq-heading">C. Runtime Message Sequence: Mermaid <code>sequenceDiagram</code></h2>
+                  <p class="mmd-sub">Traces exact Chrome MV3 IPC calls between Service Worker, Side Panel, Content Script, and Storage.</p>
+                </div>
+                <span class="copy-wrap">
+                  <button type="button" class="copy-button" command="--copy" commandfor="code-mmd-sequence">
+                    <span class="copy-icon" aria-hidden="true"></span>
+                    <span>Copy Mermaid sequenceDiagram</span>
+                  </button>
+                  <span class="copy-tip" role="status"></span>
+                </span>
+              </div>
+              <pre tabindex="0" class="mmd-pre"><code id="code-mmd-sequence">sequenceDiagram
+  autonumber
+  actor Author
+  participant SW as service-worker.js
+  participant SP as sidepanel.js
+  participant CS as content/page-extractor.js
+  participant ENG as audit-engine + voice-engine
+  participant WB as workbench.js + ai-reviewer.js
+
+  Author-&gt;&gt;SW: Click Extension Icon / Switch Tab
+  SW-&gt;&gt;SP: TAB_CONTEXT_CHANGED { tabId, url, autoAudit }
+  SP-&gt;&gt;CS: executeScript(extractPageSnapshot)
+  CS--&gt;&gt;SP: PageSnapshot (DOM, JSON-LD @graph, CWV LCP/INP/CLS, auditIds)
+  SP-&gt;&gt;ENG: auditPageSnapshot(snapshot, { voiceProfile })
+  ENG--&gt;&gt;SP: Dual Result { overallScore, voiceScore, checks[16], voice.checks[6] }
+  SP-&gt;&gt;SP: Save baseline &amp; compute +SEO / +Voice delta (history-store.js)
+  Author-&gt;&gt;SP: Click "Spotlight ↗" on a finding
+  SP-&gt;&gt;CS: spotlightElement(auditId, diagnosticNote)
+  Author-&gt;&gt;WB: Edit draft in Workbench or run AI Review
+  WB--&gt;&gt;SP: &lt;5ms Live Score Delta + Verbatim-Verified Quotes + [YOUR_TAKE] Prompts</code></pre>
+            </section>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <aside class="step-inspector" aria-live="polite" aria-label="Active pipeline step details">
+      <article id="step-detail" class="inspector-card"></article>
+    </aside>
+  </main>
+
+  <script defer src="pipeline.js"></script>
+</body>
+</html>

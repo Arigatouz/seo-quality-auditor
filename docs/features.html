@@ -4,100 +4,174 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="color-scheme" content="light dark">
-  <title>Addon Features &amp; How-To Guide — Google Quality &amp; Anti-Slop Auditor</title>
+  <meta name="description" content="Interactive 4-stage visual tour, 12 live feature sandboxes, and Agent Spec (llms.txt) for SEO Quality &amp; Anti-Slop Auditor.">
+  <meta name="author" content="AliDevHub">
+  <title>Visual Tour &amp; Interactive Playground | SEO Quality Auditor</title>
   <link rel="stylesheet" href="features.css">
 </head>
 <body>
   <header class="site-header">
     <div class="header-inner">
       <div class="brand-lockup">
-        <svg class="brand-mark" viewBox="0 0 40 40" width="34" height="34" aria-hidden="true">
-          <polygon points="0,0 32,0 40,8 40,40 0,40" fill="#0a0a0f" stroke="#2a2a3a" stroke-width="1.5"/>
-          <path d="M20 7 L9 32 M20 7 L31 32" stroke="#00f3ff" stroke-width="4" stroke-linecap="round"/>
-          <line x1="12" y1="24" x2="28" y2="24" stroke="#ff00ff" stroke-width="3.5" stroke-linecap="round"/>
+        <svg class="brand-mark" viewBox="0 0 48 48" width="34" height="34" aria-hidden="true">
+          <path d="M 8 3 L 36 3 L 45 12 L 45 40 Q 45 45 40 45 L 8 45 Q 3 45 3 40 L 3 8 Q 3 3 8 3 Z" fill="#0c0c16" stroke="#2d324c" stroke-width="1.8"/>
+          <line x1="29.5" y1="29.5" x2="37.5" y2="37.5" stroke="#ff00ff" stroke-width="4.2" stroke-linecap="round"/>
+          <path d="M 12.4 27.0 A 10.5 10.5 0 1 1 31.3 19.2" fill="none" stroke="#00f3ff" stroke-width="3.4" stroke-linecap="round"/>
+          <path d="M 30.7 24.9 A 10.5 10.5 0 0 1 17.1 30.7" fill="none" stroke="#ff00ff" stroke-width="3.4" stroke-linecap="round"/>
+          <path d="M 16.2 21.2 L 19.7 24.7 L 26.5 17.6" fill="none" stroke="#05ffa1" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
         <div>
-          <p class="eyebrow">ALIDEVHUB · CHROME EXTENSION HANDBOOK</p>
-          <h1>Features &amp; How-To Guide</h1>
+          <p class="eyebrow">SEO QUALITY &amp; ANTI-SLOP AUDITOR · VISUAL TOUR · BUILT BY ALIDEVHUB</p>
+          <h1>Visual Tour &amp; Interactive Playground</h1>
         </div>
       </div>
 
       <nav class="mode-switch" aria-label="Guide sections">
         <a href="guide.html" class="mode-pill">SEO Mindmap</a>
-        <a href="features.html" class="mode-pill is-active" aria-current="page">Features &amp; How-To</a>
+        <a href="pipeline.html" class="mode-pill">Step-by-Step Pipeline</a>
+        <a href="features.html" class="mode-pill is-active" aria-current="page">Visual Tour</a>
       </nav>
 
       <div class="header-controls">
-        <div class="search-box">
-          <label for="feature-search" class="visually-hidden">Search addon features</label>
-          <input type="search" id="feature-search" placeholder="Search feature or button..." autocomplete="off">
+        <div class="view-toggle" role="group" aria-label="Audience mode">
+          <button type="button" id="btn-mode-human" class="view-toggle-btn is-active" aria-pressed="true">Human Visual</button>
+          <button type="button" id="btn-mode-agent" class="view-toggle-btn" aria-pressed="false">Agent Spec</button>
         </div>
-        <button type="button" id="btn-tour" class="btn-primary">Step Tour ▶</button>
+        <button type="button" id="btn-tour" class="btn-primary">Play Tour ▶</button>
         <button type="button" id="btn-theme" class="btn-outline">Theme: Auto</button>
       </div>
     </div>
   </header>
 
   <main class="page-main">
-    <section class="hero" aria-labelledby="hero-title">
-      <div class="hero-copy">
-        <span class="hero-pill">MANIFEST V3 SIDE PANEL · ZERO TRACKING · LOCAL STORAGE</span>
-        <h2 id="hero-title">Every Addon Feature &amp; Exact Steps to Use It</h2>
-        <p class="hero-lead">
-          Show teammates, clients, or readers how the <strong>Google Quality &amp; Anti-Slop Auditor</strong> inspects live webpages against Google Search Central &amp; Quality Rater guidelines—with interactive previews you can click right here.
-        </p>
+    <!-- HUMAN VISUAL PLAYGROUND (Default) -->
+    <div id="human-playground" class="playground-shell">
+      <!-- 4-Stage Visual Ribbon -->
+      <nav class="stage-ribbon" aria-label="4-stage visual walkthrough">
+        <button type="button" class="stage-pill" data-stage="0" aria-current="step">
+          <span class="stage-num">01</span>
+          <span class="stage-meta">
+            <strong>Audit Dual Rings</strong>
+            <small>SEO vs Human Voice · CWV</small>
+          </span>
+        </button>
+        <button type="button" class="stage-pill" data-stage="1">
+          <span class="stage-num">02</span>
+          <span class="stage-meta">
+            <strong>Spotlight ↗ Issues</strong>
+            <small>Click flag → Page glows</small>
+          </span>
+        </button>
+        <button type="button" class="stage-pill" data-stage="2">
+          <span class="stage-num">03</span>
+          <span class="stage-meta">
+            <strong>Cut Slop &amp; SERP Live</strong>
+            <small>[YOUR_TAKE] · 600px · AI</small>
+          </span>
+        </button>
+        <button type="button" class="stage-pill" data-stage="3">
+          <span class="stage-num">04</span>
+          <span class="stage-meta">
+            <strong>Scale &amp; Track Site</strong>
+            <small>Feed · Backlog · History</small>
+          </span>
+        </button>
+      </nav>
+
+      <!-- Hero Split-Browser Interactive Showcase -->
+      <section class="split-stage" aria-labelledby="stage-headline">
+        <div class="split-stage-top">
+          <div>
+            <span id="stage-kicker" class="hero-pill">STAGE 01 · AUDIT DUAL SCORECARDS</span>
+            <h2 id="stage-headline">Passing SEO tags can still hide lifeless AI slop.</h2>
+          </div>
+          <div id="stage-action-chips" class="action-chips" aria-label="Quick 3-step visual flow"></div>
+        </div>
+
+        <div class="browser-split">
+          <!-- Left: Live Simulated Webpage -->
+          <div class="sim-browser" aria-label="Simulated webpage">
+            <div class="sim-chrome">
+              <div class="sim-dots" aria-hidden="true">
+                <span class="dot dot-red"></span>
+                <span class="dot dot-amber"></span>
+                <span class="dot dot-green"></span>
+              </div>
+              <span id="sim-url" class="sim-url">example.com/post/http-caching</span>
+              <div id="sim-chrome-controls" class="sim-chrome-controls"></div>
+            </div>
+            <div id="sim-page-canvas" class="sim-page-canvas"></div>
+          </div>
+
+          <!-- Right: Live Simulated Side Panel -->
+          <aside class="sim-sidepanel" aria-label="Simulated extension side panel">
+            <div class="sim-sp-head">
+              <span class="sim-sp-brand">SEO Quality &amp; Anti-Slop</span>
+              <span id="sim-sp-status" class="badge badge-info">Live Preview</span>
+            </div>
+            <div id="sim-sp-body" class="sim-sp-body"></div>
+          </aside>
+        </div>
+
+        <div class="split-stage-foot">
+          <p id="stage-micro-caption" class="stage-caption"></p>
+          <div class="stage-nav-btns">
+            <button type="button" id="btn-stage-prev" class="btn-outline">◀ Prev Stage</button>
+            <button type="button" id="btn-stage-next" class="btn-primary">Next Stage ▶</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Interactive 12-Feature Sandbox Explorer (One focused card at a time, zero vertical text wall!) -->
+      <section class="sandbox-explorer" aria-labelledby="explorer-heading">
+        <div class="explorer-head">
+          <div>
+            <h2 id="explorer-heading">Try All 12 Interactive Sandboxes</h2>
+            <p class="explorer-sub">Pick any feature below to test its live widget directly. Detailed steps stay tucked inside an expandable drawer.</p>
+          </div>
+          <div class="explorer-tools">
+            <label for="feature-search" class="visually-hidden">Filter 12 sandboxes</label>
+            <input type="search" id="feature-search" placeholder="Filter 12 features..." autocomplete="off">
+            <span id="results-count" class="results-count" aria-live="polite">12 / 12</span>
+          </div>
+        </div>
+
+        <div id="quick-toc" class="sandbox-pill-strip" role="tablist" aria-label="All 12 interactive feature sandboxes"></div>
+        <div id="sandbox-stage" class="focused-sandbox-card"></div>
+
+        <section id="empty-state" class="empty-state" hidden>
+          <h3>No matching feature</h3>
+          <p>Clear your filter to see all 12 interactive sandboxes.</p>
+          <button type="button" id="btn-reset-filters" class="btn-outline">Show All 12</button>
+        </section>
+      </section>
+    </div>
+
+    <!-- AGENT SPEC / LLMS.TXT VIEW (Dense structured writing kept clean for agents & power users) -->
+    <section id="agent-spec-view" class="agent-spec-shell" aria-labelledby="agent-spec-heading" hidden>
+      <div class="agent-spec-head">
+        <div>
+          <span class="hero-pill">MACHINE-READABLE REFERENCE · LLMS.TXT · ZERO UI NOISE</span>
+          <h2 id="agent-spec-heading">Complete 12-Feature Specification (For Agents &amp; Power Users)</h2>
+          <p class="explorer-sub">Every feature, UI location, exact workflow step, threshold, and AI provider in structured Markdown or JSON.</p>
+        </div>
+        <div class="agent-spec-actions">
+          <button type="button" id="btn-copy-agent-md" class="btn-primary">Copy Markdown / llms.txt</button>
+          <button type="button" id="btn-copy-agent-json" class="btn-outline">Copy JSON Spec</button>
+        </div>
       </div>
-
-      <ol class="workflow-strip" aria-label="Recommended 4-step workflow">
-        <li class="workflow-step">
-          <span class="step-num">01</span>
-          <strong>Load &amp; Open Side Panel</strong>
-          <p>Load unpacked in <code>chrome://extensions</code> and click the extension icon on any article.</p>
-        </li>
-        <li class="workflow-step">
-          <span class="step-num">02</span>
-          <strong>Click Audit</strong>
-          <p>Run 16 deterministic checks + live CWV telemetry to get a 0–100 Alignment Score.</p>
-        </li>
-        <li class="workflow-step">
-          <span class="step-num">03</span>
-          <strong>Highlight &amp; Copy Prompt</strong>
-          <p>Spot flagged prose directly on the page and copy an anti-fabrication enhancement prompt.</p>
-        </li>
-        <li class="workflow-step">
-          <span class="step-num">04</span>
-          <strong>Re-Audit &amp; Verify Delta</strong>
-          <p>Track score gains in History, scan your whole feed, or run 6-provider AI semantic review.</p>
-        </li>
-      </ol>
-    </section>
-
-    <section class="filter-bar" aria-label="Filter features by category">
-      <div class="category-group" role="group" aria-label="Feature categories">
-        <button type="button" class="filter-chip" data-category="all" aria-pressed="true">All (10)</button>
-        <button type="button" class="filter-chip" data-category="audit" aria-pressed="false">Page Audit &amp; UX</button>
-        <button type="button" class="filter-chip" data-category="prompts-ai" aria-pressed="false">Prompts &amp; AI</button>
-        <button type="button" class="filter-chip" data-category="site-history" aria-pressed="false">Site &amp; History</button>
-        <button type="button" class="filter-chip" data-category="setup-docs" aria-pressed="false">Export &amp; Settings</button>
-      </div>
-      <p id="results-count" class="results-count" aria-live="polite">Showing 10 of 10 features</p>
-    </section>
-
-    <nav id="quick-toc" class="quick-toc" aria-label="Jump to a feature"></nav>
-
-    <section id="features-list" class="features-list" aria-label="Interactive feature walkthroughs"></section>
-
-    <section id="empty-state" class="empty-state" hidden>
-      <h3>No matching features</h3>
-      <p>Try clearing your search or switching back to <strong>All (10)</strong>.</p>
-      <button type="button" id="btn-reset-filters" class="btn-outline">Reset Filters</button>
+      <pre id="agent-spec-pre" class="agent-spec-pre" tabindex="0"></pre>
     </section>
 
     <footer class="guide-footer">
       <p>
-        <strong>Caveat:</strong> Google's SpamBrain and core ranking weights are proprietary. This addon measures observable structural, quality, metadata, and performance signals documented in official Google Search Central &amp; Quality Rater guides.
+        <strong>Caveat:</strong> Search ranking weights are proprietary. This extension measures observable structural, quality, metadata, voice, and Core Web Vitals signals grounded in official Google Search Central docs.
+        <time datetime="2026-12-01">Updated Dec 1, 2026</time> · <a href="https://alidevhub.com/privacy" target="_blank" rel="noopener noreferrer">Privacy Policy</a>
       </p>
-      <a href="guide.html" class="btn-outline">Open SEO Scoring Mindmap →</a>
+      <div class="footer-links">
+        <a href="guide.html" class="btn-outline">SEO Rules Mindmap →</a>
+        <a href="pipeline.html" class="btn-outline">Architecture Pipeline →</a>
+      </div>
     </footer>
   </main>
 

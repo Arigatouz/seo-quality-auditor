@@ -14,17 +14,24 @@ import {
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
-test('manifest.json is valid MV3 and all referenced files/icons exist', () => {
+test('manifest.json is valid MV3 with least-privilege permissions, trademark-safe name, and all referenced files/icons exist', () => {
   const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'manifest.json'), 'utf8'));
   assert.equal(manifest.manifest_version, 3);
+  assert.ok(!/^(?:google|chrome)\b/i.test(manifest.name), `Extension name must not lead with Google/Chrome trademark: ${manifest.name}`);
+  assert.ok(manifest.minimum_chrome_version, 'manifest.minimum_chrome_version must be set');
   assert.ok(manifest.permissions.includes('sidePanel'));
+  assert.ok(manifest.permissions.includes('activeTab'));
   assert.ok(manifest.permissions.includes('tabs'));
   assert.ok(manifest.permissions.includes('scripting'));
+  assert.ok(!(manifest.host_permissions || []).includes('<all_urls>'), 'Must not request static <all_urls>');
+  assert.ok((manifest.optional_host_permissions || []).includes('https://*/*'));
   assert.ok(manifest.background?.service_worker);
   assert.ok(fs.existsSync(path.join(ROOT, manifest.background.service_worker)));
   assert.ok(fs.existsSync(path.join(ROOT, manifest.side_panel.default_path)));
+  assert.ok(fs.existsSync(path.join(ROOT, 'shared/url-safety.js')));
   assert.ok(fs.existsSync(path.join(ROOT, 'docs/guide.html')));
   assert.ok(fs.existsSync(path.join(ROOT, 'shared/alidevhub-tokens.css')));
+  assert.ok(fs.existsSync(path.join(ROOT, 'LICENSE')));
 
   for (const iconPath of Object.values(manifest.icons || {})) {
     const abs = path.join(ROOT, iconPath);
@@ -283,7 +290,7 @@ test('buildEnhancementPrompt builds dedicated issue prompt with evidence, Google
   const prompt = buildEnhancementPrompt(audit, snapshot, { checkIds: ['ai-cliche-density'], includeContent: true });
 
   assert.ok(prompt.includes('## Dedicated Issues to Fix (1)'));
-  assert.ok(prompt.includes('AI Filler & Unedited Cliché Phrasing'));
+  assert.ok(prompt.includes('AI Filler, Clichés & Rhetorical Antithesis'));
   assert.ok(prompt.includes('[AUTHOR_TODO:'));
   assert.ok(prompt.includes('https://static.googleusercontent.com/media/guidelines.raterhub.com/en//searchqualityevaluatorguidelines.pdf'));
   assert.ok(prompt.includes("In today's fast-paced digital world"));

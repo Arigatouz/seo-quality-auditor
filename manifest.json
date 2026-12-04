@@ -1,8 +1,9 @@
 {
   "manifest_version": 3,
-  "name": "Google Quality & Anti-Slop Auditor",
-  "version": "1.0.0",
-  "description": "Audit any webpage against Google Search Central & Quality Rater standards for AI slop, E-E-A-T, and human readability—with direct links to official Google docs.",
+  "name": "SEO Quality & Anti-Slop Auditor",
+  "version": "1.1.0",
+  "minimum_chrome_version": "116",
+  "description": "Audit pages & feeds against Search quality & anti-slop voice rules, with live SERP workbench, highlights & official docs.",
   "icons": {
     "16": "icons/icon-16.png",
     "48": "icons/icon-48.png",
@@ -10,12 +11,14 @@
   },
   "permissions": [
     "sidePanel",
-    "tabs",
+    "activeTab",
     "scripting",
-    "storage"
+    "storage",
+    "tabs"
   ],
-  "host_permissions": [
-    "<all_urls>"
+  "optional_host_permissions": [
+    "https://*/*",
+    "http://*/*"
   ],
   "background": {
     "service_worker": "service-worker.js",
@@ -25,7 +28,7 @@
     "default_path": "sidepanel/sidepanel.html"
   },
   "action": {
-    "default_title": "Open Google Quality & Anti-Slop Auditor",
+    "default_title": "Open SEO Quality & Anti-Slop Auditor",
     "default_icon": {
       "16": "icons/icon-16.png",
       "48": "icons/icon-48.png",

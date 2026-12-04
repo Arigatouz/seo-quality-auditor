@@ -1,33 +1,34 @@
 /**
- * Pure, deterministic Google Search standards & anti-slop scoring engine.
- * Works both inside the Chrome Extension side panel AND under Node.js unit tests.
+ * Deterministic Google Search Central & Anti-Slop Scoring Engine.
+ *
+ * Emits Dual Scorecards:
+ *  1. Google SEO & Quality Score (0–100) across 16 source-verified checks & 4 Pillars
+ *  2. Human Voice & Anti-Slop Score (0–100) across 6 writing-craft & reader-resonance checks
+ *
+ * Every flagged check carries strict `{ measured, expected, snippet, fix }` findings and
+ * a `confidence` level ('deterministic' vs 'heuristic') so heuristic style signals never
+ * falsely flip a technically sound page to High Derank Risk.
  */
 
 import { GOOGLE_DOCS } from './google-docs.js';
-
-const AI_CLICHE_PATTERNS = [
-  { label: 'In today\'s fast-paced / digital world', regex: /\bin today['’]s (?:fast[- ]paced|ever[- ]changing|digital|modern) (?:world|landscape|era|age)\b/i },
-  { label: 'Ever-evolving landscape', regex: /\bever[- ]evolving (?:landscape|world|ecosystem|field)\b/i },
-  { label: 'Delve into', regex: /\bdelv(?:e|ing|ed) (?:deep(?:er)? )?into\b/i },
-  { label: 'Tapestry / rich tapestry', regex: /\b(?:rich )?tapestry of\b/i },
-  { label: 'Game-changer / revolutionize', regex: /\b(?:a true |ultimate )?game[- ]changer\b|\brevolutionize the way\b/i },
-  { label: 'Unlock the power / full potential', regex: /\bunlock(?:ing)? the (?:power|full potential|secrets) of\b/i },
-  { label: 'Without further ado', regex: /\bwithout further ado\b/i },
-  { label: 'Let\'s dive in / deep dive', regex: /\blet['’]s dive (?:right )?in\b/i },
-  { label: 'It is important to note / worth noting', regex: /\bit is (?:important|crucial|essential|worth) (?:to )?not(?:e|ing) that\b/i },
-  { label: 'In conclusion / to summarize', regex: /\b(?:in conclusion|to sum up|all in all),?\s+(?:navigating|embracing|understanding|leveraging)\b/i },
-  { label: 'Seamlessly / leverage / robust / cutting-edge cluster', regex: /\b(?:seamlessly|leverage|leveraging|harness(?:ing)? the power|cutting[- ]edge|robust solution|testament to|beacon of)\b/i },
-  { label: 'Navigating the complexities', regex: /\bnavigating the complexities of\b/i }
-];
+import { buildSafeCodeFence } from './url-safety.js';
+import {
+  evaluateVoiceAndSlop,
+  buildSocraticHumanizerPrompt,
+  cleanWordTokens,
+  splitVoiceSentences
+} from './voice-engine.js';
 
 const FIRST_HAND_EXPERIENCE_PATTERNS = [
-  /\b(?:i|we) (?:tested|built|measured|benchmarked|ran|debugged|tried|noticed|found|deployed|switched|migrated|hit)\b/i,
-  /\bin (?:my|our) (?:experience|testing|benchmarks?|production|setup|project)\b/i,
+  /\b(?:i|we) (?:tested|checked|built|measured|benchmarked|ran|debugged|tried|noticed|found|deployed|switched|migrated|hit|verified|wrote)\b/i,
+  /\bin (?:my|our) (?:experience|testing|benchmarks?|production|setup|project|app|blog)\b/i,
   /\bfor example\b|\be\.g\.,|\bhere['’]s what happened\b|\btrade-?offs?\b|\bpitfall\b/i,
-  /\b(?:in practice|under the hood|notice (?:how|that)|let['’]s trace|gotcha|workaround|why this fails|real-world)\b/i
+  /\b(?:in practice|under the hood|notice (?:how|that)|let['’]s trace|gotcha|workaround|why (?:this|it) (?:fails|says)|real-world)\b/i
 ];
 
 const GENERIC_FILENAME_REGEX = /^(?:img|image|photo|picture|pic|screenshot|screen[_ -]?shot|dsc|pxl|untitled|asset|file)[_-]?\d*\.(?:png|jpe?g|webp|gif|avif)$/i;
+const AUTHOR_ROLE_STUFFING_RE = /\b(?:phd|ph\.d\.|mba|ceo|cto|tech lead|editor|staff writer|by\s+|https?:\/\/)\b|(?:,\s*|\s+)m\.?d\.?$/i;
+const CLICKBAIT_TITLE_RE = /\b(?:you won['’]t believe|shocking|doctors hate|mind[- ]blowing|secret trick)\b|[!?]{2,}/i;
 
 const STOP_WORDS = new Set([
   'the', 'and', 'for', 'that', 'this', 'with', 'you', 'your', 'from', 'are', 'was',
@@ -37,23 +38,15 @@ const STOP_WORDS = new Set([
   'also', 'just', 'like', 'some', 'such', 'only', 'over', 'very', 'each', 'make'
 ]);
 
+const PILLAR_DEFS = [
+  { id: 'content', title: 'Content & Originality', nameMatch: 'AI Slop & Scaled Effort' },
+  { id: 'eeat', title: 'E-E-A-T & Provenance', nameMatch: 'E-E-A-T & Who/How/Why' },
+  { id: 'metadata', title: 'Metadata, Schema & Discover', nameMatch: 'Metadata & AI Fact-Check' },
+  { id: 'technical', title: 'Technical, AI Features & CWV', nameMatch: 'Technical & Anti-Spam' }
+];
+
 function clamp(n, min = 0, max = 100) {
   return Math.max(min, Math.min(max, Math.round(n)));
-}
-
-function splitSentences(text) {
-  return (text || '')
-    .split(/(?<=[.!?])\s+(?=[A-Z0-9"'(])/)
-    .map((s) => s.trim())
-    .filter((s) => s.length >= 12);
-}
-
-function wordTokens(text) {
-  return (text || '')
-    .toLowerCase()
-    .replace(/[^a-z0-9\s-]/g, ' ')
-    .split(/\s+/)
-    .filter(Boolean);
 }
 
 function stdDev(values) {
@@ -63,41 +56,84 @@ function stdDev(values) {
   return Math.sqrt(variance);
 }
 
-function flattenJsonLd(blocks) {
+/**
+ * Flattens JSON-LD blocks AND builds an `@id` lookup map so `@graph` references
+ * (e.g. `author: { "@id": "https://alidevhub.com/#person" }` or `mainEntity`) resolve cleanly.
+ */
+export function resolveJsonLdGraph(blocks) {
   const items = [];
+  const byId = new Map();
+
   for (const block of blocks || []) {
     if (!block.ok || !block.data) continue;
-    const pushItem = (node) => {
+    const visit = (node) => {
       if (!node || typeof node !== 'object') return;
       if (Array.isArray(node)) {
-        node.forEach(pushItem);
+        node.forEach(visit);
         return;
       }
       if (Array.isArray(node['@graph'])) {
-        node['@graph'].forEach(pushItem);
+        node['@graph'].forEach(visit);
+      }
+      if (typeof node['@id'] === 'string' && node['@type']) {
+        byId.set(node['@id'], node);
       }
       if (node['@type']) {
         items.push(node);
       }
     };
-    pushItem(block.data);
+    visit(block.data);
   }
-  return items;
+
+  const deref = (ref) => {
+    if (!ref) return null;
+    if (typeof ref === 'string') return byId.get(ref) || { name: ref };
+    if (typeof ref === 'object' && !ref.name && typeof ref['@id'] === 'string') {
+      return byId.get(ref['@id']) || ref;
+    }
+    return ref;
+  };
+
+  return { items, byId, deref };
 }
 
-function inferPageType(snapshot) {
-  const schemas = flattenJsonLd(snapshot.jsonLdBlocks);
-  const articleTypes = new Set(['Article', 'BlogPosting', 'NewsArticle', 'TechArticle']);
-  const hasArticleSchema = schemas.some((s) => {
+function hasSchemaType(items, targetSet) {
+  return items.some((s) => {
     const types = Array.isArray(s['@type']) ? s['@type'] : [s['@type']];
-    return types.some((t) => articleTypes.has(t));
+    return types.some((t) => targetSet.has(t));
   });
-  const path = (snapshot.pathname || '/').replace(/\/+$/, '') || '/';
-  const isRootOrIndex = path === '/' || /^\/(blog|posts|articles|category|tag|page\/\d+)$/i.test(path);
-  if (isRootOrIndex && !hasArticleSchema) {
+}
+
+export function inferPageType(snapshot) {
+  const { items } = resolveJsonLdGraph(snapshot.jsonLdBlocks);
+  const articleTypes = new Set(['Article', 'BlogPosting', 'NewsArticle', 'TechArticle']);
+  const profileTypes = new Set(['ProfilePage']);
+
+  if (hasSchemaType(items, profileTypes)) {
+    return 'profile';
+  }
+  const hasArticleSchema = hasSchemaType(items, articleTypes);
+  let rawPath = snapshot.pathname || '';
+  if (!rawPath && snapshot.url) {
+    try {
+      rawPath = new URL(snapshot.url).pathname;
+    } catch {
+      rawPath = '/';
+    }
+  }
+  const path = (rawPath || '/').replace(/\/+$/, '') || '/';
+  const isRootOrLocaleRoot = path === '/' || /^\/[a-z]{2}(?:-[a-z]{2})?$/i.test(path);
+  const isListingPath = /^\/(?:[a-z]{2}\/)?(?:blog|posts|articles|category|tag|page\/\d+)$/i.test(path);
+  const isUtilityOrLegalPath = /^\/(?:[a-z]{2}\/)?(?:privacy|privacy-policy|terms|legal|cookies?|contact|about)$/i.test(path);
+  const isPostSlugPath = /^\/(?:[a-z]{2}\/)?(?:post|posts|blog|articles)\/[^/]+/i.test(path);
+
+  if ((isRootOrLocaleRoot || isListingPath) && !hasArticleSchema) {
     return 'index';
   }
-  if (hasArticleSchema || snapshot.mainContainerTag === 'article' || snapshot.mainProseWords >= 280) {
+  if (isUtilityOrLegalPath && !hasArticleSchema) {
+    return 'page';
+  }
+  if (hasArticleSchema || isPostSlugPath || snapshot.mainContainerTag === 'article' || (snapshot.mainProseWords || 0) >= 280) {
     return 'article';
   }
   return 'page';
@@ -109,126 +145,132 @@ function checkContentDepth(snapshot, pageType) {
   const mainWords = prose + codeWords;
   const body = Math.max(1, snapshot.totalBodyWords || mainWords || 1);
   const mainShare = Math.min(100, Math.round((mainWords / body) * 100));
+  const findings = [];
 
   let status = 'pass';
   let score = 95;
-  let summary = `${prose} prose words detected inside <${snapshot.mainContainerTag}> (${mainShare}% main content share).`;
+  let summary = `${prose} prose words + ${codeWords} code words inside <${snapshot.mainContainerTag}> (${mainShare}% main content share).`;
 
-  if (pageType === 'index') {
-    score = prose >= 40 ? 90 : 75;
-    status = prose >= 40 ? 'pass' : 'warn';
-    summary = `Detected listing/index page (${prose} words in <${snapshot.mainContainerTag}>). Depth rules mainly apply to individual posts.`;
-  } else if (prose < 150) {
+  if (pageType === 'index' || pageType === 'profile' || pageType === 'page') {
+    const minWords = pageType === 'page' ? 80 : 40;
+    score = prose >= minWords ? 94 : 78;
+    status = prose >= minWords ? 'pass' : 'warn';
+    summary = `Detected ${pageType} layout (${prose} prose words in <${snapshot.mainContainerTag}>). Long-form article thresholds adapted.`;
+  } else if (prose < 150 && (snapshot.codeBlockCount || 0) < 2) {
     status = 'fail';
     score = 35;
-    summary = `Very thin main prose (${prose} words in <${snapshot.mainContainerTag}>).`;
-  } else if (prose < 350 && snapshot.codeBlockCount < 4) {
-    status = 'warn';
-    score = 68;
-    summary = `Light main prose (${prose} words). Helpful articles usually provide fuller context or examples.`;
-  } else if (mainShare < 35 && body > 400 && prose < 500) {
+    summary = `Thin main prose (${prose} words in <${snapshot.mainContainerTag}>).`;
+    findings.push({
+      auditId: null,
+      measured: `${prose} prose words`,
+      expected: '>= 250 prose words (or concrete code/examples)',
+      snippet: `<${snapshot.mainContainerTag}> (${prose} words)`,
+      fix: 'Add concrete setup steps, edge cases, or real examples so the page answers the query completely.'
+    });
+  } else if (prose < 300 && (snapshot.codeBlockCount || 0) < 3) {
     status = 'warn';
     score = 72;
-    summary = `Main content is ${mainWords} words, making up only ${mainShare}% of page text (heavy nav/boilerplate ratio).`;
+    summary = `Light main prose (${prose} words, ${snapshot.codeBlockCount || 0} code blocks).`;
+    findings.push({
+      auditId: null,
+      measured: `${prose} prose words, ${snapshot.codeBlockCount || 0} code blocks`,
+      expected: '>= 300 prose words or >= 3 code blocks',
+      snippet: `<${snapshot.mainContainerTag}>`,
+      fix: 'Add one concrete example, failure mode, or trade-off section.'
+    });
+  } else if (mainShare < 30 && body > 500 && prose < 450) {
+    status = 'warn';
+    score = 74;
+    summary = `Main content (${mainWords} words) is only ${mainShare}% of total page text (${body} words).`;
+    findings.push({
+      auditId: null,
+      measured: `${mainShare}% main-to-body share`,
+      expected: '>= 35% main content share',
+      snippet: `${mainWords} main words vs ${body} body words`,
+      fix: 'Trim repetitive sidebar/footer boilerplate so Main Content dominates the document.'
+    });
   }
 
   return {
     id: 'content-depth',
     pillar: 'AI Slop & Scaled Effort',
-    title: 'Main Content Depth & Boilerplate Ratio',
+    pillarId: 'content',
+    confidence: 'deterministic',
+    title: 'Main Content Depth & Boilerplate Share',
     status,
     score,
-    weight: 10,
+    weight: 9,
     summary,
     evidence: [
-      `Container inspected: <${snapshot.mainContainerTag}>`,
-      `Prose words: ${prose} (+ ${codeWords} code words across ${snapshot.codeBlockCount} code blocks)`,
-      `Total page words: ${snapshot.totalBodyWords} (Main content share: ${mainShare}%)`
+      `Container: <${snapshot.mainContainerTag}> (${pageType})`,
+      `Main words: ${prose} prose + ${codeWords} code (${snapshot.codeBlockCount || 0} <pre> blocks)`,
+      `Main content share: ${mainShare}% of ${body} total words`
     ],
+    findings,
     highlightIds: [],
     whyItMatters:
-      'Google evaluates Main Content (MC) separately from navigation/chrome on Effort, Originality, and completeness. Thin pages or pages overwhelmed by boilerplate risk low-quality ratings under SQRG §4.6.6.',
+      'Google evaluates Main Content on Effort, Originality, and completeness (SQRG §4.6.6). Thin pages overwhelmed by site chrome risk low-quality classification.',
     howToHumanize:
-      prose < 350 && pageType !== 'index'
-        ? 'Expand the post with concrete walkthrough steps, edge cases you encountered, or a comparison/trade-off section so a reader does not need to search again.'
-        : 'Keep navigation/chrome lean and ensure the core <article> holds the clearest, most complete answer on the page.',
+      findings[0]?.fix || 'Main content depth and code-to-prose balance look healthy.',
     docRef: GOOGLE_DOCS.HELPFUL_MAIN_CONTENT
   };
 }
 
-function checkAiClicheDensity(snapshot) {
-  const hits = [];
-  const hitIds = new Set();
-
-  for (const p of snapshot.paragraphs || []) {
-    const sentences = splitSentences(p.text);
-    const units = sentences.length > 0 ? sentences : [p.text];
-    for (const s of units) {
-      const matchedLabels = [];
-      for (const pat of AI_CLICHE_PATTERNS) {
-        if (pat.regex.test(s)) matchedLabels.push(pat.label);
-      }
-      if (matchedLabels.length > 0) {
-        hitIds.add(p.auditId);
-        hits.push({
-          auditId: p.auditId,
-          labels: matchedLabels,
-          excerpt: s.length > 160 ? `${s.slice(0, 157)}...` : s
-        });
-      }
-    }
-  }
-
-  const prose = Math.max(100, snapshot.mainProseWords || 100);
-  const hitsPer1000 = (hits.length / prose) * 1000;
-
-  let status = 'pass';
-  let score = 98;
-  if (hits.length >= 4 || hitsPer1000 >= 6) {
-    status = 'fail';
-    score = 40;
-  } else if (hits.length >= 1) {
-    status = 'warn';
-    score = clamp(92 - hits.length * 10);
-  }
-
-  const summary =
-    hits.length === 0
-      ? 'No generic AI filler clichés detected in main prose.'
-      : `Found ${hits.length} sentence(s) with common unedited LLM cliché phrasing (~${hitsPer1000.toFixed(1)} per 1k words).`;
-
+function checkAiClicheDensity(snapshot, voiceResult) {
+  const voiceCliche = voiceResult.checks.find((c) => c.id === 'voice-cliche-antithesis');
   return {
     id: 'ai-cliche-density',
     pillar: 'AI Slop & Scaled Effort',
-    title: 'AI Filler & Unedited Cliché Phrasing',
-    status,
-    score,
-    weight: 12,
-    summary,
-    evidence: hits.slice(0, 6).map((h) => `[${h.labels.join(', ')}] "${h.excerpt}"`),
-    highlightIds: Array.from(hitIds),
-    whyItMatters:
-      'Google does not ban AI assistance, but unedited synthetic filler ("ever-evolving landscape", "delve into", "unlock the power") signals minimal human curation—matching SQRG §4.6.6 low-effort patterns.',
-    howToHumanize:
-      hits.length === 0
-        ? 'Your phrasing reads cleanly without generic LLM filler. Keep concrete technical terms and plain verbs.'
-        : 'Use "Highlight on page" to jump to the flagged sentences. Replace abstract filler with direct statements (what you built, what broke, exact numbers, or plain verbs).',
+    pillarId: 'content',
+    confidence: 'heuristic',
+    title: 'AI Filler, Clichés & Rhetorical Antithesis',
+    status: voiceCliche.status,
+    score: voiceCliche.score,
+    weight: 10,
+    summary: voiceCliche.summary,
+    evidence: voiceCliche.evidence,
+    findings: voiceCliche.findings,
+    highlightIds: voiceCliche.highlightIds,
+    whyItMatters: voiceCliche.whyItMatters,
+    howToHumanize: voiceCliche.howToHumanize,
     docRef: GOOGLE_DOCS.SQRG_LOW_EFFORT
   };
 }
 
-function checkHumanReadability(snapshot, pageType) {
+function checkHumanReadability(snapshot, pageType, voiceMode = 'builder-narrative') {
   const allSentences = [];
   const longParagraphIds = [];
-  const longParagraphEvidence = [];
+  const findings = [];
+  const nonEnglish = voiceMode === 'non-english';
 
   for (const p of snapshot.paragraphs || []) {
     if (p.tag === 'p' && p.wordCount > 115) {
       longParagraphIds.push(p.auditId);
-      longParagraphEvidence.push(`Long paragraph (${p.wordCount} words): "${p.text.slice(0, 110)}..."`);
+      findings.push({
+        auditId: p.auditId,
+        measured: `${p.wordCount}-word paragraph`,
+        expected: '<= 115 words per paragraph',
+        snippet: `${p.text.slice(0, 115)}...`,
+        fix: 'Split this dense paragraph into 2–3 focused paragraphs.'
+      });
     }
-    for (const s of splitSentences(p.text)) {
-      allSentences.push(wordTokens(s).length);
+    if (!nonEnglish) {
+      for (const s of splitVoiceSentences(p.text)) {
+        allSentences.push(cleanWordTokens(s).length);
+      }
+    }
+  }
+
+  // Check heading hierarchy skips (e.g. h1 -> h4 skipping h2/h3)
+  const headingLevels = (snapshot.headings || []).map((h) => ({
+    level: Number(h.tag.slice(1)),
+    text: h.text,
+    auditId: h.auditId
+  }));
+  const skippedHeadings = [];
+  for (let i = 1; i < headingLevels.length; i++) {
+    if (headingLevels[i].level - headingLevels[i - 1].level > 1) {
+      skippedHeadings.push(headingLevels[i]);
     }
   }
 
@@ -236,65 +278,87 @@ function checkHumanReadability(snapshot, pageType) {
   const avgSentenceLen = allSentences.length
     ? allSentences.reduce((a, b) => a + b, 0) / allSentences.length
     : 0;
-  const h2Count = (snapshot.headings || []).filter((h) => h.tag === 'h2' || h.tag === 'h3').length;
+  const h2h3Count = (snapshot.headings || []).filter((h) => h.tag === 'h2' || h.tag === 'h3').length;
 
-  let status = 'pass';
   let score = 95;
-  const issues = [];
-
   if (pageType === 'article' && allSentences.length >= 8) {
-    if (sentenceStdDev < 3.5) {
-      issues.push(`Uniform sentence cadence (std dev ${sentenceStdDev.toFixed(1)} words) — reads slightly robotic.`);
-      score -= 22;
+    if (sentenceStdDev < 3.4) {
+      score -= 18;
+      findings.push({
+        auditId: null,
+        measured: `Sentence σ = ${sentenceStdDev.toFixed(1)} words`,
+        expected: 'σ >= 3.5 words',
+        snippet: `${allSentences.length} sentences analyzed`,
+        fix: 'Mix crisp 6–9 word sentences between longer explanations.'
+      });
     }
-    if (avgSentenceLen > 26) {
-      issues.push(`High average sentence length (${avgSentenceLen.toFixed(1)} words).`);
-      score -= 15;
+    if (avgSentenceLen > 27) {
+      score -= 14;
+      findings.push({
+        auditId: null,
+        measured: `Avg sentence = ${avgSentenceLen.toFixed(1)} words`,
+        expected: '<= 25 words average',
+        snippet: `High average sentence length`,
+        fix: 'Break multi-clause run-on sentences into two crisp statements.'
+      });
     }
   }
   if (longParagraphIds.length > 0) {
-    issues.push(`${longParagraphIds.length} dense wall-of-text paragraph(s) (>115 words).`);
     score -= Math.min(25, longParagraphIds.length * 10);
   }
-  if (pageType === 'article' && (snapshot.mainProseWords || 0) > 450 && h2Count < 2) {
-    issues.push(`Only ${h2Count} H2/H3 subheading(s) for ${snapshot.mainProseWords} words.`);
+  if (pageType === 'article' && (snapshot.mainProseWords || 0) > 450 && h2h3Count < 2) {
     score -= 15;
+    findings.push({
+      auditId: null,
+      measured: `${h2h3Count} H2/H3 subheadings for ${snapshot.mainProseWords} words`,
+      expected: '>= 2 descriptive H2/H3 subheadings',
+      snippet: `${snapshot.mainProseWords} prose words`,
+      fix: 'Break long prose into logical H2/H3 sections.'
+    });
+  }
+  if (skippedHeadings.length > 0) {
+    score -= 8;
+    findings.push({
+      auditId: skippedHeadings[0].auditId,
+      measured: `Heading level jump to <h${skippedHeadings[0].level}>`,
+      expected: 'Sequential H1 -> H2 -> H3 hierarchy',
+      snippet: skippedHeadings[0].text.slice(0, 90),
+      fix: `Change <h${skippedHeadings[0].level}> to follow the parent heading level sequentially.`
+    });
   }
 
   score = clamp(score);
-  if (score < 60) status = 'fail';
-  else if (score < 85) status = 'warn';
-
-  const summary =
-    issues.length === 0
-      ? `Strong human cadence (avg ${avgSentenceLen.toFixed(1)} words/sentence, std dev ${sentenceStdDev.toFixed(1)}, ${h2Count} subheadings).`
-      : issues.join(' ');
+  const status = score >= 85 ? 'pass' : score >= 60 ? 'warn' : 'fail';
+  const highlightIds = [...longParagraphIds, ...skippedHeadings.map((s) => s.auditId)].filter(Boolean);
 
   return {
     id: 'human-readability',
     pillar: 'AI Slop & Scaled Effort',
-    title: 'Human Readability, Cadence & Scannability',
+    pillarId: 'content',
+    confidence: longParagraphIds.length > 0 || skippedHeadings.length > 0 ? 'deterministic' : 'heuristic',
+    title: 'Scannability, Cadence & Heading Hierarchy',
     status,
     score,
-    weight: 10,
-    summary,
+    weight: 8,
+    summary:
+      findings.length === 0
+        ? `Clean scannability (avg ${avgSentenceLen.toFixed(1)}w/sentence, σ=${sentenceStdDev.toFixed(1)}, ${h2h3Count} H2/H3s, 0 heading skips).`
+        : findings.map((f) => f.measured).join('; '),
     evidence: [
-      `Sentences analyzed: ${allSentences.length} (avg ${avgSentenceLen.toFixed(1)} words, variation σ=${sentenceStdDev.toFixed(1)})`,
-      `Section headings (H2/H3): ${h2Count}`,
-      ...longParagraphEvidence.slice(0, 4)
+      `Sentences: ${allSentences.length} (avg ${avgSentenceLen.toFixed(1)}w, σ=${sentenceStdDev.toFixed(1)}) · H2/H3 count: ${h2h3Count}`,
+      ...findings.slice(0, 4).map((f) => `${f.measured}: "${f.snippet}"`)
     ],
-    highlightIds: longParagraphIds,
+    findings,
+    highlightIds,
     whyItMatters:
-      'People-first content is easy to scan and reads naturally. AI drafts often produce uniform 18–22 word sentences or dense paragraphs that fatigue human readers.',
+      'People-first pages scan effortlessly with sequential headings, 2–4 line paragraphs, and varied sentence rhythm.',
     howToHumanize:
-      issues.length === 0
-        ? 'Your rhythm and section breaks make the post easy to scan. Keep mixing short punchy takeaways with detailed explanations.'
-        : 'Break long paragraphs into 2–4 line chunks, add descriptive H2/H3 questions or takeaways, and mix crisp 6–10 word sentences between longer technical explanations.',
+      findings[0]?.fix || 'Paragraph lengths, sentence variation, and heading hierarchy are clean.',
     docRef: GOOGLE_DOCS.HELPFUL_PEOPLE_FIRST
   };
 }
 
-function checkInformationGain(snapshot, pageType) {
+function checkInformationGain(snapshot, pageType, voiceResult) {
   const fullProse = (snapshot.paragraphs || []).map((p) => p.text).join(' ');
   const firstHandHits = [];
   for (const pat of FIRST_HAND_EXPERIENCE_PATTERNS) {
@@ -303,362 +367,658 @@ function checkInformationGain(snapshot, pageType) {
   }
 
   const numericDataPoints = (fullProse.match(/\b\d+(?:\.\d+)?(?:%|ms|s|kb|mb|gb|x|\+)\b/gi) || []).length;
+  const versionPoints = (fullProse.match(/\bv?\d+\.\d+(?:\.\d+)?\b/g) || []).length;
   const artifacts =
     (snapshot.codeBlockCount || 0) +
     (snapshot.tableCount || 0) +
     (snapshot.blockquoteCount || 0) +
     (snapshot.figureCount || 0);
 
-  let points = 40;
+  const weaselCheck = voiceResult.checks.find((c) => c.id === 'voice-specificity-grounding');
+  const weaselFindings = weaselCheck?.findings || [];
+
+  let points = 42;
   if (firstHandHits.length >= 2) points += 25;
   else if (firstHandHits.length === 1) points += 15;
-  if (numericDataPoints >= 3) points += 18;
-  else if (numericDataPoints >= 1) points += 10;
+  if (numericDataPoints + versionPoints >= 3) points += 18;
+  else if (numericDataPoints + versionPoints >= 1) points += 10;
   if (artifacts >= 4) points += 30;
   else if (artifacts >= 2) points += 22;
   else if (artifacts === 1) points += 10;
-  if ((snapshot.externalMainLinks?.length || 0) >= 3) points += 10;
+  if ((snapshot.externalMainLinks?.length || 0) >= 2) points += 10;
+  points -= weaselFindings.length * 14;
 
-  if (pageType === 'index') points = Math.max(points, 80);
+  if (pageType === 'index' || pageType === 'profile' || pageType === 'page' || voiceResult?.voiceMode === 'non-english') {
+    points = Math.max(points, 88);
+  }
 
   const score = clamp(points);
-  const status = score >= 80 ? 'pass' : score >= 55 ? 'warn' : 'fail';
+  const status = score >= 80 && weaselFindings.length === 0 ? 'pass' : score >= 55 ? 'warn' : 'fail';
+  const findings = [...weaselFindings];
 
-  const summary =
-    status === 'pass'
-      ? `Strong originality signals: ${firstHandHits.length} first-hand marker(s), ${artifacts} technical/visual artifact(s), ${numericDataPoints} concrete metric(s).`
-      : `Low Information Gain signals (${firstHandHits.length} first-hand cues, ${artifacts} code/table/figure blocks).`;
+  if (status !== 'pass' && weaselFindings.length === 0) {
+    findings.push({
+      auditId: null,
+      measured: `${firstHandHits.length} first-hand cue(s), ${artifacts} code/table/figure artifact(s)`,
+      expected: '>= 2 first-hand testing cues or concrete artifacts/metrics',
+      snippet: (snapshot.paragraphs?.[0]?.text || '').slice(0, 120),
+      fix: 'Add reproducible proof: exact version tested, benchmark table, real error message, or architecture diagram.'
+    });
+  }
 
   return {
     id: 'information-gain',
     pillar: 'AI Slop & Scaled Effort',
-    title: 'Originality, First-Hand Experience & Evidence',
+    pillarId: 'content',
+    confidence: 'heuristic',
+    title: 'Information Gain, First-Hand Proof & Specificity',
     status,
     score,
     weight: 10,
-    summary,
-    evidence: [
-      `First-hand phrases matched: ${firstHandHits.length ? firstHandHits.join(', ') : 'None detected'}`,
-      `Artifacts: ${snapshot.codeBlockCount} code blocks, ${snapshot.tableCount} tables, ${snapshot.figureCount} figures, ${snapshot.blockquoteCount} quotes`,
-      `Concrete quantitative metrics (ms, %, sizes): ${numericDataPoints}`
-    ],
-    highlightIds: [],
-    whyItMatters:
-      'Google rewards content that adds original analysis, real-world testing, or insights you cannot get by merely rewriting existing search results.',
-    howToHumanize:
+    summary:
       status === 'pass'
-        ? 'Great—your page shows concrete artifacts and first-hand framing. Consider adding a quick "What surprised me / Gotchas" callout for even stronger experience signals.'
-        : 'Add at least one piece of original proof: a benchmark table, real error output you debugged, a screenshot/diagram, or an explicit "In our production setup, we found..." section.',
+        ? `Strong originality: ${firstHandHits.length} first-hand marker(s), ${artifacts} artifact(s), ${numericDataPoints + versionPoints} metric/version ref(s).`
+        : findings.map((f) => f.measured).join('; '),
+    evidence: [
+      `First-hand cues: ${firstHandHits.length ? firstHandHits.join(', ') : 'None'}`,
+      `Artifacts: ${snapshot.codeBlockCount || 0} code, ${snapshot.tableCount || 0} tables, ${snapshot.figureCount || 0} figures`,
+      `Concrete metrics/versions: ${numericDataPoints + versionPoints}`
+    ],
+    findings,
+    highlightIds: weaselCheck?.highlightIds || [],
+    whyItMatters:
+      'Google\'s Helpful Content questions ask whether the page provides original research, reporting, or analysis beyond rewriting existing search results.',
+    howToHumanize:
+      findings[0]?.fix || 'Strong original artifacts and concrete technical grounding.',
     docRef: GOOGLE_DOCS.HELPFUL_SELF_ASSESS
   };
 }
 
-function checkTemplateRepetition(snapshot) {
-  const paragraphs = snapshot.paragraphs || [];
+function checkTemplateRepetition(snapshot, pageType) {
+  if (pageType === 'index' || pageType === 'profile') {
+    return {
+      id: 'template-repetition',
+      pillar: 'AI Slop & Scaled Effort',
+      pillarId: 'content',
+      confidence: 'deterministic',
+      title: 'Programmatic / Scaled Template Repetition',
+      status: 'pass',
+      score: 96,
+      weight: 5,
+      summary: `Structured ${pageType} layout; template repetition rule adapted.`,
+      evidence: [`Page type: ${pageType}`],
+      findings: [],
+      highlightIds: [],
+      whyItMatters: 'Scaled-content template checks apply to bulk prose rather than portfolio/index cards.',
+      howToHumanize: 'No repetitive prose templates detected.',
+      docRef: GOOGLE_DOCS.SPAM_SCALED_CONTENT
+    };
+  }
+
   const openerCounts = new Map();
   const repetitiveIds = [];
+  const findings = [];
 
-  for (const p of paragraphs) {
-    const words = wordTokens(p.text);
-    if (words.length < 5) continue;
-    const opener = words.slice(0, 3).join(' ');
+  for (const p of snapshot.paragraphs || []) {
+    if (p.tag !== 'p') continue; // Skip structured <li> items (e.g. comparison bullets / CV items)
+    if (p.precedesCode && p.wordCount <= 9) continue; // Skip short code-intro lines ("In HTML then we do:")
+    if (p.wordCount < 10) continue;
+
+    // Skip capitalized proper-noun entity definitions ("Qwen Code (Alibaba)...")
+    if (/^[A-Z][A-Za-z0-9.+-]+\s+[A-Z(]/.test(p.text.trim())) continue;
+
+    const words = cleanWordTokens(p.text);
+    if (words.length < 6) continue;
+    const opener = words.slice(0, 4).join(' ');
     const list = openerCounts.get(opener) || [];
     list.push(p.auditId);
     openerCounts.set(opener, list);
   }
 
-  const repeatedOpeners = [];
   for (const [opener, ids] of openerCounts.entries()) {
     if (ids.length >= 3) {
-      repeatedOpeners.push(`"${opener}..." used ${ids.length} times`);
       ids.forEach((id) => repetitiveIds.push(id));
+      findings.push({
+        auditId: ids[0],
+        measured: `4-word opener "${opener}..." repeated ${ids.length}×`,
+        expected: '< 3 identical 4-word paragraph starters',
+        snippet: `"${opener}..."`,
+        fix: 'Vary paragraph openings. Lead directly with the specific symptom, API, or result.'
+      });
     }
   }
 
-  const h2s = (snapshot.headings || []).filter((h) => h.tag === 'h2').map((h) => h.text.toLowerCase());
+  const h2s = (snapshot.headings || []).filter((h) => h.tag === 'h2').map((h) => h.text);
   const h2PrefixMap = new Map();
   for (const h of h2s) {
-    const prefix = wordTokens(h).slice(0, 2).join(' ');
-    if (prefix) h2PrefixMap.set(prefix, (h2PrefixMap.get(prefix) || 0) + 1);
+    const prefix = cleanWordTokens(h).slice(0, 3).join(' ');
+    if (prefix.split(' ').length >= 3) {
+      h2PrefixMap.set(prefix, (h2PrefixMap.get(prefix) || 0) + 1);
+    }
   }
-  const repeatedH2 = Array.from(h2PrefixMap.entries())
-    .filter(([, count]) => count >= 4)
-    .map(([prefix, count]) => `H2 starter "${prefix}..." repeated ${count} times`);
+  for (const [prefix, count] of h2PrefixMap.entries()) {
+    if (count >= 4) {
+      findings.push({
+        auditId: null,
+        measured: `H2 prefix "${prefix}..." repeated ${count}×`,
+        expected: 'Varied section H2 phrasing',
+        snippet: `"${prefix}..."`,
+        fix: 'Rewrite templated H2s to state each section\'s unique takeaway.'
+      });
+    }
+  }
 
-  const issues = [...repeatedOpeners, ...repeatedH2];
-  const status = issues.length >= 2 ? 'fail' : issues.length === 1 ? 'warn' : 'pass';
-  const score = issues.length === 0 ? 96 : issues.length === 1 ? 72 : 45;
+  const status = findings.length >= 2 ? 'fail' : findings.length === 1 ? 'warn' : 'pass';
+  const score = findings.length === 0 ? 96 : findings.length === 1 ? 74 : 46;
 
   return {
     id: 'template-repetition',
     pillar: 'AI Slop & Scaled Effort',
-    title: 'Repetitive / Programmatic Template Patterns',
+    pillarId: 'content',
+    confidence: 'deterministic',
+    title: 'Programmatic / Scaled Template Repetition',
     status,
     score,
     weight: 6,
     summary:
-      issues.length === 0
-        ? 'No repetitive paragraph or heading template patterns found.'
-        : `Detected repetitive structural patterns: ${issues.join('; ')}.`,
-    evidence: issues.length ? issues : ['Checked paragraph 3-word openers and H2 prefix variety.'],
+      findings.length === 0
+        ? 'No programmatic paragraph or H2 template repetition detected.'
+        : findings.map((f) => f.measured).join('; '),
+    evidence: findings.length
+      ? findings.map((f) => f.measured)
+      : ['Checked 4-word prose openers (excluding short <pre> lead-ins and structured lists) and H2 prefixes.'],
+    findings,
     highlightIds: repetitiveIds,
     whyItMatters:
-      'Mass-produced AI or programmatic pages often repeat identical paragraph starters or H2 formulas across sections, a classic telltale of scaled content abuse.',
-    howToHumanize:
-      issues.length === 0
-        ? 'Structure varies naturally across sections.'
-        : 'Vary how each section opens—start with a concrete symptom, a question, or a code outcome instead of repeating the same lead-in phrase.',
+      'Mass-generated programmatic pages repeat identical 4-word paragraph starters or H2 formulas, a primary signal under Google\'s Scaled Content Abuse policy.',
+    howToHumanize: findings[0]?.fix || 'Section and paragraph openings vary naturally.',
     docRef: GOOGLE_DOCS.SPAM_SCALED_CONTENT
   };
 }
 
 function checkAuthorIdentity(snapshot, pageType) {
-  const schemas = flattenJsonLd(snapshot.jsonLdBlocks);
+  const { items, deref } = resolveJsonLdGraph(snapshot.jsonLdBlocks);
   const schemaAuthors = [];
-  for (const s of schemas) {
-    if (!s.author) continue;
-    const list = Array.isArray(s.author) ? s.author : [s.author];
-    for (const a of list) {
-      if (typeof a === 'string') schemaAuthors.push({ name: a, url: '' });
-      else if (a && typeof a === 'object') {
-        schemaAuthors.push({ name: a.name || '', url: a.url || '', jobTitle: a.jobTitle || '' });
+
+  for (const s of items) {
+    const types = Array.isArray(s['@type']) ? s['@type'] : [s['@type']];
+    if (types.includes('Person') && s.name) {
+      schemaAuthors.push({
+        name: String(s.name),
+        url: String(s.url || ''),
+        jobTitle: String(s.jobTitle || ''),
+        sameAs: Array.isArray(s.sameAs) ? s.sameAs : s.sameAs ? [s.sameAs] : [],
+        isOrg: false
+      });
+    }
+    for (const key of ['author', 'mainEntity']) {
+      if (!s[key]) continue;
+      const rawList = Array.isArray(s[key]) ? s[key] : [s[key]];
+      for (const raw of rawList) {
+        const a = deref(raw);
+        if (!a) continue;
+        if (typeof a === 'string') {
+          schemaAuthors.push({ name: a, url: '', jobTitle: '', sameAs: [], isOrg: false });
+        } else if (typeof a === 'object' && a.name) {
+          const aTypes = Array.isArray(a['@type']) ? a['@type'] : [a['@type']];
+          schemaAuthors.push({
+            name: String(a.name),
+            url: String(a.url || ''),
+            jobTitle: String(a.jobTitle || ''),
+            sameAs: Array.isArray(a.sameAs) ? a.sameAs : a.sameAs ? [a.sameAs] : [],
+            isOrg: aTypes.includes('Organization')
+          });
+        }
       }
     }
   }
 
-  const domAuthors = snapshot.authorElements || [];
-  const hasAnyAuthor = schemaAuthors.some((a) => a.name) || domAuthors.length > 0;
-  const hasAuthorUrl = schemaAuthors.some((a) => a.url);
-  const genericName = schemaAuthors.some((a) => /^(admin|staff|editor|team|guest|ai)$/i.test(a.name.trim()));
+  // Deduplicate schema authors by name
+  const uniqueAuthors = [];
+  const seenNames = new Set();
+  for (const a of schemaAuthors) {
+    const key = a.name.trim().toLowerCase();
+    if (!key || seenNames.has(key)) continue;
+    seenNames.add(key);
+    uniqueAuthors.push(a);
+  }
 
+  const domAuthors = snapshot.authorElements || [];
+  const hasAnyAuthor = uniqueAuthors.length > 0 || domAuthors.length > 0;
+  const hasAuthorUrlOrSameAs = uniqueAuthors.some((a) => Boolean(a.url) || a.sameAs.length > 0);
+  const genericName = uniqueAuthors.some(
+    (a) => !a.isOrg && /^(?:admin|staff|editor|editorial team|team|guest|ai|author)$/i.test(a.name.trim())
+  );
+  const roleStuffedInName = uniqueAuthors.find(
+    (a) => !a.isOrg && (AUTHOR_ROLE_STUFFING_RE.test(a.name) || a.name.includes(','))
+  );
+
+  const findings = [];
   let status = 'pass';
-  let score = 95;
+  let score = 96;
   let summary = '';
 
   if (pageType === 'index' && !hasAnyAuthor) {
     status = 'info';
-    score = 85;
-    summary = 'Index page has no single-post author byline (expected on listing pages).';
+    score = 90;
+    summary = 'Index listing page without single-article author byline (expected).';
   } else if (!hasAnyAuthor) {
     status = 'fail';
     score = 35;
-    summary = 'No visible author byline or structured-data author found.';
+    summary = 'No author attribution found in visible DOM, <meta name="author">, or JSON-LD.';
+    findings.push({
+      auditId: null,
+      measured: '0 author signals',
+      expected: 'Visible byline + JSON-LD Person (name + url/sameAs)',
+      snippet: snapshot.url,
+      fix: 'Add a visible author byline and Person JSON-LD with author.name and author.url.'
+    });
   } else if (genericName) {
     status = 'warn';
     score = 55;
-    summary = 'Author name appears generic ("Admin" / "Staff" / "Team") instead of a verifiable person.';
-  } else if (schemaAuthors.length > 0 && domAuthors.length === 0) {
+    summary = `Generic author label ("${uniqueAuthors[0]?.name}") instead of a verifiable person.`;
+    findings.push({
+      auditId: null,
+      measured: `author.name = "${uniqueAuthors[0]?.name}"`,
+      expected: 'Named human author or transparent Organization',
+      snippet: uniqueAuthors[0]?.name || '',
+      fix: 'Replace "Admin / Staff" with the real author\'s name and profile link.'
+    });
+  } else if (roleStuffedInName) {
     status = 'warn';
-    score = 78;
-    summary = `Author found in JSON-LD (${schemaAuthors.map((a) => a.name).join(', ')}), but no visible author element detected in the DOM.`;
-  } else if (!hasAuthorUrl) {
+    score = 74;
+    summary = `author.name ("${roleStuffedInName.name}") mixes titles/prefixes or multiple names (violates article#author-bp).`;
+    findings.push({
+      auditId: null,
+      measured: `author.name = "${roleStuffedInName.name}"`,
+      expected: 'Only the person\'s name in author.name (move role to jobTitle)',
+      snippet: roleStuffedInName.name,
+      fix: 'Keep only the clean name in author.name and place credentials in author.jobTitle.'
+    });
+  } else if (uniqueAuthors.length > 0 && domAuthors.length === 0 && pageType === 'article') {
+    status = 'warn';
+    score = 80;
+    summary = `Author in JSON-LD (${uniqueAuthors[0].name}), but no visible DOM author/meta element detected.`;
+    findings.push({
+      auditId: null,
+      measured: 'JSON-LD author only (missing visible byline)',
+      expected: 'Visible author name matching JSON-LD',
+      snippet: uniqueAuthors[0].name,
+      fix: 'Render a visible author byline on the page matching JSON-LD author.name.'
+    });
+  } else if (!hasAuthorUrlOrSameAs && pageType === 'article') {
     status = 'warn';
     score = 82;
-    summary = `Author identified (${schemaAuthors[0]?.name || domAuthors[0]}), but lacks a linked author bio/profile URL.`;
+    summary = `Author "${uniqueAuthors[0]?.name || domAuthors[0]}" lacks author.url or sameAs profile link.`;
+    findings.push({
+      auditId: null,
+      measured: 'Missing author.url / sameAs',
+      expected: 'Valid URL in author.url or author.sameAs',
+      snippet: uniqueAuthors[0]?.name || domAuthors[0],
+      fix: 'Add author.url (e.g. your ProfilePage or About URL) and sameAs links in Person JSON-LD.'
+    });
   } else {
-    summary = `Verified author attribution: ${schemaAuthors[0]?.name || domAuthors[0]}${schemaAuthors[0]?.jobTitle ? ` (${schemaAuthors[0].jobTitle})` : ''}.`;
+    const primary = uniqueAuthors[0];
+    summary = `Verified author: ${primary?.name || domAuthors[0]}${primary?.jobTitle ? ` (${primary.jobTitle})` : ''}${primary?.sameAs?.length ? ` · ${primary.sameAs.length} sameAs link(s)` : ''}.`;
   }
 
   return {
     id: 'author-identity',
     pillar: 'E-E-A-T & Who/How/Why',
-    title: 'Author Attribution & Verifiable Identity ("Who")',
+    pillarId: 'eeat',
+    confidence: 'deterministic',
+    title: 'Author Attribution, ProfilePage & Schema Purity ("Who")',
     status,
     score,
     weight: 10,
     summary,
     evidence: [
-      `JSON-LD authors: ${schemaAuthors.length ? schemaAuthors.map((a) => `${a.name}${a.url ? ` (${a.url})` : ''}`).join(', ') : 'None'}`,
-      `Visible DOM author elements: ${domAuthors.length ? domAuthors.slice(0, 3).join(' | ') : 'None detected'}`
+      `Resolved JSON-LD Person(s): ${uniqueAuthors.length ? uniqueAuthors.map((a) => `${a.name}${a.url ? ` (${a.url})` : ''}`).join(', ') : 'None'}`,
+      `DOM / meta author signals: ${domAuthors.length ? domAuthors.slice(0, 3).join(' | ') : 'None'}`
     ],
+    findings,
     highlightIds: [],
     whyItMatters:
-      'Google\'s "Who" guidance and Oct 2026 update emphasize transparent, real human authorship—while explicitly flagging fabricated or generic profiles as low-quality signals.',
+      'Google\'s Oct 2026 "Who" guidance flags fabricated/generic profiles as deception, and Article Author Best Practices require clean author.name + url/sameAs.',
     howToHumanize:
-      status === 'pass'
-        ? 'Author metadata is strong. Make sure the author name and role are also clearly visible to human readers near the top or bottom of the article.'
-        : 'Add a visible byline showing who wrote/reviewed the post, link it to a real bio page (`author.url`), and include `Person` schema with `name`, `url`, and `jobTitle`.',
-    docRef: GOOGLE_DOCS.HELPFUL_WHO_HOW_WHY
+      findings[0]?.fix || 'Author identity, schema purity, and profile links are verified.',
+    docRef: pageType === 'profile' ? GOOGLE_DOCS.PROFILE_PAGE_SCHEMA : GOOGLE_DOCS.ARTICLE_AUTHOR_SCHEMA
   };
 }
 
 function checkDatesTransparency(snapshot, pageType) {
-  const schemas = flattenJsonLd(snapshot.jsonLdBlocks);
+  const { items } = resolveJsonLdGraph(snapshot.jsonLdBlocks);
   let datePublished = '';
   let dateModified = '';
-  for (const s of schemas) {
+  for (const s of items) {
     if (s.datePublished && !datePublished) datePublished = String(s.datePublished);
     if (s.dateModified && !dateModified) dateModified = String(s.dateModified);
   }
+
   const timeEls = snapshot.timeElements || [];
   const visibleDates = snapshot.visibleHeaderDates || [];
   const hasVisibleDate = timeEls.length > 0 || visibleDates.length > 0;
+  const findings = [];
 
   let status = 'pass';
   let score = 95;
   let summary = '';
 
-  if (pageType === 'index' && !datePublished && !hasVisibleDate) {
+  const pubMs = datePublished ? Date.parse(datePublished) : NaN;
+  const modMs = dateModified ? Date.parse(dateModified) : NaN;
+  const nowMaxMs = Date.now() + 48 * 3600 * 1000;
+  const sameCalendarDateWithTzOffset =
+    /^\d{4}-\d{2}-\d{2}$/.test(datePublished.trim()) &&
+    dateModified.trim().startsWith(datePublished.trim());
+
+  if (!Number.isNaN(pubMs) && !Number.isNaN(modMs) && modMs < pubMs && !sameCalendarDateWithTzOffset) {
+    status = 'fail';
+    score = 45;
+    summary = `Contradictory JSON-LD dates: dateModified (${dateModified.slice(0, 10)}) is earlier than datePublished (${datePublished.slice(0, 10)}).`;
+    findings.push({
+      auditId: null,
+      measured: `dateModified (${dateModified.slice(0, 10)}) < datePublished (${datePublished.slice(0, 10)})`,
+      expected: 'dateModified >= datePublished',
+      snippet: `datePublished: ${datePublished} | dateModified: ${dateModified}`,
+      fix: 'Fix JSON-LD dateModified so it is equal to or later than datePublished.'
+    });
+  } else if ((!Number.isNaN(pubMs) && pubMs > nowMaxMs) || (!Number.isNaN(modMs) && modMs > nowMaxMs)) {
+    status = 'warn';
+    score = 62;
+    summary = 'Future timestamp detected in JSON-LD datePublished/dateModified.';
+    findings.push({
+      auditId: null,
+      measured: dateModified || datePublished,
+      expected: 'Past or current ISO-8601 date',
+      snippet: dateModified || datePublished,
+      fix: 'Ensure publish/modified timestamps are not set in the future.'
+    });
+  } else if (pageType === 'profile') {
+    score = dateModified ? 96 : 90;
+    summary = dateModified
+      ? `ProfilePage schema includes dateModified (${dateModified.slice(0, 10)}).`
+      : 'ProfilePage layout (single-post publish date not required).';
+  } else if (pageType === 'index' && !datePublished && !hasVisibleDate) {
     status = 'info';
-    score = 85;
-    summary = 'Listing page without single-article date metadata.';
+    score = 90;
+    summary = 'Index listing page without single-article publish date.';
   } else if (!datePublished && !hasVisibleDate) {
     status = 'warn';
     score = 60;
     summary = 'Missing both visible publish date and JSON-LD datePublished.';
-  } else if (datePublished && !hasVisibleDate) {
+    findings.push({
+      auditId: null,
+      measured: 'No visible <time> or JSON-LD datePublished',
+      expected: 'Visible <time datetime="..."> + JSON-LD datePublished',
+      snippet: snapshot.url,
+      fix: 'Render a visible <time datetime="YYYY-MM-DD"> near the article title and include datePublished in JSON-LD.'
+    });
+  } else if (datePublished && !hasVisibleDate && pageType === 'article') {
     status = 'warn';
     score = 78;
-    summary = `JSON-LD datePublished (${datePublished.slice(0, 10)}) is set, but no visible date was found in HTML.`;
-  } else if (datePublished && timeEls.length === 0 && visibleDates.length > 0) {
-    status = 'pass';
-    score = 90;
-    summary = `Visible date (${visibleDates[0]}) & JSON-LD datePublished (${datePublished.slice(0, 10)}) present (tip: wrap visible date in <time>).`;
+    summary = `JSON-LD datePublished (${datePublished.slice(0, 10)}) set, but no visible date found on page.`;
+    findings.push({
+      auditId: null,
+      measured: `Hidden-only date (${datePublished.slice(0, 10)})`,
+      expected: 'Visible date matching JSON-LD',
+      snippet: datePublished,
+      fix: 'Show the publish/update date visibly in the article header.'
+    });
   } else {
-    summary = `Dates present: published ${datePublished ? datePublished.slice(0, 10) : timeEls[0]?.text}${dateModified ? `, modified ${dateModified.slice(0, 10)}` : ''}.`;
+    summary = `Verified dates: published ${(datePublished || timeEls[0]?.datetime || timeEls[0]?.text || visibleDates[0] || '').slice(0, 10)}${dateModified ? `, modified ${dateModified.slice(0, 10)}` : ''}.`;
   }
 
   return {
     id: 'dates-transparency',
     pillar: 'E-E-A-T & Who/How/Why',
-    title: 'Publication & Update Date Transparency',
+    pillarId: 'eeat',
+    confidence: 'deterministic',
+    title: 'Date Transparency & Freshness Integrity',
     status,
     score,
     weight: 5,
     summary,
     evidence: [
-      `JSON-LD datePublished: ${datePublished || 'None'}`,
-      `JSON-LD dateModified: ${dateModified || 'None'}`,
-      `Visible <time> elements: ${timeEls.length ? timeEls.map((t) => t.datetime || t.text).join(', ') : 'None'}`
+      `JSON-LD datePublished: ${datePublished || 'None'} · dateModified: ${dateModified || 'None'}`,
+      `Visible <time> / header dates: ${timeEls.length ? timeEls.map((t) => t.datetime || t.text).join(', ') : visibleDates[0] || 'None'}`
     ],
+    findings,
     highlightIds: [],
     whyItMatters:
-      'Readers and quality raters rely on accurate publish/update dates to judge freshness—and Google warns against hiding dates or faking updated timestamps without real edits.',
+      'Google warns against faking freshness dates without substantive updates and requires structured data dates to match visible dates.',
     howToHumanize:
-      status === 'pass'
-        ? 'Ensure dateModified only updates when you make meaningful technical or factual revisions.'
-        : 'Display a clear <time datetime="..."> publish/updated date near the article header matching your JSON-LD dates.',
-    docRef: GOOGLE_DOCS.HELPFUL_EXPERTISE
+      findings[0]?.fix || 'Dates are consistent. Only bump dateModified when making substantive technical edits.',
+    docRef: GOOGLE_DOCS.HELPFUL_AVOID_SEARCH_FIRST
   };
 }
 
-function checkSourceCitations(snapshot, pageType) {
+function checkSourceCitationsAndLinks(snapshot, pageType) {
   const ext = snapshot.externalMainLinks || [];
   const uniqueHosts = Array.from(new Set(ext.map((l) => l.host)));
   const prose = snapshot.mainProseWords || 0;
+  const linkIssues = (snapshot.linkSpamFindings || []).filter((f) => f.kind !== 'one-char-hidden-link');
+  const unqualifiedAff = linkIssues.filter((f) => f.kind === 'unqualified-affiliate');
+  const genericAnchors = linkIssues.filter((f) => f.kind === 'generic-anchor');
 
-  let status = 'pass';
+  const findings = [];
+  const highlightIds = linkIssues.map((f) => f.auditId).filter(Boolean);
   let score = 95;
-  let summary = '';
 
-  if (pageType === 'index') {
+  if (unqualifiedAff.length > 0) {
+    score -= Math.min(35, unqualifiedAff.length * 18);
+    findings.push({
+      auditId: unqualifiedAff[0].auditId,
+      measured: `${unqualifiedAff.length} affiliate link(s) missing rel="sponsored"/"nofollow"`,
+      expected: 'rel="sponsored" or rel="nofollow" on paid/affiliate links',
+      snippet: unqualifiedAff[0].href.slice(0, 90),
+      fix: 'Add rel="sponsored noopener" to every affiliate or compensated link (spam-policies#link-spam).'
+    });
+  }
+
+  if (genericAnchors.length >= 2) {
+    score -= 10;
+    findings.push({
+      auditId: genericAnchors[0].auditId,
+      measured: `${genericAnchors.length} generic "${genericAnchors[0].anchor}" link anchor(s)`,
+      expected: 'Descriptive anchor text naming the destination',
+      snippet: `"${genericAnchors[0].anchor}" -> ${genericAnchors[0].href.slice(0, 70)}`,
+      fix: 'Replace "click here / read more" with descriptive topic anchor text.'
+    });
+  }
+
+  if (pageType === 'article') {
+    if (prose >= 320 && ext.length === 0) {
+      score -= 25;
+      findings.push({
+        auditId: null,
+        measured: `0 outbound citations across ${prose} prose words`,
+        expected: '>= 1 primary spec, official doc, or repo link',
+        snippet: `${prose} words with 0 external links`,
+        fix: 'Link key APIs, specs, or claims directly to official documentation or GitHub sources.'
+      });
+    } else if (prose >= 700 && ext.length === 1) {
+      score -= 12;
+      findings.push({
+        auditId: null,
+        measured: `1 outbound link across ${prose} prose words`,
+        expected: '>= 2 primary references on long-form posts',
+        snippet: uniqueHosts[0] || '',
+        fix: 'Add primary links for referenced tools, RFCs, or changelogs.'
+      });
+    }
+  }
+
+  score = clamp(score);
+  let status = score >= 85 ? 'pass' : score >= 60 ? 'warn' : 'fail';
+  if (pageType === 'index' && findings.length === 0) {
     status = 'info';
-    score = 88;
-    summary = `Index page (${ext.length} outbound links). Citation checks focus on full articles.`;
-  } else if (prose >= 300 && ext.length === 0) {
-    status = 'warn';
-    score = 62;
-    summary = 'Article has 0 outbound citations to external docs, specs, or primary sources.';
-  } else if (ext.length <= 1 && prose >= 600) {
-    status = 'warn';
-    score = 76;
-    summary = `Only ${ext.length} outbound reference link for a ${prose}-word article.`;
-  } else {
-    summary = `Links out to ${ext.length} external reference(s) across ${uniqueHosts.length} domain(s).`;
+    score = 90;
   }
 
   return {
     id: 'source-citations',
     pillar: 'E-E-A-T & Who/How/Why',
-    title: 'Primary Sources & Outbound Citations',
+    pillarId: 'eeat',
+    confidence: 'deterministic',
+    title: 'Primary Citations, Anchor Clarity & Affiliate rel Hygiene',
     status,
     score,
     weight: 6,
-    summary,
-    evidence: uniqueHosts.length
-      ? [`External domains cited: ${uniqueHosts.slice(0, 8).join(', ')}`]
-      : ['No outbound external links found inside main content.'],
-    highlightIds: [],
+    summary:
+      findings.length === 0
+        ? pageType === 'index'
+          ? `Index page (${ext.length} external links, 0 link-spam issues).`
+          : `${ext.length} outbound reference(s) across ${uniqueHosts.length} domain(s), 0 unqualified affiliate links.`
+        : findings.map((f) => f.measured).join('; '),
+    evidence: [
+      uniqueHosts.length ? `Cited domains: ${uniqueHosts.slice(0, 7).join(', ')}` : '0 external links in main container.',
+      ...findings.map((f) => `${f.measured}: ${f.snippet}`)
+    ],
+    findings,
+    highlightIds,
     whyItMatters:
-      'Google\'s E-E-A-T and "How" questions look for clear sourcing and evidence. Uncited claims look like generic LLM regurgitation rather than researched writing.',
+      'Google\'s E-E-A-T guidelines reward primary sourcing, while Link Spam policy requires qualifying affiliate/paid links with rel="sponsored" or rel="nofollow".',
     howToHumanize:
-      status === 'pass'
-        ? 'Good sourcing. Prefer official docs, RFCs, benchmarks, or GitHub repos over secondary roundups.'
-        : 'Link key technical claims, APIs, or statistics directly to primary documentation (official docs, changelogs, or reproducible benchmarks).',
-    docRef: GOOGLE_DOCS.HELPFUL_EXPERTISE
+      findings[0]?.fix || 'Outbound sourcing and link rel attributes are clean.',
+    docRef: unqualifiedAff.length > 0 ? GOOGLE_DOCS.SPAM_LINK_SPAM : GOOGLE_DOCS.HELPFUL_EXPERTISE
   };
 }
 
 function checkTrustPages(snapshot) {
   const trust = snapshot.trustLinks || [];
   const uniquePaths = Array.from(new Set(trust.map((t) => `${t.text || 'Link'} (${t.href})`)));
-  const status = trust.length >= 2 ? 'pass' : trust.length === 1 ? 'warn' : 'warn';
-  const score = trust.length >= 2 ? 95 : trust.length === 1 ? 78 : 58;
+  const status = trust.length >= 2 ? 'pass' : 'warn';
+  const score = trust.length >= 2 ? 96 : trust.length === 1 ? 78 : 58;
+  const findings =
+    trust.length >= 2
+      ? []
+      : [
+          {
+            auditId: null,
+            measured: `${trust.length} accountability/profile link(s)`,
+            expected: '>= 2 visible About / Contact / Privacy / Profile links',
+            snippet: uniquePaths[0] || 'None found',
+            fix: 'Expose clear About, Privacy/Contact, or verified author social/portfolio links in header/footer.'
+          }
+        ];
 
   return {
     id: 'site-trust-pages',
     pillar: 'E-E-A-T & Who/How/Why',
-    title: 'Site Accountability & Trust Links',
+    pillarId: 'eeat',
+    confidence: 'deterministic',
+    title: 'Site Accountability, Trust & Context Links',
     status,
     score,
     weight: 4,
     summary:
       trust.length >= 2
-        ? `Found ${trust.length} site trust/accountability links (About, Contact, Privacy, etc.).`
-        : 'Few or no visible About / Contact / Editorial policy links found on this page.',
-    evidence: uniquePaths.length ? uniquePaths.slice(0, 6) : ['No About, Contact, Author, or Privacy links detected.'],
+        ? `${trust.length} accountability/profile trust links verified.`
+        : `Only ${trust.length} accountability link(s) detected on page.`,
+    evidence: uniquePaths.length ? uniquePaths.slice(0, 6) : ['No About, Contact, Privacy, or verified profile links found.'],
+    findings,
     highlightIds: [],
     whyItMatters:
-      'Search Quality Raters look for who is responsible for a website (SQRG §3.4 / §4.5). Sites lacking About/Contact/Editorial info lose Trust signals.',
-    howToHumanize:
-      trust.length >= 2
-        ? 'Keep your About/Contact links visible in the header or footer across all posts.'
-        : 'Add clear footer/header links to an About page (explaining your background and how you review AI-assisted drafts) and a Contact page.',
+      'Quality raters verify who is responsible for a site (SQRG §3.4) and Google encourages giving readers context on editorial/automation workflows.',
+    howToHumanize: findings[0]?.fix || 'Accountability and profile links are clearly reachable.',
     docRef: GOOGLE_DOCS.GEN_AI_CONTEXT
   };
 }
 
-function checkTitleAndH1(snapshot) {
+function checkTitleAndH1(snapshot, pageType) {
   const title = snapshot.title || '';
   const h1s = snapshot.allH1s || [];
-  const issues = [];
+  const findings = [];
   const highlightIds = [];
   let score = 96;
 
   if (!title) {
-    issues.push('Missing <title> element.');
-    score -= 40;
+    score -= 42;
+    findings.push({
+      auditId: null,
+      measured: 'Missing <title>',
+      expected: 'Unique descriptive <title> (25–65 chars)',
+      snippet: '(empty <title>)',
+      fix: 'Add a concise, descriptive <title> element in <head>.'
+    });
   } else {
-    if (title.length < 20) {
-      issues.push(`<title> is very short (${title.length} chars).`);
+    if (title.length < 18) {
       score -= 15;
+      findings.push({
+        auditId: null,
+        measured: `<title> is ${title.length} chars`,
+        expected: '20–65 chars',
+        snippet: title,
+        fix: 'Expand <title> to clearly name the topic and specific angle.'
+      });
     } else if (title.length > 70) {
-      issues.push(`<title> may truncate in SERPs (${title.length} chars; ideal ≤ 65).`);
       score -= 10;
+      findings.push({
+        auditId: null,
+        measured: `<title> is ${title.length} chars`,
+        expected: '<= 65 chars (~600px SERP width)',
+        snippet: title,
+        fix: 'Trim <title> under ~65 characters so Google SERPs do not truncate the key term.'
+      });
     }
-    if (/^(home|untitled|post|blog|article)$/i.test(title.trim())) {
-      issues.push(`Generic <title> ("${title}").`);
+    if (/^(?:home|untitled|post|blog|article|profile)$/i.test(title.trim())) {
       score -= 25;
+      findings.push({
+        auditId: null,
+        measured: `Generic <title> "${title}"`,
+        expected: 'Specific page/topic title',
+        snippet: title,
+        fix: 'Replace vague one-word title ("Home" / "Profile") with specific topic + site name.'
+      });
+    }
+    if (CLICKBAIT_TITLE_RE.test(title)) {
+      score -= 18;
+      findings.push({
+        auditId: null,
+        measured: 'Sensational / clickbait punctuation in <title>',
+        expected: 'Accurate, non-exaggerated headline (Discover policy)',
+        snippet: title,
+        fix: 'Remove sensational phrasing or repeated "!!/??" punctuation.'
+      });
     }
   }
 
   if (h1s.length === 0) {
-    issues.push('No visible <h1> heading found.');
     score -= 25;
+    findings.push({
+      auditId: null,
+      measured: '0 visible <h1> elements',
+      expected: '1 primary <h1> heading',
+      snippet: title || snapshot.url,
+      fix: 'Render one clear visible <h1> heading summarizing the page.'
+    });
   } else if (h1s.length > 1) {
-    issues.push(`Multiple <h1> elements (${h1s.length}) can obscure the main topic.`);
     score -= 12;
     h1s.forEach((h) => highlightIds.push(h.auditId));
+    findings.push({
+      auditId: h1s[1].auditId,
+      measured: `${h1s.length} <h1> elements on page`,
+      expected: 'Single primary <h1>',
+      snippet: h1s.map((h) => `"${h.text}"`).join(' | '),
+      fix: 'Keep one primary <h1> and demote secondary banners/titles to <h2>.'
+    });
   }
 
-  if (title && h1s.length >= 1) {
-    const tTokens = new Set(wordTokens(title).filter((w) => !STOP_WORDS.has(w)));
-    const hTokens = wordTokens(h1s[0].text).filter((w) => !STOP_WORDS.has(w));
+  // Only enforce strict keyword overlap between <title> and <h1> on articles (index/profile hero H1s like "Writing about the web." are valid)
+  if (pageType === 'article' && title && h1s.length >= 1) {
+    const tTokens = new Set(cleanWordTokens(title).filter((w) => !STOP_WORDS.has(w)));
+    const hTokens = cleanWordTokens(h1s[0].text).filter((w) => !STOP_WORDS.has(w));
     const overlap = hTokens.filter((w) => tTokens.has(w)).length;
     if (hTokens.length >= 3 && overlap === 0) {
-      issues.push('<title> and <h1> share almost no keywords—verify they describe the same topic.');
       score -= 15;
       highlightIds.push(h1s[0].auditId);
+      findings.push({
+        auditId: h1s[0].auditId,
+        measured: '0 shared keywords between <title> and <h1>',
+        expected: 'Aligned topic intent across <title> and <h1>',
+        snippet: `<title> "${title}" vs <h1> "${h1s[0].text}"`,
+        fix: 'Align <title> and <h1> so searchers see the headline they clicked.'
+      });
     }
   }
 
@@ -668,22 +1028,25 @@ function checkTitleAndH1(snapshot) {
   return {
     id: 'title-h1-alignment',
     pillar: 'Metadata & AI Fact-Check',
-    title: '<title> & <h1> Alignment and Fact-Check',
+    pillarId: 'metadata',
+    confidence: 'deterministic',
+    title: '<title>, <h1> Alignment & Clickbait Check',
     status,
     score,
     weight: 7,
-    summary: issues.length === 0 ? `<title> (${title.length} chars) aligns cleanly with single <h1>.` : issues.join(' '),
+    summary:
+      findings.length === 0
+        ? `<title> (${title.length} chars) and single <h1> ("${h1s[0]?.text}") verified.`
+        : findings.map((f) => f.measured).join('; '),
     evidence: [
-      `<title>: ${title || '(missing)'}`,
-      `<h1> count: ${h1s.length}${h1s[0] ? ` — "${h1s[0].text}"` : ''}`
+      `<title> (${title.length} chars): ${title || '(missing)'}`,
+      `<h1> (${h1s.length}): ${h1s[0] ? `"${h1s[0].text}"` : '(none)'}`
     ],
+    findings,
     highlightIds,
     whyItMatters:
-      'Google\'s Oct 2026 generative AI update explicitly requires manually reviewing AI-generated <title> elements, and Title Link guidance warns against vague, repetitive, or mismatched titles/H1s.',
-    howToHumanize:
-      issues.length === 0
-        ? 'Title and H1 match cleanly. Double-check that any numbers, versions, or claims in the title are factually verified in the body.'
-        : 'Write a clear, specific <title> under 65 characters that matches your single visible <h1> and avoids clickbait or keyword lists.',
+      'Google\'s Title Link, Discover, and Oct 2026 Gen-AI rules require concise, non-clickbait, manually fact-checked titles aligned with visible headings.',
+    howToHumanize: findings[0]?.fix || 'Title and H1 are concise, aligned, and clickbait-free.',
     docRef: GOOGLE_DOCS.TITLE_LINK
   };
 }
@@ -691,267 +1054,459 @@ function checkTitleAndH1(snapshot) {
 function checkMetaDescription(snapshot) {
   const desc = snapshot.metaDescription || '';
   const h1 = snapshot.allH1s?.[0]?.text || '';
+  const findings = [];
   let status = 'pass';
-  let score = 95;
-  let summary = '';
+  let score = 96;
 
   if (!desc) {
     status = 'fail';
     score = 45;
-    summary = 'Missing <meta name="description"> tag.';
+    findings.push({
+      auditId: null,
+      measured: 'Missing <meta name="description">',
+      expected: 'Unique summary (70–160 chars)',
+      snippet: '(missing)',
+      fix: 'Add a unique 110–158 char <meta name="description"> summarizing the concrete takeaway.'
+    });
   } else if (desc.length < 50) {
     status = 'warn';
     score = 70;
-    summary = `Meta description is very short (${desc.length} chars).`;
-  } else if (desc.length > 170) {
+    findings.push({
+      auditId: null,
+      measured: `${desc.length} chars`,
+      expected: '70–160 chars',
+      snippet: desc,
+      fix: 'Expand meta description to state both the problem and concrete solution.'
+    });
+  } else if (desc.length > 165) {
     status = 'warn';
     score = 80;
-    summary = `Meta description is ${desc.length} chars and likely to truncate (~155–160 ideal).`;
+    findings.push({
+      auditId: null,
+      measured: `${desc.length} chars (SERP truncation > ~158 chars)`,
+      expected: '70–160 chars (~920px desktop limit)',
+      snippet: desc,
+      fix: `Trim ${desc.length - 156} character(s) in Workbench so the core outcome isn't cut off in SERPs.`
+    });
   } else if (h1 && desc.toLowerCase() === h1.toLowerCase()) {
     status = 'warn';
     score = 72;
-    summary = 'Meta description just duplicates the <h1> verbatim.';
-  } else {
-    summary = `Unique meta description present (${desc.length} chars).`;
+    findings.push({
+      auditId: null,
+      measured: 'Duplicates <h1> verbatim',
+      expected: 'Complementary summary adding concrete detail beyond H1',
+      snippet: desc,
+      fix: 'Summarize the specific answer/outcome rather than repeating H1.'
+    });
   }
 
   return {
     id: 'meta-description',
     pillar: 'Metadata & AI Fact-Check',
-    title: 'Meta Description Quality & Accuracy',
+    pillarId: 'metadata',
+    confidence: 'deterministic',
+    title: 'Meta Description Length & Accuracy',
     status,
     score,
     weight: 5,
-    summary,
-    evidence: [desc ? `"${desc}"` : 'No meta description tag found.'],
+    summary:
+      findings.length === 0
+        ? `Clean meta description (${desc.length} chars).`
+        : `Meta description issue: ${findings[0].measured}.`,
+    evidence: [desc ? `(${desc.length} chars) "${desc}"` : 'No <meta name="description"> found.'],
+    findings,
     highlightIds: [],
     whyItMatters:
-      'Google requires unique, accurate meta descriptions per page and updated its Oct 2026 AI guidance to warn that unreviewed AI-generated descriptions can hallucinate facts.',
-    howToHumanize:
-      status === 'pass'
-        ? 'Confirm every claim or metric in your meta description actually appears in the visible article.'
-        : 'Summarize the specific problem solved and concrete outcome in 120–155 characters of natural prose (not a keyword list).',
+      'Google uses accurate meta descriptions for search snippets and mandates manual fact-checking of AI-drafted descriptions (Oct 1, 2026 update).',
+    howToHumanize: findings[0]?.fix || 'Meta description length and uniqueness look sharp.',
     docRef: GOOGLE_DOCS.META_SNIPPET
   };
 }
 
 function checkImageAltHygiene(snapshot) {
   const imgs = (snapshot.images || []).filter((img) => !img.decorative);
-  const missingAlt = [];
-  const genericNames = [];
-  const stuffedAlt = [];
+  const findings = [];
   const highlightIds = [];
 
-  for (const img of imgs) {
-    if (!img.hasAlt || img.alt === '') {
-      missingAlt.push(img.filename || img.src.slice(0, 50) || '(image)');
-      highlightIds.push(img.auditId);
-    } else {
-      const tokens = wordTokens(img.alt);
-      if (tokens.length > 18) {
-        stuffedAlt.push(`Long alt (${tokens.length} words) on ${img.filename}`);
-        highlightIds.push(img.auditId);
-      }
-    }
-    if (img.filename && GENERIC_FILENAME_REGEX.test(img.filename)) {
-      genericNames.push(img.filename);
-    }
-  }
-
-  let status = 'pass';
-  let score = 96;
-  const issues = [];
-
   if (imgs.length === 0) {
-    status = 'info';
-    score = 88;
     return {
       id: 'image-alt-hygiene',
       pillar: 'Metadata & AI Fact-Check',
-      title: 'Image Alt Text & Descriptive Filenames',
-      status,
-      score,
+      pillarId: 'metadata',
+      confidence: 'deterministic',
+      title: 'Content Image Alt Text & Filename Hygiene',
+      status: 'info',
+      score: 90,
       weight: 5,
-      summary: 'No informative <img> elements inside main content (adding an original diagram or screenshot can boost Experience signals).',
-      evidence: ['0 non-decorative <img> elements in main container.'],
+      summary: '0 non-decorative content <img> elements in main container (UI badges/logos excluded).',
+      evidence: ['Excluded brand logos & share badges; 0 content diagrams/screenshots present.'],
+      findings: [],
       highlightIds: [],
       whyItMatters:
-        'Google Image SEO and Oct 2026 AI rules require descriptive, fact-checked alt text and meaningful filenames—and original screenshots/diagrams strengthen E-E-A-T.',
-      howToHumanize:
-        'Consider adding an original architecture diagram, annotated screenshot, or chart with descriptive filename and accurate alt text.',
+        'Descriptive alt text and filenames help Google Images & accessibility, and original architecture diagrams boost Experience signals.',
+      howToHumanize: 'Optional: add an annotated diagram or screenshot when illustrating multi-step flows.',
       docRef: GOOGLE_DOCS.IMAGE_ALT
     };
   }
 
-  if (missingAlt.length > 0) {
-    issues.push(`${missingAlt.length} image(s) missing descriptive alt text`);
-    score -= Math.min(40, missingAlt.length * 15);
+  let score = 96;
+  const srcCounts = new Map();
+
+  for (const img of imgs) {
+    if (img.src) srcCounts.set(img.src, (srcCounts.get(img.src) || 0) + 1);
+    const label = img.filename || img.src.slice(0, 48) || '(image)';
+
+    if (img.broken) {
+      score -= 12;
+      highlightIds.push(img.auditId);
+      findings.push({
+        auditId: img.auditId,
+        measured: `Broken image (naturalWidth = 0) on ${label}`,
+        expected: 'Valid image returning HTTP 200',
+        snippet: `<img src="${img.src.slice(0, 70)}">`,
+        fix: `Fix the broken image URL for ${label} so it loads cleanly.`
+      });
+    }
+
+    if (!img.hasAlt || img.alt === '') {
+      score -= 15;
+      highlightIds.push(img.auditId);
+      findings.push({
+        auditId: img.auditId,
+        measured: `Empty/missing alt on ${label}`,
+        expected: '1 concise descriptive sentence in alt="..."',
+        snippet: `<img src="${img.src.slice(0, 70)}" alt="">`,
+        fix: `Add descriptive alt text explaining what ${label} shows (or role="presentation" if purely decorative).`
+      });
+    } else if (img.altPlaceholder) {
+      score -= 14;
+      highlightIds.push(img.auditId);
+      findings.push({
+        auditId: img.auditId,
+        measured: `Placeholder alt="${img.alt}" on ${label}`,
+        expected: 'Specific description (not "image" / "screenshot" / filename)',
+        snippet: `<img src="${img.src.slice(0, 70)}" alt="${img.alt}">`,
+        fix: `Replace placeholder alt="${img.alt}" with what the diagram/screenshot actually depicts.`
+      });
+    } else if (cleanWordTokens(img.alt).length > 20) {
+      score -= 10;
+      highlightIds.push(img.auditId);
+      findings.push({
+        auditId: img.auditId,
+        measured: `Stuffed/verbose alt (${cleanWordTokens(img.alt).length} words) on ${label}`,
+        expected: '<= 18 words describing the image cleanly',
+        snippet: img.alt.slice(0, 100),
+        fix: 'Trim alt attribute to one clear, keyword-natural sentence.'
+      });
+    }
+
+    if (img.filename && GENERIC_FILENAME_REGEX.test(img.filename)) {
+      score -= 6;
+      findings.push({
+        auditId: img.auditId,
+        measured: `Generic filename "${img.filename}"`,
+        expected: 'Descriptive kebab-case filename (e.g. resource-error-flow.png)',
+        snippet: img.filename,
+        fix: 'Use descriptive kebab-case image filenames when uploading new assets.'
+      });
+    }
   }
-  if (stuffedAlt.length > 0) {
-    issues.push(`${stuffedAlt.length} overly long/stuffed alt attribute(s)`);
-    score -= 15;
-  }
-  if (genericNames.length > 0) {
-    issues.push(`${genericNames.length} generic filename(s) (${genericNames.slice(0, 3).join(', ')})`);
-    score -= 10;
+
+  for (const [src, count] of srcCounts.entries()) {
+    if (count >= 2) {
+      score -= 6;
+      const shortName = src.split('/').pop()?.slice(0, 40) || src.slice(0, 40);
+      findings.push({
+        auditId: imgs.find((i) => i.src === src)?.auditId || null,
+        measured: `Duplicate image rendered ${count}× (${shortName})`,
+        expected: 'Avoid repeating cover image inline inside <article>',
+        snippet: src.slice(0, 80),
+        fix: 'Remove duplicate inline cover image if the hero template already renders the cover.'
+      });
+    }
   }
 
   score = clamp(score);
-  if (score < 60) status = 'fail';
-  else if (score < 88) status = 'warn';
+  const status = score >= 86 ? 'pass' : score >= 60 ? 'warn' : 'fail';
 
   return {
     id: 'image-alt-hygiene',
     pillar: 'Metadata & AI Fact-Check',
-    title: 'Image Alt Text & Descriptive Filenames',
+    pillarId: 'metadata',
+    confidence: 'deterministic',
+    title: 'Content Image Alt Text & Filename Hygiene',
     status,
     score,
     weight: 5,
     summary:
-      issues.length === 0
+      findings.length === 0
         ? `All ${imgs.length} content image(s) have descriptive alt text and clean filenames.`
-        : issues.join('; '),
+        : findings.slice(0, 3).map((f) => f.measured).join('; '),
     evidence: [
-      `Content images inspected: ${imgs.length}`,
-      ...(missingAlt.length ? [`Missing alt: ${missingAlt.slice(0, 5).join(', ')}`] : []),
-      ...(genericNames.length ? [`Generic filenames: ${genericNames.slice(0, 5).join(', ')}`] : []),
-      ...stuffedAlt.slice(0, 3)
+      `Content images inspected: ${imgs.length} (UI logos/badges excluded)`,
+      ...findings.slice(0, 5).map((f) => `${f.measured}`)
     ],
-    highlightIds,
+    findings,
+    highlightIds: Array.from(new Set(highlightIds)),
     whyItMatters:
-      'Google explicitly warns against missing alt attributes, generic camera filenames, and keyword-stuffed or unverified AI-generated alt text.',
+      'Google Image SEO and Oct 2026 Gen-AI rules require verified, descriptive alt text, never empty alt="" or HackMD/Markdown default alt="image" placeholders.',
     howToHumanize:
-      issues.length === 0
-        ? 'Alt attributes look clean—just confirm any AI-generated alt text accurately describes what the image shows.'
-        : 'Click "Highlight on page" to locate affected images, then describe what each image literally depicts in context (1 short sentence).',
+      findings[0]?.fix || 'Image alt attributes and filenames are clean.',
     docRef: GOOGLE_DOCS.IMAGE_ALT
   };
 }
 
-function checkStructuredDataMatch(snapshot, pageType) {
+function checkStructuredDataAndDiscover(snapshot, pageType) {
   const blocks = snapshot.jsonLdBlocks || [];
   const parseErrors = blocks.filter((b) => !b.ok);
-  const items = flattenJsonLd(blocks);
-
-  if (blocks.length === 0) {
-    const status = pageType === 'article' ? 'warn' : 'info';
-    return {
-      id: 'structured-data-match',
-      pillar: 'Metadata & AI Fact-Check',
-      title: 'JSON-LD Structured Data & Visible Content Match',
-      status,
-      score: pageType === 'article' ? 68 : 85,
-      weight: 6,
-      summary: 'No JSON-LD structured data detected on this page.',
-      evidence: ['No <script type="application/ld+json"> blocks found.'],
-      highlightIds: [],
-      whyItMatters:
-        'JSON-LD helps Google unambiguously identify article headlines, authors, and dates—provided every marked-up field matches visible page content.',
-      howToHumanize:
-        'Add BlogPosting/Article JSON-LD containing headline, datePublished, dateModified, and author (Person), ensuring every value is visibly reflected on the page.',
-      docRef: GOOGLE_DOCS.STRUCTURED_DATA_POLICIES
-    };
-  }
+  const { items } = resolveJsonLdGraph(blocks);
+  const og = snapshot.openGraph || {};
+  const robotsText = (snapshot.robotsDirectives || []).map((r) => r.content).join(' ');
+  const findings = [];
 
   if (parseErrors.length > 0) {
     return {
       id: 'structured-data-match',
       pillar: 'Metadata & AI Fact-Check',
-      title: 'JSON-LD Structured Data & Visible Content Match',
+      pillarId: 'metadata',
+      confidence: 'deterministic',
+      title: 'JSON-LD Schema, Visible Match & Discover Preview',
       status: 'fail',
       score: 35,
       weight: 6,
-      summary: `Found ${parseErrors.length} invalid JSON-LD block(s) with syntax errors.`,
-      evidence: parseErrors.map((e) => `JSON parse error: ${e.error}`),
+      summary: `${parseErrors.length} malformed JSON-LD script block(s) failed JSON.parse.`,
+      evidence: parseErrors.map((e) => `Syntax error: ${e.error}`),
+      findings: parseErrors.map((e) => ({
+        auditId: null,
+        measured: `Invalid JSON-LD (${e.error})`,
+        expected: 'Valid application/ld+json syntax',
+        snippet: e.rawPreview || '',
+        fix: 'Fix JSON syntax error or copy clean JSON-LD from the Workbench tab.'
+      })),
       highlightIds: [],
-      whyItMatters: 'Malformed JSON-LD prevents Google from parsing your article, author, or date metadata.',
-      howToHumanize: 'Fix the JSON syntax error and validate your page in Google\'s Rich Results Test.',
+      whyItMatters: 'Syntax errors prevent Google from reading Article, ProfilePage, or Author structured data.',
+      howToHumanize: 'Fix the JSON-LD syntax error and validate in Rich Results Test.',
       docRef: GOOGLE_DOCS.STRUCTURED_DATA_POLICIES
     };
   }
 
-  const visibleText = [
-    snapshot.title,
-    ...(snapshot.allH1s || []).map((h) => h.text),
-    ...(snapshot.paragraphs || []).slice(0, 5).map((p) => p.text),
-    ...(snapshot.authorElements || [])
-  ]
-    .join(' ')
-    .toLowerCase();
+  let score = 96;
+  const schemaTypes = items.map((i) => (Array.isArray(i['@type']) ? i['@type'].join(', ') : i['@type']));
 
-  const mismatches = [];
-  const schemaTypes = [];
-  for (const item of items) {
-    const t = Array.isArray(item['@type']) ? item['@type'].join(', ') : item['@type'];
-    schemaTypes.push(t);
-    if (item.headline) {
-      const words = wordTokens(String(item.headline)).filter((w) => !STOP_WORDS.has(w));
-      const matched = words.filter((w) => visibleText.includes(w)).length;
-      if (words.length >= 3 && matched === 0) {
-        mismatches.push(`Schema headline ("${String(item.headline).slice(0, 60)}") not matched in visible heading/title.`);
+  if (blocks.length === 0) {
+    score -= pageType === 'article' ? 26 : 12;
+    findings.push({
+      auditId: null,
+      measured: '0 JSON-LD blocks',
+      expected: pageType === 'article' ? 'BlogPosting / Article JSON-LD' : 'WebSite / ProfilePage JSON-LD',
+      snippet: '(none)',
+      fix: 'Generate and paste validated JSON-LD from the Workbench tab.'
+    });
+  } else {
+    const visibleText = [
+      snapshot.title,
+      ...(snapshot.allH1s || []).map((h) => h.text),
+      ...(snapshot.paragraphs || []).slice(0, 4).map((p) => p.text)
+    ]
+      .join(' ')
+      .toLowerCase();
+
+    for (const item of items) {
+      if (item.headline) {
+        const words = cleanWordTokens(String(item.headline)).filter((w) => !STOP_WORDS.has(w));
+        const matched = words.filter((w) => visibleText.includes(w)).length;
+        if (words.length >= 3 && matched === 0) {
+          score -= 20;
+          findings.push({
+            auditId: null,
+            measured: 'JSON-LD headline mismatch vs visible title/H1',
+            expected: 'Schema headline matching visible page title/H1',
+            snippet: String(item.headline).slice(0, 80),
+            fix: 'Sync JSON-LD headline with your visible <h1> / <title>.'
+          });
+        }
       }
     }
   }
 
-  const status = mismatches.length > 0 ? 'warn' : 'pass';
-  const score = mismatches.length > 0 ? 70 : 96;
+  // OpenGraph & Discover preview readiness
+  if (pageType === 'article' || pageType === 'profile') {
+    if (!og.image && !items.some((i) => Boolean(i.image))) {
+      score -= 10;
+      findings.push({
+        auditId: null,
+        measured: 'Missing og:image / schema image',
+        expected: 'High-res >=1200px og:image for Google Discover & social cards',
+        snippet: '<meta property="og:image">',
+        fix: 'Add a >=1200px wide og:image and max-image-preview:large robots directive for Discover.'
+      });
+    }
+    if (/\bmax-image-preview\s*:\s*(?:none|standard)\b/i.test(robotsText)) {
+      score -= 10;
+      findings.push({
+        auditId: null,
+        measured: 'Restrictive max-image-preview robots directive',
+        expected: 'max-image-preview:large',
+        snippet: robotsText,
+        fix: 'Use <meta name="robots" content="index, follow, max-image-preview:large"> to allow large Discover cards.'
+      });
+    }
+  }
+
+  score = clamp(score);
+  const status = score >= 85 ? 'pass' : score >= 60 ? 'warn' : 'fail';
 
   return {
     id: 'structured-data-match',
     pillar: 'Metadata & AI Fact-Check',
-    title: 'JSON-LD Structured Data & Visible Content Match',
+    pillarId: 'metadata',
+    confidence: 'deterministic',
+    title: 'JSON-LD Schema, Visible Match & Discover Readiness',
     status,
     score,
     weight: 6,
     summary:
-      mismatches.length === 0
-        ? `Valid JSON-LD (${schemaTypes.join(', ')}) consistent with visible page content.`
-        : mismatches.join(' '),
-    evidence: [`Detected schema types: ${schemaTypes.join(', ')}`, ...mismatches],
+      findings.length === 0
+        ? `Valid JSON-LD (${schemaTypes.join(', ')}) + social/Discover preview image verified.`
+        : findings.map((f) => f.measured).join('; '),
+    evidence: [
+      `JSON-LD types: ${schemaTypes.length ? schemaTypes.join(', ') : 'None'}`,
+      `OpenGraph image: ${og.image ? og.image.slice(0, 75) : 'Not set'}`
+    ],
+    findings,
     highlightIds: [],
     whyItMatters:
-      'Google\'s General Structured Data Guidelines forbid marking up hidden or contradictory claims—and Oct 2026 rules require fact-checking AI-generated schema.',
-    howToHumanize:
-      mismatches.length === 0
-        ? 'Your structured data parses cleanly and matches visible content.'
-        : 'Ensure your JSON-LD headline, author name, and dates match what a human visitor actually sees on the page.',
-    docRef: GOOGLE_DOCS.STRUCTURED_DATA_POLICIES
+      'Google\'s Structured Data & Discover guidelines require schema to match visible content and recommend >=1200px preview images without clickbait.',
+    howToHumanize: findings[0]?.fix || 'Structured data and preview metadata match visible page facts.',
+    docRef: og.image ? GOOGLE_DOCS.STRUCTURED_DATA_POLICIES : GOOGLE_DOCS.DISCOVER_REQUIREMENTS
   };
 }
 
-function checkCanonicalAndIndexability(snapshot) {
+function checkCanonicalIndexabilityAndAiFeatures(snapshot) {
   const canonicals = snapshot.canonicals || [];
   const robots = snapshot.robotsDirectives || [];
-  const hasNoindex = robots.some((r) => /\bnoindex\b/i.test(r.content));
-  const issues = [];
+  const hreflangs = snapshot.hreflangLinks || [];
+  const xRobotsTag = String(snapshot.httpHeaders?.xRobotsTag || '').trim();
+  const combinedRobots = [...robots.map((r) => r.content), ...(xRobotsTag ? [`X-Robots-Tag: ${xRobotsTag}`] : [])]
+    .filter(Boolean)
+    .join(', ');
+
+  const hasNoindex = /\bnoindex\b/i.test(combinedRobots);
+  const hasNosnippet = /\bnosnippet\b/i.test(combinedRobots) || /\bmax-snippet\s*:\s*0\b/i.test(combinedRobots);
+  const nosnippetShare =
+    (snapshot.mainProseWords || 0) > 80
+      ? Math.round(((snapshot.dataNosnippetWords || 0) / snapshot.mainProseWords) * 100)
+      : 0;
+
+  const findings = [];
   let score = 98;
 
   if (hasNoindex) {
-    issues.push('Page has a "noindex" robots directive—Google will exclude it from Search.');
-    score -= 40;
+    score -= 45;
+    findings.push({
+      auditId: null,
+      measured: 'noindex directive active',
+      expected: 'index, follow',
+      snippet: combinedRobots,
+      fix: 'Remove noindex if this page should rank in Google Search and AI Overviews.'
+    });
   }
+
+  if (hasNosnippet) {
+    score -= 28;
+    findings.push({
+      auditId: null,
+      measured: 'nosnippet / max-snippet:0 active',
+      expected: 'Snippet-eligible for Search & AI Overviews / AI Mode',
+      snippet: combinedRobots,
+      fix: 'Remove nosnippet / max-snippet:0 so the page is eligible to appear in AI Overviews and AI Mode (ai-features).'
+    });
+  } else if (nosnippetShare >= 50) {
+    score -= 16;
+    findings.push({
+      auditId: null,
+      measured: `${nosnippetShare}% of main prose wrapped in data-nosnippet`,
+      expected: 'data-nosnippet reserved only for non-editorial UI chrome',
+      snippet: `${snapshot.dataNosnippetWords} words inside [data-nosnippet]`,
+      fix: 'Unwrap main article prose from data-nosnippet so Google can generate snippets and AI Overview citations.'
+    });
+  }
+
   if (canonicals.length === 0) {
-    issues.push('Missing <link rel="canonical"> tag.');
     score -= 18;
+    findings.push({
+      auditId: null,
+      measured: 'Missing <link rel="canonical">',
+      expected: 'Single HTTPS self-referencing canonical URL',
+      snippet: '(none)',
+      fix: `Add <link rel="canonical" href="${snapshot.url.split('?')[0].split('#')[0]}">.`
+    });
   } else if (canonicals.length > 1) {
-    issues.push(`Multiple canonical tags (${canonicals.length}) detected—can send conflicting signals.`);
     score -= 22;
+    findings.push({
+      auditId: null,
+      measured: `${canonicals.length} conflicting canonical tags`,
+      expected: 'Exactly 1 <link rel="canonical">',
+      snippet: canonicals.join(' | '),
+      fix: 'Remove duplicate <link rel="canonical"> elements from <head>.'
+    });
   } else {
     const c = canonicals[0];
     if (c.includes('#')) {
-      issues.push('Canonical URL contains a "#" fragment (not supported by Google).');
       score -= 20;
+      findings.push({
+        auditId: null,
+        measured: 'Canonical contains #fragment',
+        expected: 'Fragment-free canonical URL',
+        snippet: c,
+        fix: 'Strip the #fragment from <link rel="canonical"> (fragments are unsupported by Google).'
+      });
     }
     try {
       const cu = new URL(c, snapshot.url);
       const cur = new URL(snapshot.url);
       if (cu.origin !== cur.origin || cu.pathname.replace(/\/+$/, '') !== cur.pathname.replace(/\/+$/, '')) {
-        issues.push(`Canonical points to a different URL (${cu.href}). Confirm this duplicate consolidation is intentional.`);
         score -= 10;
+        findings.push({
+          auditId: null,
+          measured: `Cross-URL canonical -> ${cu.href}`,
+          expected: 'Self-referencing canonical (unless intentionally syndicating)',
+          snippet: cu.href,
+          fix: 'Confirm cross-URL canonicalization is intentional; otherwise point canonical to this page.'
+        });
       }
     } catch {
-      issues.push(`Canonical URL appears malformed: "${c}".`);
       score -= 20;
+      findings.push({
+        auditId: null,
+        measured: `Malformed canonical "${c}"`,
+        expected: 'Valid absolute HTTPS URL',
+        snippet: c,
+        fix: 'Use a valid absolute https:// URL in <link rel="canonical">.'
+      });
+    }
+  }
+
+  // Validate hreflang cluster self-reference when hreflang alternates are declared
+  if (hreflangs.length > 0) {
+    const curNorm = snapshot.origin + (snapshot.pathname || '').replace(/\/+$/, '');
+    const hasSelf = hreflangs.some((h) => {
+      try {
+        const u = new URL(h.href, snapshot.url);
+        return u.origin + u.pathname.replace(/\/+$/, '') === curNorm;
+      } catch {
+        return false;
+      }
+    });
+    if (!hasSelf) {
+      score -= 10;
+      findings.push({
+        auditId: null,
+        measured: 'hreflang cluster missing self-referencing alternate link',
+        expected: 'Include current locale URL + x-default in hreflang set',
+        snippet: hreflangs.map((h) => `${h.hreflang}:${h.href}`).join(', '),
+        fix: 'Ensure every localized page includes a self-referencing <link rel="alternate" hreflang="...">.'
+      });
     }
   }
 
@@ -961,29 +1516,36 @@ function checkCanonicalAndIndexability(snapshot) {
   return {
     id: 'canonical-indexability',
     pillar: 'Technical & Anti-Spam',
-    title: 'Canonical URL & Indexability Signals',
+    pillarId: 'technical',
+    confidence: 'deterministic',
+    title: 'Canonical, Indexability, Hreflang & AI Overviews Eligibility',
     status,
     score,
     weight: 6,
-    summary: issues.length === 0 ? `Clean self-referencing canonical (${canonicals[0]}) and indexable status.` : issues.join(' '),
+    summary:
+      findings.length === 0
+        ? `Indexable, snippet/AI-Overviews eligible, clean canonical${hreflangs.length ? `, and ${hreflangs.length} valid hreflang link(s)` : ''}.`
+        : findings.map((f) => f.measured).join('; '),
     evidence: [
-      `Canonical(s): ${canonicals.length ? canonicals.join(', ') : 'None'}`,
-      `Robots meta: ${robots.length ? robots.map((r) => `${r.name}: ${r.content}`).join(' | ') : 'Default (index, follow)'}`
+      `Canonical: ${canonicals.length ? canonicals.join(', ') : 'None'}`,
+      `Robots: ${combinedRobots || 'Default (index, follow, snippet-eligible)'}`,
+      ...(hreflangs.length ? [`Hreflang alternates: ${hreflangs.map((h) => h.hreflang).join(', ')}`] : [])
     ],
+    findings,
     highlightIds: [],
     whyItMatters:
-      'Without a clean self-referencing rel="canonical", duplicate URLs (parameters, trailing slashes, syndication) dilute ranking signals.',
-    howToHumanize:
-      issues.length === 0
-        ? 'Canonical and robots signals look solid.'
-        : 'Use a single clean HTTPS self-referencing <link rel="canonical"> without URL fragments, and verify no accidental noindex tag is left from staging.',
-    docRef: GOOGLE_DOCS.CANONICAL_URLS
+      'Appearing in Google Search, AI Overviews, and AI Mode requires clean canonicalization plus index & snippet eligibility (no accidental noindex/nosnippet).',
+    howToHumanize: findings[0]?.fix || 'Canonical, robots, hreflang, and AI Overviews snippet eligibility are clean.',
+    docRef: hasNosnippet || nosnippetShare >= 50 ? GOOGLE_DOCS.AI_FEATURES : GOOGLE_DOCS.CANONICAL_URLS
   };
 }
 
-function checkKeywordAndHiddenSpam(snapshot) {
+function checkKeywordHiddenAndPromptSpam(snapshot, voiceMode = 'builder-narrative') {
   const fullProse = (snapshot.paragraphs || []).map((p) => p.text).join(' ');
-  const tokens = wordTokens(fullProse).filter((w) => w.length >= 4 && !STOP_WORDS.has(w));
+  const tokens =
+    voiceMode === 'non-english'
+      ? []
+      : cleanWordTokens(fullProse).filter((w) => w.length >= 4 && !STOP_WORDS.has(w));
   const counts = new Map();
   for (const t of tokens) {
     counts.set(t, (counts.get(t) || 0) + 1);
@@ -999,18 +1561,60 @@ function checkKeywordAndHiddenSpam(snapshot) {
   }
   const topDensity = tokens.length >= 80 ? (topCount / tokens.length) * 100 : 0;
   const hidden = snapshot.hiddenTextCandidates || [];
+  const promptInj = snapshot.promptInjectionHits || [];
+  const oneCharLinks = (snapshot.linkSpamFindings || []).filter((f) => f.kind === 'one-char-hidden-link');
 
-  const issues = [];
-  const highlightIds = hidden.map((h) => h.auditId);
+  const findings = [];
+  const highlightIds = [
+    ...hidden.map((h) => h.auditId),
+    ...promptInj.map((p) => p.auditId),
+    ...oneCharLinks.map((l) => l.auditId)
+  ].filter(Boolean);
+
   let score = 98;
 
-  if (hidden.length > 0) {
-    issues.push(`${hidden.length} suspicious hidden-text element(s) in main content`);
-    score -= 45;
+  if (promptInj.length > 0) {
+    score -= 55;
+    findings.push({
+      auditId: promptInj[0].auditId,
+      measured: `${promptInj.length} generative-AI prompt-injection phrase(s)`,
+      expected: '0 prompt-injection manipulation strings (Nov 2026 Spam Policy)',
+      snippet: promptInj[0].preview,
+      fix: 'Remove prompt-injection instructions immediately: direct violation of Google\'s Nov 23, 2026 Spam Policy.'
+    });
   }
+
+  if (hidden.length > 0) {
+    score -= 45;
+    findings.push({
+      auditId: hidden[0].auditId,
+      measured: `${hidden.length} hidden-text element(s) (${hidden[0].reason})`,
+      expected: '0 hidden/zero-contrast text blocks',
+      snippet: hidden[0].preview,
+      fix: 'Remove CSS-hidden or identical foreground/background text.'
+    });
+  }
+
+  if (oneCharLinks.length > 0) {
+    score -= 35;
+    findings.push({
+      auditId: oneCharLinks[0].auditId,
+      measured: `${oneCharLinks.length} single-character hidden link(s) ("${oneCharLinks[0].anchor}")`,
+      expected: 'Visible multi-word anchor text',
+      snippet: `"${oneCharLinks[0].anchor}" -> ${oneCharLinks[0].href}`,
+      fix: 'Remove hidden 1-character punctuation links (explicitly banned under Hidden Text and Link Abuse).'
+    });
+  }
+
   if (topDensity > 6.5 && topCount >= 12) {
-    issues.push(`Potential keyword stuffing: "${topWord}" accounts for ${topDensity.toFixed(1)}% of non-stop prose words (${topCount}×)`);
     score -= 30;
+    findings.push({
+      auditId: null,
+      measured: `"${topWord}" = ${topDensity.toFixed(1)}% of content words (${topCount}×)`,
+      expected: '<= 6.5% single-keyword share',
+      snippet: `"${topWord}" repeated ${topCount} times`,
+      fix: 'Replace unnatural exact-match keyword repetition with natural terms or pronouns.'
+    });
   }
 
   score = clamp(score);
@@ -1019,26 +1623,31 @@ function checkKeywordAndHiddenSpam(snapshot) {
   return {
     id: 'keyword-hidden-spam',
     pillar: 'Technical & Anti-Spam',
-    title: 'Keyword Stuffing & Hidden Text Check',
+    pillarId: 'technical',
+    confidence: 'deterministic',
+    title: 'Keyword Stuffing, Hidden Text & Gen-AI Manipulation Guard',
     status,
     score,
     weight: 7,
     summary:
-      issues.length === 0
-        ? `No hidden text or unnatural keyword stuffing detected (max keyword share: ${topWord ? `"${topWord}" at ${topDensity.toFixed(1)}%` : 'n/a'}).`
-        : issues.join('; '),
+      findings.length === 0
+        ? `0 hidden text/links, 0 prompt-injection strings, natural keyword share (${topWord ? `"${topWord}" ${topDensity.toFixed(1)}%` : 'n/a'}).`
+        : findings.map((f) => f.measured).join('; '),
     evidence: [
-      topWord ? `Most frequent content word: "${topWord}" (${topCount} occurrences, ${topDensity.toFixed(1)}% of content words)` : 'Too little prose for density check',
-      ...hidden.map((h) => `Hidden text (${h.reason}): "${h.preview}..."`)
+      topWord ? `Top content token: "${topWord}" (${topCount}×, ${topDensity.toFixed(1)}%)` : 'Short prose sample',
+      ...findings.map((f) => `${f.measured}: "${f.snippet}"`)
     ],
-    highlightIds,
+    findings,
+    highlightIds: Array.from(new Set(highlightIds)),
     whyItMatters:
-      'Google\'s Spam Policies strictly prohibit repeating target keywords unnaturally or hiding text from human visitors to manipulate rankings.',
-    howToHumanize:
-      issues.length === 0
-        ? 'Keyword usage feels natural—keep writing for humans rather than targeting exact-match keyword percentages.'
-        : 'Replace repetitive keyword mentions with natural pronouns/synonyms, and remove any non-accessible hidden text blocks.',
-    docRef: hidden.length > 0 ? GOOGLE_DOCS.SPAM_HIDDEN_TEXT : GOOGLE_DOCS.SPAM_KEYWORD_STUFFING
+      'Google\'s Nov 23, 2026 Spam Policies prohibit keyword stuffing, white-on-white/hidden text, 1-char links, and attempts to manipulate generative AI responses.',
+    howToHumanize: findings[0]?.fix || 'Zero spam or deceptive manipulation signals detected.',
+    docRef:
+      promptInj.length > 0
+        ? GOOGLE_DOCS.SPAM_GEN_AI_MANIPULATION
+        : hidden.length > 0 || oneCharLinks.length > 0
+          ? GOOGLE_DOCS.SPAM_HIDDEN_TEXT
+          : GOOGLE_DOCS.SPAM_KEYWORD_STUFFING
   };
 }
 
@@ -1047,116 +1656,245 @@ function checkCoreWebVitalsAndExperience(snapshot) {
   const imgs = snapshot.images || [];
   const blockingScripts = snapshot.blockingHeadScripts || [];
 
-  const noDimImgs = imgs.filter((img) => img.hasDimensions === false || (img.hasDimensions === undefined && !img.width && !img.height));
+  // Respect Angular NgOptimizedImage[fill] / Next.js fill images (`isFillMode === true` -> `hasDimensions === true`)
+  const noDimImgs = imgs.filter(
+    (img) => !img.isFillMode && (img.hasDimensions === false || (img.hasDimensions === undefined && !img.width && !img.height))
+  );
   const lazyHeroImgs = imgs.filter((img) => img.aboveFold && img.loading === 'lazy');
   const highlightIds = Array.from(
     new Set([...noDimImgs.map((i) => i.auditId), ...lazyHeroImgs.map((i) => i.auditId)].filter(Boolean))
   );
 
-  const issues = [];
+  const findings = [];
   let score = 96;
 
   if (perf?.lcpMs !== null && perf?.lcpMs !== undefined) {
     if (perf.lcpMs > 4000) {
-      issues.push(`Slow observed LCP (${(perf.lcpMs / 1000).toFixed(2)}s; good ≤ 2.5s)`);
       score -= 28;
+      findings.push({
+        auditId: null,
+        measured: `LCP = ${(perf.lcpMs / 1000).toFixed(2)}s`,
+        expected: '<= 2.50s',
+        snippet: 'Largest Contentful Paint',
+        fix: 'Preload hero image with fetchpriority="high" and trim render-blocking resources.'
+      });
     } else if (perf.lcpMs > 2500) {
-      issues.push(`LCP needs improvement (${(perf.lcpMs / 1000).toFixed(2)}s; good ≤ 2.5s)`);
       score -= 14;
+      findings.push({
+        auditId: null,
+        measured: `LCP = ${(perf.lcpMs / 1000).toFixed(2)}s`,
+        expected: '<= 2.50s',
+        snippet: 'Largest Contentful Paint',
+        fix: 'Optimize hero asset compression and server TTFB to bring LCP <= 2.5s.'
+      });
+    }
+  }
+
+  if (perf?.inpMs !== null && perf?.inpMs !== undefined) {
+    if (perf.inpMs > 500) {
+      score -= 24;
+      findings.push({
+        auditId: null,
+        measured: `INP = ${perf.inpMs}ms`,
+        expected: '<= 200ms',
+        snippet: 'Interaction to Next Paint',
+        fix: 'Break up long main-thread tasks (>50ms) inside click/input handlers using scheduler.yield().'
+      });
+    } else if (perf.inpMs > 200) {
+      score -= 12;
+      findings.push({
+        auditId: null,
+        measured: `INP = ${perf.inpMs}ms`,
+        expected: '<= 200ms',
+        snippet: 'Interaction to Next Paint',
+        fix: 'Defer heavy synchronous DOM or hydration work during user interactions.'
+      });
     }
   }
 
   if (perf?.cls !== null && perf?.cls !== undefined) {
     if (perf.cls > 0.25) {
-      issues.push(`High observed CLS (${perf.cls}; good ≤ 0.1)`);
       score -= 28;
+      findings.push({
+        auditId: null,
+        measured: `CLS = ${perf.cls}`,
+        expected: '<= 0.10',
+        snippet: 'Cumulative Layout Shift',
+        fix: 'Reserve explicit width/height or aspect-ratio on images, embeds, and late-loading banners.'
+      });
     } else if (perf.cls > 0.1) {
-      issues.push(`CLS needs improvement (${perf.cls}; good ≤ 0.1)`);
       score -= 14;
+      findings.push({
+        auditId: null,
+        measured: `CLS = ${perf.cls}`,
+        expected: '<= 0.10',
+        snippet: 'Cumulative Layout Shift',
+        fix: 'Check layout-shifting fonts or un-sized media containers.'
+      });
     }
   }
 
   if (perf?.ttfbMs !== null && perf?.ttfbMs !== undefined && perf.ttfbMs > 800) {
-    issues.push(`High TTFB (${perf.ttfbMs}ms; aim ≤ 800ms)`);
     score -= 10;
+    findings.push({
+      auditId: null,
+      measured: `TTFB = ${perf.ttfbMs}ms`,
+      expected: '<= 800ms',
+      snippet: 'Time to First Byte',
+      fix: 'Enable CDN edge caching or SSR response caching.'
+    });
   }
 
   if (noDimImgs.length > 0) {
-    issues.push(`${noDimImgs.length} image(s) missing width/height or aspect-ratio (CLS risk)`);
     score -= Math.min(18, noDimImgs.length * 6);
+    findings.push({
+      auditId: noDimImgs[0].auditId,
+      measured: `${noDimImgs.length} non-fill <img> missing width/height`,
+      expected: 'Explicit width & height (or NgOptimizedImage fill / CSS aspect-ratio)',
+      snippet: noDimImgs.slice(0, 3).map((i) => i.filename || i.src.slice(0, 40)).join(', '),
+      fix: 'Copy the auto-measured <img width="..." height="..."> tags from the Workbench tab.'
+    });
   }
+
   if (lazyHeroImgs.length > 0) {
-    issues.push(`${lazyHeroImgs.length} above-the-fold image(s) use loading="lazy" (delays LCP)`);
     score -= 12;
+    findings.push({
+      auditId: lazyHeroImgs[0].auditId,
+      measured: `${lazyHeroImgs.length} above-the-fold <img> with loading="lazy"`,
+      expected: 'Eager hero image with fetchpriority="high"',
+      snippet: lazyHeroImgs[0].filename || lazyHeroImgs[0].src.slice(0, 50),
+      fix: 'Remove loading="lazy" and add fetchpriority="high" on the hero image.'
+    });
   }
+
   if (blockingScripts.length > 0) {
-    issues.push(`${blockingScripts.length} render-blocking <script> in <head> without async/defer`);
     score -= Math.min(15, blockingScripts.length * 5);
+    findings.push({
+      auditId: null,
+      measured: `${blockingScripts.length} synchronous <head> script(s)`,
+      expected: 'defer, async, or type="module"',
+      snippet: blockingScripts.slice(0, 2).join(', '),
+      fix: 'Add defer or async to non-critical scripts in <head>.'
+    });
+  }
+
+  if (Object.hasOwn(snapshot, 'viewportMeta')) {
+    const vp = String(snapshot.viewportMeta || '').trim();
+    if (!vp) {
+      score -= 8;
+      findings.push({
+        auditId: null,
+        measured: 'Missing <meta name="viewport">',
+        expected: 'width=device-width, initial-scale=1',
+        snippet: '<meta name="viewport" content="width=device-width, initial-scale=1">',
+        fix: 'Add <meta name="viewport" content="width=device-width, initial-scale=1"> for mobile-first indexing.'
+      });
+    } else if (/user-scalable\s*=\s*(?:no|0)/i.test(vp) || /maximum-scale\s*=\s*1(?:\.0+)?(?:\b|,|\s|$)/i.test(vp)) {
+      score -= 8;
+      findings.push({
+        auditId: null,
+        measured: `Viewport blocks pinch-to-zoom (${vp})`,
+        expected: 'Allow user zooming (omit user-scalable=no / maximum-scale=1)',
+        snippet: vp,
+        fix: 'Remove user-scalable=no and maximum-scale=1 so mobile visitors can zoom.'
+      });
+    }
+  }
+
+  const mixedContent = snapshot.mixedContentUrls || [];
+  if (mixedContent.length > 0) {
+    score -= 12;
+    findings.push({
+      auditId: null,
+      measured: `${mixedContent.length} mixed-content http:// asset(s) on HTTPS page`,
+      expected: 'All images, scripts, and iframes served over HTTPS',
+      snippet: mixedContent.slice(0, 2).join(', '),
+      fix: 'Upgrade http:// asset URLs to https:// to avoid browser mixed-content warnings/blocks.'
+    });
   }
 
   score = clamp(score);
   const status = score >= 85 ? 'pass' : score >= 62 ? 'warn' : 'fail';
+  const fillCount = imgs.filter((i) => i.isFillMode).length;
 
   const evidence = [];
   if (perf) {
     evidence.push(
-      `Observed LCP: ${perf.lcpMs !== null && perf.lcpMs !== undefined ? `${(perf.lcpMs / 1000).toFixed(2)}s` : 'not reported'} · CLS: ${perf.cls ?? 'n/a'} · TTFB: ${perf.ttfbMs !== null && perf.ttfbMs !== undefined ? `${perf.ttfbMs}ms` : 'n/a'}`
+      `LCP: ${perf.lcpMs != null ? `${(perf.lcpMs / 1000).toFixed(2)}s` : 'n/a'} · INP: ${perf.inpMs != null ? `${perf.inpMs}ms` : 'n/a'} · CLS: ${perf.cls ?? 'n/a'} · TTFB: ${perf.ttfbMs != null ? `${perf.ttfbMs}ms` : 'n/a'}`
     );
   } else {
-    evidence.push('Static HTML mode (live LCP/CLS unavailable outside browser tab)');
+    evidence.push(`Static HTML mode (${imgs.length} content images inspected${fillCount ? `, ${fillCount} layout-safe fill image(s)` : ''})`);
   }
-  if (noDimImgs.length > 0) {
-    evidence.push(`Missing dimensions: ${noDimImgs.slice(0, 4).map((i) => i.filename || 'image').join(', ')}`);
-  }
-  if (lazyHeroImgs.length > 0) {
-    evidence.push(`Lazy-loaded hero images: ${lazyHeroImgs.slice(0, 3).map((i) => i.filename || 'image').join(', ')}`);
-  }
-  if (blockingScripts.length > 0) {
-    evidence.push(`Blocking head scripts: ${blockingScripts.slice(0, 3).join(', ')}`);
+  for (const f of findings.slice(0, 4)) {
+    evidence.push(`${f.measured}: ${f.snippet}`);
   }
 
   return {
     id: 'cwv-page-experience',
     pillar: 'Technical & Anti-Spam',
-    title: 'Core Web Vitals & Page Experience',
+    pillarId: 'technical',
+    confidence: 'deterministic',
+    title: 'Core Web Vitals (LCP, INP, CLS) & Page Experience',
     status,
     score,
-    weight: perf ? 8 : 4,
+    weight: perf ? 8 : 5,
     summary:
-      issues.length === 0
-        ? `Page experience looks healthy${perf?.lcpMs ? ` (LCP ${(perf.lcpMs / 1000).toFixed(2)}s, CLS ${perf.cls})` : ''}.`
-        : issues.join('; '),
+      findings.length === 0
+        ? `Healthy page experience${perf?.lcpMs != null ? ` (LCP ${(perf.lcpMs / 1000).toFixed(2)}s, CLS ${perf.cls})` : ''}${fillCount ? ` · ${fillCount} fill image(s) verified` : ''}.`
+        : findings.map((f) => f.measured).join('; '),
     evidence,
+    findings,
     highlightIds,
     whyItMatters:
-      'Google evaluates Core Web Vitals (LCP ≤ 2.5s, INP ≤ 200ms, CLS ≤ 0.1) as part of Page Experience—slow hero images or layout shifts hurt both user satisfaction and search competitiveness.',
+      'Google recommends LCP <= 2.5s, INP <= 200ms, and CLS <= 0.1 for strong Page Experience.',
     howToHumanize:
-      issues.length === 0
-        ? 'No layout-shift or blocking-script risks detected in the DOM.'
-        : 'Add explicit width/height (or CSS aspect-ratio) to every <img>, remove loading="lazy" from above-the-fold hero images (use fetchpriority="high" instead), and defer non-critical <head> scripts.',
+      findings[0]?.fix || 'Core Web Vitals, image sizing, and script loading look clean.',
     docRef: GOOGLE_DOCS.CORE_WEB_VITALS
   };
 }
 
-export function auditPageSnapshot(snapshot) {
+function computePillars(checks) {
+  return PILLAR_DEFS.map((def) => {
+    const group = checks.filter((c) => c.pillarId === def.id);
+    let wSum = 0;
+    let wTotal = 0;
+    for (const c of group) {
+      wSum += c.score * c.weight;
+      wTotal += c.weight;
+    }
+    return {
+      id: def.id,
+      title: def.title,
+      score: wTotal > 0 ? clamp(wSum / wTotal) : 100,
+      passCount: group.filter((c) => c.status === 'pass' || c.status === 'info').length,
+      issueCount: group.filter((c) => c.status === 'warn' || c.status === 'fail').length
+    };
+  });
+}
+
+export function auditPageSnapshot(snapshot, options = {}) {
   const pageType = inferPageType(snapshot);
+  const voice = evaluateVoiceAndSlop(snapshot, {
+    pageType,
+    voiceProfile: options.voiceProfile || 'auto'
+  });
 
   const checks = [
     checkContentDepth(snapshot, pageType),
-    checkAiClicheDensity(snapshot),
-    checkHumanReadability(snapshot, pageType),
-    checkInformationGain(snapshot, pageType),
-    checkTemplateRepetition(snapshot),
+    checkAiClicheDensity(snapshot, voice),
+    checkHumanReadability(snapshot, pageType, voice.voiceMode),
+    checkInformationGain(snapshot, pageType, voice),
+    checkTemplateRepetition(snapshot, pageType),
     checkAuthorIdentity(snapshot, pageType),
     checkDatesTransparency(snapshot, pageType),
-    checkSourceCitations(snapshot, pageType),
+    checkSourceCitationsAndLinks(snapshot, pageType),
     checkTrustPages(snapshot),
-    checkTitleAndH1(snapshot),
+    checkTitleAndH1(snapshot, pageType),
     checkMetaDescription(snapshot),
     checkImageAltHygiene(snapshot),
-    checkStructuredDataMatch(snapshot, pageType),
-    checkCanonicalAndIndexability(snapshot),
-    checkKeywordAndHiddenSpam(snapshot),
+    checkStructuredDataAndDiscover(snapshot, pageType),
+    checkCanonicalIndexabilityAndAiFeatures(snapshot),
+    checkKeywordHiddenAndPromptSpam(snapshot, voice.voiceMode),
     checkCoreWebVitalsAndExperience(snapshot)
   ];
 
@@ -1169,36 +1907,45 @@ export function auditPageSnapshot(snapshot) {
 
   let overallScore = totalWeight > 0 ? clamp(weightedSum / totalWeight) : 0;
   const failCount = checks.filter((c) => c.status === 'fail').length;
+  const deterministicFailCount = checks.filter((c) => c.status === 'fail' && c.confidence === 'deterministic').length;
   const warnCount = checks.filter((c) => c.status === 'warn').length;
   const passCount = checks.filter((c) => c.status === 'pass').length;
 
-  // Prevent misleadingly high numeric scores when multiple core checks fail simultaneously
-  if (failCount >= 5) overallScore = Math.min(overallScore, 52);
-  else if (failCount >= 4) overallScore = Math.min(overallScore, 58);
-  else if (failCount >= 3) overallScore = Math.min(overallScore, 61);
+  // Cap score on multiple deterministic failures; never cap into High Derank Risk from heuristic prose signals alone
+  if (deterministicFailCount >= 5) overallScore = Math.min(overallScore, 52);
+  else if (deterministicFailCount >= 4) overallScore = Math.min(overallScore, 58);
+  else if (deterministicFailCount >= 3) overallScore = Math.min(overallScore, 61);
 
   let riskLevel = 'low';
   let riskLabel = 'Low Derank Risk';
   let riskSummary =
-    'Page aligns well with Google\'s people-first, E-E-A-T, and metadata standards. Keep human verification in place.';
+    'Meets Google Search Central people-first, E-E-A-T, metadata, and technical standards.';
 
-  if (overallScore < 62 || failCount >= 3) {
+  if (overallScore < 62 || deterministicFailCount >= 3 || (failCount >= 3 && deterministicFailCount >= 1)) {
     riskLevel = 'high';
     riskLabel = 'High Derank Risk';
     riskSummary =
-      'Multiple signals align with Google\'s low-effort, AI-slop, or metadata spam flags. Address failed checks before expecting stable rankings.';
+      'Multiple deterministic Search Central, metadata, or spam policy failures detected. Fix Risk items first.';
   } else if (overallScore < 82 || failCount >= 1 || warnCount >= 4) {
     riskLevel = 'medium';
     riskLabel = 'Needs Human Polish';
     riskSummary =
-      'Solid base, but several quality, E-E-A-T, or human-readability signals can be strengthened to avoid core/spam update volatility.';
+      'Core foundation is indexable, with specific metadata, E-E-A-T, or technical polish items flagged below.';
   }
+
+  const pillars = computePillars(checks);
 
   return {
     url: snapshot.url,
     origin: snapshot.origin,
     pageType,
     overallScore,
+    voiceScore: voice.voiceScore,
+    voiceTier: voice.voiceTier,
+    voiceLabel: voice.voiceLabel,
+    voiceSummary: voice.voiceSummary,
+    voice,
+    pillars,
     riskLevel,
     riskLabel,
     riskSummary,
@@ -1209,6 +1956,7 @@ export function auditPageSnapshot(snapshot) {
       images: snapshot.images?.length || 0,
       externalLinks: snapshot.externalMainLinks?.length || 0,
       lcpMs: snapshot.perfMetrics?.lcpMs ?? null,
+      inpMs: snapshot.perfMetrics?.inpMs ?? null,
       cls: snapshot.perfMetrics?.cls ?? null,
       ttfbMs: snapshot.perfMetrics?.ttfbMs ?? null
     },
@@ -1218,78 +1966,98 @@ export function auditPageSnapshot(snapshot) {
 }
 
 const TONE_INSTRUCTIONS = {
-  technical: 'Target audience: software engineers / senior developers. Be direct, concrete, and code-grounded.',
-  tutorial: 'Target audience: learners following step-by-step guidance. Keep explanations crisp, sequential, and practical.',
-  general: 'Target audience: general web readers. Keep jargon light, define terms clearly, and lead with key takeaways.'
+  technical: 'Target audience: senior software engineers. Short sentences, plain verbs, concrete APIs/versions, zero marketing hype.',
+  tutorial: 'Target audience: builders following step-by-step commands. Crisp, sequential, practical.',
+  general: 'Target audience: general web readers. Clear plain language, concrete takeaways first.'
 };
 
-/**
- * Builds a structured, copy-ready LLM prompt targeting specific flagged issues
- * from the audit so a writer can generate a humanized, Google-compliant revision.
- */
 export function buildEnhancementPrompt(audit, snapshot = null, options = {}) {
   const {
     checkIds = null,
     includeContent = true,
     maxContentChars = 6000,
-    audienceTone = 'technical'
+    audienceTone = 'technical',
+    mode = 'all'
   } = options;
 
-  let targetChecks = (audit?.checks || []).filter((c) => {
+  if (mode === 'voice' && audit?.voice) {
+    return buildSocraticHumanizerPrompt(audit.voice, snapshot);
+  }
+
+  const allPool = [...(audit?.checks || []), ...(audit?.voice?.checks || [])];
+  let targetChecks = allPool.filter((c) => {
     if (Array.isArray(checkIds) && checkIds.length > 0) {
       return checkIds.includes(c.id);
     }
     return c.status === 'fail' || c.status === 'warn';
   });
 
+  // Deduplicate overlapping AI-cliché check when copying All Issues
+  const seenTitles = new Set();
+  targetChecks = targetChecks.filter((c) => {
+    if (c.id === 'voice-cliche-antithesis' && targetChecks.some((x) => x.id === 'ai-cliche-density')) return false;
+    if (seenTitles.has(c.id)) return false;
+    seenTitles.add(c.id);
+    return true;
+  });
+
   const order = { fail: 0, warn: 1, info: 2, pass: 3 };
-  targetChecks = [...targetChecks].sort((a, b) => (order[a.status] ?? 9) - (order[b.status] ?? 9));
+  targetChecks.sort((a, b) => (order[a.status] ?? 9) - (order[b.status] ?? 9));
 
   const toneNote = TONE_INSTRUCTIONS[audienceTone] || TONE_INSTRUCTIONS.technical;
-
   const lines = [
-    'You are an expert technical editor and SEO quality reviewer.',
-    'Help me revise and improve the webpage below so it is clearly human-readable, people-first, and aligned with Google Search Central & Search Quality Rater Guidelines (including the Oct–Nov 2026 updates on AI content, metadata accuracy, and E-E-A-T).',
+    'You are a ruthless, human-first technical editor and Google Search Central specialist.',
+    'Help me fix the verified SEO and Human Voice issues below without turning my prose into fake-casual AI slop.',
     toneNote,
     '',
     '## Page Overview',
     `- URL: ${audit.url}`,
     `- Page Type: ${audit.pageType}`,
-    `- Current Quality Alignment Score: ${audit.overallScore}/100 (${audit.riskLabel})`,
+    `- Google SEO & Quality Score: ${audit.overallScore}/100 (${audit.riskLabel})`,
+    audit.voiceScore !== undefined ? `- Human Voice & Anti-Slop Score: ${audit.voiceScore}/100 (${audit.voiceLabel})` : null,
     snapshot?.title ? `- Current <title>: ${snapshot.title}` : null,
     snapshot?.metaDescription ? `- Current Meta Description: ${snapshot.metaDescription}` : null,
     '',
-    '## Non-Negotiable Editing Rules (Google Guidelines)',
-    '1. Do NOT invent fake personal experiences, benchmarks, citations, or author credentials. Wherever first-hand proof, metrics, or bio details are missing, insert an explicit `[AUTHOR_TODO: ...]` placeholder for me to fill in with real facts.',
-    '2. Preserve technical accuracy, code meaning, and my original voice—do not pad word count or add generic LLM transitions ("in today\'s fast-paced world", "delve into", "unlock the power", "tapestry").',
-    '3. Keep paragraphs scannable (2–4 lines), vary sentence length naturally, and align <title>, <h1>, meta description, alt text, and JSON-LD strictly with visible facts.',
+    '## Non-Negotiable Editing Rules',
+    '1. NEVER fabricate personal war stories, fake emotions, fake benchmarks, or author credentials. Insert `[AUTHOR_TODO: ...]` for missing facts and `[YOUR_TAKE: <pointed question>]` where personal judgment or lived friction belongs.',
+    '2. Cut brochure hype ("paradigm shift", "comprehensive understanding", "delve into", "not just X, it\'s Y") and textbook headings ("I. Introduction", "Executive Summary") down to direct statements.',
+    '3. Keep paragraphs 2–4 lines, mix crisp <=10-word anchor sentences between explanations, and align <title>, <h1>, meta description, image alt text, and JSON-LD strictly with visible page facts.',
     ''
   ].filter((line) => line !== null);
 
-  if (targetChecks.length === 0) {
-    lines.push('## Flagged Issues');
-    lines.push('No fail or warn issues were detected on this page. Perform a light editorial polish to sharpen clarity, tighten intros, and confirm every fact and metadata field is verified.');
+  if (audit?.voice?.fluffCuts?.length && !checkIds) {
+    lines.push('## Immediate Fluff to Cut');
+    for (const cut of audit.voice.fluffCuts) lines.push(`- ${cut}`);
     lines.push('');
+  }
+
+  if (audit?.voice?.socraticQuestions?.length && !checkIds) {
+    lines.push('## Socratic Reflection Prompts (`[YOUR_TAKE]` Slots)');
+    audit.voice.socraticQuestions.forEach((q, i) => lines.push(`${i + 1}. ${q}`));
+    lines.push('');
+  }
+
+  if (targetChecks.length === 0) {
+    lines.push('## Flagged Issues', 'No fail or warn issues detected. Perform a tight editorial pass trimming redundant words only.', '');
   } else {
     lines.push(`## Dedicated Issues to Fix (${targetChecks.length})`);
     targetChecks.forEach((check, idx) => {
       const statusLabel = (check.status || 'info').toUpperCase();
-      const scoreLabel = check.score ?? '--';
-      const fixText = check.howToHumanize || check.recommendation || '';
+      const fixText = check.howToHumanize || '';
       lines.push('');
-      lines.push(`### ${idx + 1}. [${statusLabel}] ${check.title} (${scoreLabel}/100)`);
+      lines.push(`### ${idx + 1}. [${statusLabel}] ${check.title} (${check.score ?? '--'}/100)`);
       lines.push(`- Problem detected: ${check.summary}`);
-      if (check.evidence?.length) {
-        lines.push('- Specific evidence from the page:');
-        for (const ev of check.evidence) {
-          lines.push(`  - ${ev}`);
+      if (check.findings?.length) {
+        for (const f of check.findings.slice(0, 4)) {
+          lines.push(`  - Measured: ${f.measured} (Expected: ${f.expected}) | Snippet: ${f.snippet}`);
+          lines.push(`  - Fix: ${f.fix}`);
         }
+      } else if (check.evidence?.length) {
+        for (const ev of check.evidence.slice(0, 4)) lines.push(`  - ${ev}`);
       }
-      if (fixText) {
-        lines.push(`- Required improvement: ${fixText}`);
-      }
+      if (fixText) lines.push(`- Action: ${fixText}`);
       if (check.docRef) {
-        lines.push(`- Google rule (${check.docRef.docTitle} — ${check.docRef.section}): "${check.docRef.quote}"`);
+        lines.push(`- Google rule (${check.docRef.docTitle}: ${check.docRef.section}): "${check.docRef.quote}"`);
         lines.push(`- Official reference: ${check.docRef.url}`);
       }
     });
@@ -1297,13 +2065,8 @@ export function buildEnhancementPrompt(audit, snapshot = null, options = {}) {
   }
 
   if (includeContent && snapshot) {
-    const headingsText = (snapshot.headings || [])
-      .map((h) => `${h.tag.toUpperCase()}: ${h.text}`)
-      .join('\n');
-    const proseText = (snapshot.paragraphs || [])
-      .map((p) => p.text)
-      .join('\n\n');
-
+    const headingsText = (snapshot.headings || []).map((h) => `${h.tag.toUpperCase()}: ${h.text}`).join('\n');
+    const proseText = (snapshot.paragraphs || []).map((p) => p.text).join('\n\n');
     let combined = '';
     if (headingsText) combined += `Headings:\n${headingsText}\n\n`;
     if (proseText) combined += `Main Prose:\n${proseText}`;
@@ -1311,26 +2074,21 @@ export function buildEnhancementPrompt(audit, snapshot = null, options = {}) {
 
     if (combined) {
       const truncated = combined.length > maxContentChars;
-      const bodySlice = truncated ? `${combined.slice(0, maxContentChars)}\n\n[...truncated for prompt length...]` : combined;
-      lines.push('## Extracted Page Content');
-      lines.push('```text');
-      lines.push(bodySlice);
-      lines.push('```');
-      lines.push('');
+      const bodySlice = truncated ? `${combined.slice(0, maxContentChars)}\n\n[...truncated...]` : combined;
+      const fence = buildSafeCodeFence(bodySlice, 'text');
+      lines.push('## Extracted Page Content', fence.open, bodySlice, fence.close, '');
     }
   }
 
-  lines.push('## Requested Output');
-  lines.push('1. Provide concrete, drop-in rewrites for every flagged paragraph, heading, <title>, meta description, or image alt text.');
-  lines.push('2. List `[AUTHOR_TODO]` items where only I can supply genuine first-hand experience, screenshots, or primary citations.');
-  lines.push('3. Briefly explain how each change improves human readability and resolves the corresponding Google Search guideline.');
+  lines.push(
+    '## Requested Output',
+    '1. Drop-in replacements for every flagged heading, paragraph, <title>, meta description, or image alt attribute.',
+    '2. `[YOUR_TAKE: ...]` and `[AUTHOR_TODO: ...]` slots where my real engineering experience or metrics belong.'
+  );
 
   return lines.join('\n');
 }
 
-/**
- * Computes before/after diff between a prior saved audit entry and the latest audit.
- */
 export function buildAuditDiff(previousEntry, currentAudit) {
   if (!previousEntry || !currentAudit) return null;
   const prevIssues = new Set(previousEntry.issueIds || []);
@@ -1342,12 +2100,20 @@ export function buildAuditDiff(previousEntry, currentAudit) {
 
   const resolvedIds = Array.from(prevIssues).filter((id) => !curIssues.has(id));
   const newIssueIds = Array.from(curIssues).filter((id) => !prevIssues.has(id));
-
   const titleById = new Map((currentAudit.checks || []).map((c) => [c.id, c.title]));
+
+  const voiceDelta =
+    typeof previousEntry.voiceScore === 'number' && typeof currentAudit.voiceScore === 'number'
+      ? currentAudit.voiceScore - previousEntry.voiceScore
+      : null;
+
   return {
     previousScore: previousEntry.overallScore,
     currentScore: currentAudit.overallScore,
     scoreDelta: currentAudit.overallScore - previousEntry.overallScore,
+    previousVoiceScore: previousEntry.voiceScore ?? null,
+    currentVoiceScore: currentAudit.voiceScore ?? null,
+    voiceDelta,
     previousAt: previousEntry.capturedAt,
     resolvedTitles: resolvedIds.map((id) => titleById.get(id) || id),
     newIssueTitles: newIssueIds.map((id) => titleById.get(id) || id)

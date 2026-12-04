@@ -1,5 +1,5 @@
 /**
- * Manifest V3 service worker for Google Quality & Anti-Slop Auditor.
+ * Manifest V3 service worker for SEO Quality & Anti-Slop Auditor.
  * Ephemeral by design: keeps no in-memory state across restarts.
  */
 
@@ -22,12 +22,13 @@ chrome.runtime.onStartup.addListener(async () => {
 // Ensure panel behavior is also registered when SW wakes up
 configureSidePanel();
 
-async function notifyActiveTabChanged(tabId, url) {
+async function notifyActiveTabChanged(tabId, url, windowId) {
   try {
     const { autoAudit = false } = await chrome.storage.local.get('autoAudit');
     await chrome.runtime.sendMessage({
       type: 'TAB_CONTEXT_CHANGED',
       tabId,
+      windowId,
       url: url || '',
       autoAudit
     });
@@ -36,10 +37,10 @@ async function notifyActiveTabChanged(tabId, url) {
   }
 }
 
-chrome.tabs.onActivated.addListener(async ({ tabId }) => {
+chrome.tabs.onActivated.addListener(async ({ tabId, windowId }) => {
   try {
     const tab = await chrome.tabs.get(tabId);
-    await notifyActiveTabChanged(tabId, tab.url);
+    await notifyActiveTabChanged(tabId, tab.url, tab.windowId ?? windowId);
   } catch (err) {
     console.warn('tabs.onActivated lookup failed:', err);
   }
@@ -47,5 +48,5 @@ chrome.tabs.onActivated.addListener(async ({ tabId }) => {
 
 chrome.tabs.onUpdated.addListener(async (tabId, changeInfo, tab) => {
   if (changeInfo.status !== 'complete' || !tab.active) return;
-  await notifyActiveTabChanged(tabId, tab.url);
+  await notifyActiveTabChanged(tabId, tab.url, tab.windowId);
 });

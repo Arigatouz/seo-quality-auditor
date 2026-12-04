@@ -1,17 +1,21 @@
 /**
- * Persistent Before/After Score History & User Settings in chrome.storage.local.
+ * Persistent Before/After Score History (Dual SEO + Human Voice) & User Settings
+ * stored strictly locally in chrome.storage.local (with optional session-only API keys
+ * in chrome.storage.session).
  */
 
 import { buildAuditDiff } from './audit-engine.js';
 
 const HISTORY_KEY = 'auditHistoryByUrl';
 const SETTINGS_KEY = 'auditorSettings';
+const SESSION_KEYS_KEY = 'auditorSessionApiKeys';
 const MAX_URLS = 30;
 const MAX_REVISIONS_PER_URL = 10;
 
 export const DEFAULT_SETTINGS = {
   theme: 'auto', // 'auto' | 'dark' | 'light'
   autoAudit: false,
+  voiceProfile: 'auto', // 'auto' | 'builder' | 'editorial' | 'reference'
   promptTone: 'technical', // 'technical' | 'tutorial' | 'general'
   promptIncludeContent: true,
   promptMaxChars: 6000,
@@ -19,6 +23,8 @@ export const DEFAULT_SETTINGS = {
   aiModel: 'gemini-2.5-flash',
   aiApiKey: '',
   aiEndpointOverride: '',
+  aiSessionOnly: false,
+  aiCloudConsentConfirmed: false,
   aiKeysByProvider: {},
   aiModelsByProvider: {},
   aiEndpointsByProvider: {}
@@ -33,23 +39,68 @@ export function normalizeUrlKey(rawUrl) {
   }
 }
 
+function getSessionArea() {
+  return globalThis.chrome?.storage?.session || null;
+}
+
 export async function loadSettings() {
   const res = await chrome.storage.local.get([SETTINGS_KEY, 'autoAudit']);
   const saved = res[SETTINGS_KEY] || {};
-  return {
+  const merged = {
     ...DEFAULT_SETTINGS,
     ...saved,
     autoAudit: saved.autoAudit ?? Boolean(res.autoAudit)
   };
+
+  if (merged.aiSessionOnly) {
+    const sessionArea = getSessionArea();
+    if (sessionArea) {
+      const sessionRes = await sessionArea.get(SESSION_KEYS_KEY);
+      const sessionKeys = sessionRes?.[SESSION_KEYS_KEY] || {};
+      merged.aiApiKey = sessionKeys.aiApiKey || '';
+      merged.aiKeysByProvider = sessionKeys.aiKeysByProvider || {};
+    }
+  }
+
+  return merged;
 }
 
 export async function saveSettings(partial) {
   const current = await loadSettings();
   const next = { ...current, ...partial };
-  await chrome.storage.local.set({
-    [SETTINGS_KEY]: next,
-    autoAudit: Boolean(next.autoAudit)
-  });
+  const sessionArea = getSessionArea();
+
+  if (next.aiSessionOnly && sessionArea) {
+    const localCopy = {
+      ...next,
+      aiApiKey: '',
+      aiKeysByProvider: {}
+    };
+    await Promise.all([
+      chrome.storage.local.set({
+        [SETTINGS_KEY]: localCopy,
+        autoAudit: Boolean(next.autoAudit)
+      }),
+      sessionArea.set({
+        [SESSION_KEYS_KEY]: {
+          aiApiKey: next.aiApiKey || '',
+          aiKeysByProvider: next.aiKeysByProvider || {}
+        }
+      })
+    ]);
+  } else {
+    const ops = [
+      chrome.storage.local.set({
+        [SETTINGS_KEY]: next,
+        autoAudit: Boolean(next.autoAudit)
+      })
+    ];
+    if (sessionArea?.remove) {
+      ops.push(sessionArea.remove(SESSION_KEYS_KEY));
+    }
+    await Promise.all(ops);
+  }
+
   return next;
 }
 
@@ -66,6 +117,8 @@ export async function recordAuditResult(audit, title = '') {
     url: audit.url,
     title: title || audit.url,
     overallScore: audit.overallScore,
+    voiceScore: audit.voiceScore ?? null,
+    voiceLabel: audit.voiceLabel || '',
     riskLevel: audit.riskLevel,
     riskLabel: audit.riskLabel,
     counts: audit.counts,
@@ -75,12 +128,12 @@ export async function recordAuditResult(audit, title = '') {
     capturedAt: audit.capturedAt || new Date().toISOString()
   };
 
-  // Avoid duplicate consecutive entries if score & issue set are identical within 10s
   const prevTime = previous ? Date.parse(previous.capturedAt) : 0;
   const curTime = Date.parse(entry.capturedAt);
   const sameFingerprint =
     previous &&
     previous.overallScore === entry.overallScore &&
+    previous.voiceScore === entry.voiceScore &&
     JSON.stringify(previous.issueIds) === JSON.stringify(entry.issueIds);
 
   let updatedList;
@@ -92,7 +145,6 @@ export async function recordAuditResult(audit, title = '') {
 
   map[key] = updatedList;
 
-  // Trim oldest URLs beyond MAX_URLS
   const sortedEntries = Object.entries(map).sort((a, b) => {
     const ta = Date.parse(a[1]?.[0]?.capturedAt || 0);
     const tb = Date.parse(b[1]?.[0]?.capturedAt || 0);

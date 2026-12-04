@@ -1,11 +1,16 @@
 import { GOOGLE_DOCS } from '../shared/google-docs.js';
 import { auditPageSnapshot, buildEnhancementPrompt } from '../shared/audit-engine.js';
+import { buildSocraticHumanizerPrompt } from '../shared/voice-engine.js';
+import { estimateSerpMetrics } from '../shared/workbench.js';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
+const STAGE_W = 1560;
+const STAGE_H = 1040;
 
 const PILLAR_COLORS = {
   root: 'var(--cyber-primary)',
   slop: 'var(--cyber-secondary)',
+  voice: '#f472b6',
   eeat: 'var(--cyber-accent)',
   meta: 'var(--cyber-primary)',
   cwv: 'var(--cyber-success)',
@@ -18,21 +23,21 @@ const NODES = [
     parentId: null,
     role: 'root',
     pillar: 'root',
-    x: 720,
-    y: 470,
-    category: 'Root Engine',
-    title: 'Quality & Anti-Slop Engine',
-    subtitle: '16 weighted Google-aligned checks',
+    x: 780,
+    y: 520,
+    category: 'Root Engine · v1.1',
+    title: 'Dual SEO & Human Voice Engine',
+    subtitle: '16 Search SEO + 6 Voice Craft rules',
     summary:
-      'Combines 16 weighted signals across AI Slop, E-E-A-T, Metadata Fact-Checking, and Core Web Vitals into a 0–100 Quality Alignment Score and risk tier.',
+      'Pairs a 16-rule Search SEO & CWV scorecard (0–100) with a 6-rule Human Voice & Anti-Slop scorecard (0–100) so brochure or textbook AI drafts never hide behind clean metadata.',
     howItWorks: [
-      'Low Derank Risk: score >= 82 and 0 failed checks.',
-      'Needs Human Polish: score 62–81, 1–2 failed checks, or >= 4 warnings.',
-      'High Derank Risk: score < 62 or >= 3 failed checks (capped at <= 61 when 3+ checks fail).',
-      'Caveat: Google SpamBrain weights are proprietary; this measures documented compliance signals.'
+      'Search SEO & Quality (0–100): 4 Pillar sub-scores with deterministic vs heuristic confidence guardrails and structured { measured, expected, snippet, fix } findings.',
+      'Human Voice & Anti-Slop (0–100): catches textbook Roman-numeral outlines, press-release hype, zero lived engineering friction, and flat cadence.',
+      'Auto-adapts Voice mode across Direct Builder articles, code-dense Reference Cheat-Sheets, index listings, and ProfilePage portfolios.',
+      'All 26 Google Search Central citations and 7 2026 rollout incidents (including the Dec 2026 Core Update started Nov 24, 2026) are verified verbatim.'
     ],
-    badExample: 'Unedited 120-word AI summary with no author, no meta description, and repeated clichés -> Score < 55 (High Derank Risk).',
-    goodExample: 'Human-edited engineering post with Person schema, code blocks, benchmarks, and verified metadata -> Score ~94/100 (Low Derank Risk).',
+    badExample: 'Clean SEO tags + Roman-numeral textbook headings ("I. Introduction: A New Dawn") and zero lived trade-offs -> 96 SEO / 60 Voice (Brochure / AI Slop Alert).',
+    goodExample: 'Grounded builder post with real error traces (.cause, 404), Person JSON-LD, verified metadata, and crisp cadence -> 96 SEO / 97 Voice.',
     docRef: GOOGLE_DOCS.CORE_UPDATES,
     simType: 'score-tester'
   },
@@ -43,19 +48,19 @@ const NODES = [
     parentId: 'scorecard',
     role: 'pillar',
     pillar: 'slop',
-    x: 420,
-    y: 230,
+    x: 455,
+    y: 205,
     category: 'Pillar 1 · 35%',
     title: 'AI Slop & Scaled Effort',
     subtitle: 'SQRG §4.6.5 & §4.6.6',
     summary:
       'Separates substantive human-curated main content (prose + code blocks) from unedited synthetic filler, uniform cadence, and programmatic repetition.',
     howItWorks: [
-      'Inspects <article> or <main> separately from nav/header/footer chrome.',
-      'Counts <pre> code blocks as real main content so technical tutorials are not misflagged as boilerplate.',
-      'Checks cliché phrasing, sentence-length burstiness, first-hand cues, and repeated 3-word openers.'
+      'Inspects <article> or <main> with 1-for-1 parity across live DOM and static HTML while preserving hero <header><h1> headings.',
+      'Counts <pre> code blocks as real main content and excludes share badges, brand lockups, and reaction footer widgets.',
+      'Checks cliché phrasing, mechanical antithesis, sentence-length burstiness, Information Gain proof, and repeated openers.'
     ],
-    badExample: 'Mass-generated 200-word filler articles repeating identical paragraph templates.',
+    badExample: 'Mass-generated 200-word filler articles repeating identical paragraph templates and zero original code or benchmarks.',
     goodExample: 'Deep walkthroughs with original code, concrete benchmarks, and natural editorial cadence.',
     docRef: GOOGLE_DOCS.SQRG_LOW_EFFORT,
     simType: 'none'
@@ -65,18 +70,18 @@ const NODES = [
     parentId: 'pillar-slop',
     role: 'leaf',
     pillar: 'slop',
-    x: 155,
-    y: 105,
+    x: 165,
+    y: 95,
     category: 'AI Slop & Effort',
-    title: 'AI Filler & Cliché Detector',
-    subtitle: 'Live page highlight + rate/1k words',
-    summary: 'Scans main prose (excluding <pre> code blocks) for common unedited LLM cliché phrases and lets you highlight them directly on the page.',
+    title: 'AI Filler & Antithesis',
+    subtitle: 'Spotlight ↗ + rate/1k words',
+    summary: 'Scans main prose (excluding <pre> code blocks) for unedited LLM clichés, stacked "Moreover/Furthermore" transitions, and "Not only X, but Y" formulas.',
     howItWorks: [
       'Detects hollow phrases ("in today\'s fast-paced digital world", "ever-evolving landscape", "delve into", "tapestry", "unlock the power").',
-      'Computes hits per 1,000 prose words and returns DOM auditIds for live highlighting.'
+      'Computes hits per 1,000 prose words and attaches DOM auditIds so Spotlight ↗ jumps straight to the exact paragraph.'
     ],
-    badExample: '"In today\'s fast-paced digital world, let\'s delve into the ever-evolving landscape of Angular signals—a true game-changer."',
-    goodExample: '"In our Angular app, chaining httpResource calls hid the upstream 404 behind a dependency error. Here is how to surface the real HTTP status."',
+    badExample: '"In today\'s fast-paced digital world, let\'s delve into the ever-evolving landscape of Angular signals, a true game-changer."',
+    goodExample: '"When I tested chained httpResource calls in Angular 22.2.4, an upstream 404 hid inside Dependency error. Unwrap .cause to surface it."',
     docRef: GOOGLE_DOCS.SQRG_LOW_EFFORT,
     simType: 'prose-tester'
   },
@@ -85,19 +90,19 @@ const NODES = [
     parentId: 'pillar-slop',
     role: 'leaf',
     pillar: 'slop',
-    x: 135,
-    y: 230,
+    x: 150,
+    y: 205,
     category: 'AI Slop & Effort',
     title: 'Human Readability & Cadence',
     subtitle: 'Sentence burstiness & walls of text',
     summary: 'Measures sentence-length variation (std dev σ), flags dense >115-word paragraphs, and verifies H2/H3 section scannability.',
     howItWorks: [
       'Flags monotonous cadence (σ < 3.5 words) common in raw LLM output.',
-      'Highlights long walls of text (>115 words) directly on the webpage.',
-      'Checks that long posts (>450 words) use at least 2 descriptive H2/H3 headings.'
+      'Spotlights long walls of text (>115 words) directly on the webpage.',
+      'Checks that long posts (>450 words) use descriptive H2/H3 headings.'
     ],
     badExample: 'Five consecutive 170-word paragraphs with uniform 20-word sentences and zero subheadings.',
-    goodExample: '2–4 line paragraphs mixing crisp 7-word takeaways with deeper technical explanations.',
+    goodExample: 'Punchy 1–3 sentence paragraphs mixing 6-word takeaways with deeper technical explanations.',
     docRef: GOOGLE_DOCS.HELPFUL_PEOPLE_FIRST,
     simType: 'prose-tester'
   },
@@ -107,11 +112,11 @@ const NODES = [
     role: 'leaf',
     pillar: 'slop',
     x: 165,
-    y: 355,
+    y: 315,
     category: 'AI Slop & Effort',
     title: 'Information Gain & Proof',
     subtitle: 'First-hand cues, code, tables, metrics',
-    summary: 'Checks for original evidence that generic LLM rewrites lack: first-hand testing cues, concrete metrics, code blocks, tables, and diagrams.',
+    summary: 'Checks for original evidence that generic LLM rewrites lack: first-hand testing cues, concrete metrics, code blocks, tables, and primary citations.',
     howItWorks: [
       'Matches engineering & testing markers ("I tested", "in practice", "under the hood", "workaround", "gotcha").',
       'Credits <pre> code blocks, <table>, <figure>, <blockquote>, and quantitative units (ms, %, KB/MB).'
@@ -122,26 +127,110 @@ const NODES = [
     simType: 'none'
   },
 
+  // Human Voice & Anti-Slop Engine (middle-left, NEW in v1.1)
+  {
+    id: 'pillar-voice',
+    parentId: 'scorecard',
+    role: 'pillar',
+    pillar: 'voice',
+    x: 435,
+    y: 520,
+    category: 'Human Voice · 6 Rules',
+    title: 'Human Voice & Anti-Slop',
+    subtitle: 'Craft, Friction & Reader Resonance',
+    summary:
+      'Dedicated 0–100 craft engine (shared/voice-engine.js) that catches lifeless brochure/textbook AI writing even when technical SEO tags are spotless.',
+    howItWorks: [
+      'Runs 6 deterministic checks: Cliché/Antithesis, Outline Scaffolding, Brochure vs Friction, Rhythm & Hooks, Reader Reflection, and Specificity.',
+      'Auto-detects page voice mode: Direct Builder Voice on articles, relaxed narrative rules on Reference Cheat-Sheets (e.g. Git Worktree), Index, and ProfilePage.',
+      'Pairs with Socratic [YOUR_TAKE] prompts so rewrites draw out your real opinion instead of inventing fake AI stories.'
+    ],
+    badExample: 'Encyclopedic comparison post with 15 numbered textbook headings, 3 hype adjectives, 0 "I/you" reflection, and 0 failure modes -> 60/100 Voice.',
+    goodExample: 'Direct builder post opening with a sharp hook, showing what broke first, and telling readers when NOT to use the pattern -> 97/100 Voice.',
+    docRef: GOOGLE_DOCS.HELPFUL_PEOPLE_FIRST,
+    simType: 'voice-tester'
+  },
+  {
+    id: 'voice-outline-scaffolding',
+    parentId: 'pillar-voice',
+    role: 'leaf',
+    pillar: 'voice',
+    x: 145,
+    y: 435,
+    category: 'Voice Rule · Structure',
+    title: 'Outline & Throat-Clearing',
+    subtitle: 'Flags Roman numerals & "A New Dawn"',
+    summary: 'Catches LLM essay-outline headings ("I. Introduction", "II. Core Concepts", "Final Thoughts") and throat-clearing intros ("In this article, we will explore...").',
+    howItWorks: [
+      'Scans H1–H4 headings for Roman numerals, colon-slogan templates ("X: A New Dawn"), and generic "Conclusion / Final Thoughts" labels.',
+      'Flags intro paragraphs that announce the outline instead of stating the concrete problem or takeaway in sentence one.'
+    ],
+    badExample: '<h2>I. Introduction: A New Dawn for Reactivity</h2> followed by "In this comprehensive guide, we will delve into..."',
+    goodExample: '<h2>Case 1: the upstream fails, and the message lies</h2> followed immediately by the 404 symptom.',
+    docRef: GOOGLE_DOCS.HELPFUL_AVOID_SEARCH_FIRST,
+    simType: 'voice-tester'
+  },
+  {
+    id: 'voice-brochure-vs-friction',
+    parentId: 'pillar-voice',
+    role: 'leaf',
+    pillar: 'voice',
+    x: 135,
+    y: 545,
+    category: 'Voice Rule · Honesty',
+    title: 'Brochure Hype vs. Friction',
+    subtitle: 'Press-release buzzwords vs real trade-offs',
+    summary: 'Contrasts vendor-brochure buzzwords ("Effortless Excellence", "paradigm shift", "powerhouse") against lived engineering friction (bugs, caveats, edge cases).',
+    howItWorks: [
+      'Counts marketing hype terms ("seamlessly", "revolutionary", "unprecedented", "holistic", "unlock the full potential").',
+      'Verifies real-world friction markers ("broke", "404", "caveat", "trade-off", "downside", "avoid when", "instead of").'
+    ],
+    badExample: '"This revolutionary powerhouse unlocks Effortless Excellence across enterprise ecosystems" (3 hype hits, 0 friction).',
+    goodExample: '"Unwrapping .cause took 5 lines, but avoid chaining when two requests only need route params. Fire them in parallel instead."',
+    docRef: GOOGLE_DOCS.HELPFUL_EXPERTISE,
+    simType: 'voice-tester'
+  },
+  {
+    id: 'voice-reader-reflection',
+    parentId: 'pillar-voice',
+    role: 'leaf',
+    pillar: 'voice',
+    x: 155,
+    y: 655,
+    category: 'Voice Rule · Resonance',
+    title: 'Reader Reflection & Rhythm',
+    subtitle: 'Ownership cues + Socratic [YOUR_TAKE]',
+    summary: 'Checks that narrative posts carry a human point of view ("I/my/we/our"), speak directly to the reader ("you/your"), and vary paragraph openings.',
+    howItWorks: [
+      'Verifies author ownership and direct reader address on builder articles (auto-relaxed on reference cheat-sheets and portfolios).',
+      'Catches repetitive mechanical transitions ("In component we do:" / "In service we do:") and generates 2–3 Socratic [YOUR_TAKE] questions.'
+    ],
+    badExample: '1,200 words of detached passive voice ("It can be observed that...") with zero personal judgment or reader guidance.',
+    goodExample: 'Direct builder voice sharing what surprised you in testing and where a reader will hit a trap in production.',
+    docRef: GOOGLE_DOCS.HELPFUL_SELF_ASSESS,
+    simType: 'voice-tester'
+  },
+
   // Pillar 2: E-E-A-T & Who/How/Why (bottom-left)
   {
     id: 'author-identity',
     parentId: 'scorecard',
     role: 'pillar',
     pillar: 'eeat',
-    x: 410,
-    y: 700,
+    x: 455,
+    y: 835,
     category: 'Pillar 2 · 25%',
     title: 'E-E-A-T & "Who, How, Why"',
-    subtitle: 'Oct 5, 2026 Authorship & Trust',
-    summary: 'Verifies real human authorship, publish/update transparency, primary source citations, and site accountability links.',
+    subtitle: '@graph Person/ProfilePage & Dates',
+    summary: 'Verifies real human authorship, @id JSON-LD graph links, article#author-bp name purity, dateModified integrity, hreflang, and accountability links.',
     howItWorks: [
-      'Checks JSON-LD Person schema (name, url, jobTitle) plus visible author bylines.',
-      'Flags generic authors ("Admin", "Staff") and cites Google\'s Oct 2026 rule against fabricated profiles.',
-      'Checks visible dates + JSON-LD datePublished, outbound citations, and cross-subdomain/footer trust links.'
+      'Resolves JSON-LD @graph and @id nodes (e.g. ProfilePage -> mainEntity -> #person) and checks author.name purity (no job titles stuffed in name).',
+      'Verifies visible dates + JSON-LD datePublished/dateModified (flagging impossible dateModified < datePublished or future timestamps).',
+      'Recognizes bilingual hreflang alternates (en, ar, x-default) and cross-domain portfolio/social trust links.'
     ],
-    badExample: 'Anonymous post by "Admin" with no date, no outbound primary links, and no About/Contact profile.',
-    goodExample: 'Named author (Ali Gamal) with Person JSON-LD, visible header date, official doc citations, and linked portfolio/profiles.',
-    docRef: GOOGLE_DOCS.HELPFUL_WHO_HOW_WHY,
+    badExample: 'Anonymous post by "Admin", job title stuffed into author.name, or dateModified bumped without content changes.',
+    goodExample: 'Clean Person @id node (author name + jobTitle + sameAs), accurate publish/update timestamps, and linked portfolio.',
+    docRef: GOOGLE_DOCS.ARTICLE_AUTHOR_SCHEMA,
     simType: 'none'
   },
 
@@ -151,19 +240,19 @@ const NODES = [
     parentId: 'scorecard',
     role: 'pillar',
     pillar: 'meta',
-    x: 1030,
-    y: 230,
+    x: 1105,
+    y: 205,
     category: 'Pillar 3 · 25%',
     title: 'Metadata & AI Fact-Check',
-    subtitle: 'Oct 1, 2026 Metadata Rule',
-    summary: 'Enforces Google\'s Oct 1, 2026 update requiring manual verification of titles, meta descriptions, image alt text, and JSON-LD schema.',
+    subtitle: 'Oct 1, 2026 Metadata & AI Overviews',
+    summary: 'Enforces Google\'s Oct 1, 2026 update requiring manual verification of titles, meta descriptions, image alt text, JSON-LD, and AI Overviews snippet eligibility.',
     howItWorks: [
-      'Checks <title> length (20–65 ideal) and keyword alignment with the single visible <h1>.',
-      'Verifies unique <meta name="description"> (50–165 chars), informative image alt text, and JSON-LD visible content match.',
-      'Validates self-referencing rel="canonical" without URL fragments (#).'
+      'Checks <title> pixel/char fit, single visible <h1> (including <main><header><h1>), and meta description truncation (> ~158 chars).',
+      'Catches empty alt="", Markdown/HackMD default alt="image" placeholders, and duplicate inline cover images.',
+      'Validates canonical URLs, og:image Discover readiness, and warns if nosnippet / max-snippet blocks Google AI Overviews.'
     ],
-    badExample: 'Empty alt="" on imported Medium images, truncated 196-char meta description, or mismatched schema headlines.',
-    goodExample: 'Manually fact-checked <title>, concise meta description, descriptive image alt text, and matching BlogPosting JSON-LD.',
+    badExample: 'Markdown default alt="image" on SJIxfCwzfg.png, 196-char truncated meta description, or accidental data-nosnippet.',
+    goodExample: 'Pixel-fit <title> & meta description, descriptive alt sentences, valid BlogPosting JSON-LD, and clean canonical.',
     docRef: GOOGLE_DOCS.GEN_AI_FOCUS,
     simType: 'none'
   },
@@ -174,63 +263,84 @@ const NODES = [
     parentId: 'scorecard',
     role: 'pillar',
     pillar: 'cwv',
-    x: 1060,
+    x: 1135,
     y: 470,
-    category: 'Pillar 4 · Technical',
+    category: 'Pillar 4 · 15%',
     title: 'Core Web Vitals & UX',
-    subtitle: 'Live LCP, CLS, TTFB & <img> dims',
-    summary: 'Reads live buffered LCP, CLS, and TTFB from PerformanceObserver and highlights images missing width/height or misusing loading="lazy".',
+    subtitle: 'LCP, INP, CLS, TTFB & NgOptimizedImage',
+    summary: 'Reads live buffered LCP, INP, CLS, and TTFB from PerformanceObserver and checks content <img> dimensions without false-flagging responsive fill containers.',
     howItWorks: [
-      'Evaluates LCP (good <= 2.5s), CLS (good <= 0.1), and TTFB (<= 800ms).',
-      'Highlights <img> tags missing width/height or aspect-ratio that trigger layout shifts.',
-      'Flags above-the-fold hero images with loading="lazy" and render-blocking <head> scripts.'
+      'Evaluates LCP (<= 2.5s), INP (<= 200ms), CLS (<= 0.1), and TTFB (<= 800ms) from buffered browser entries.',
+      'Recognizes Angular NgOptimizedImage[fill] / Next.js fill images so responsive cards never get told to add width/height (avoiding NG02954).',
+      'Flags non-fill content images missing width/height, lazy-loaded above-the-fold heroes, white-on-white hidden text, and prompt-injection spam.'
     ],
-    badExample: '<img src="hero.png" loading="lazy"> without width/height above the fold.',
-    goodExample: 'Explicit width/height on every image, fetchpriority="high" on hero, and deferred scripts.',
+    badExample: 'Medium-imported inline diagrams missing width/height or hero banner with loading="lazy".',
+    goodExample: 'NgOptimizedImage[fill] on hero container + explicit naturalWidth/naturalHeight on inline diagrams + INP < 200ms.',
     docRef: GOOGLE_DOCS.CORE_WEB_VITALS,
     simType: 'cwv-sim'
   },
 
-  // Pillar 5: Workflow & Site Tools (bottom-right)
+  // Pillar 5: Authoring Workbench & Site Suite (bottom-right)
   {
     id: 'pillar-tools',
     parentId: 'scorecard',
     role: 'pillar',
     pillar: 'tools',
-    x: 1020,
-    y: 700,
-    category: 'Pillar 5 · Workflow',
-    title: 'Enhancement & Site Suite',
-    subtitle: 'Prompts, Deep Audit, History, AI',
-    summary: 'Turns audit diagnostics into concrete editing workflows: per-issue rewrite prompts, 10-post site rankings, score deltas, and optional BYO-key AI review.',
+    x: 1095,
+    y: 775,
+    category: 'Workflow · Workbench & AI',
+    title: 'Workbench, Site & AI Suite',
+    subtitle: 'Live Re-Scorer, Chrome AI & Backlog',
+    summary: 'Turns audit findings into immediate fixes: <5ms live draft re-scoring, SERP pixel preview, copy-ready HTML/JSON-LD snippets, site backlog export, and quote-verified AI critique.',
     howItWorks: [
-      'Exports targeted per-issue or all-issue LLM prompts with anti-fabrication [AUTHOR_TODO] guardrails.',
-      'Audits feeds/sitemaps for scaled-content bursts, internal link gaps, and title overlap.',
-      'Tracks before/after scores in chrome.storage.local and supports 6 AI providers.'
+      'Workbench tab re-scores edited Title, H1, Meta Description, and Markdown body in <5ms with live SEO & Voice deltas.',
+      'Generates exact <img width="..." height="..."> fixes from DOM naturalWidth × naturalHeight and clean BlogPosting/ProfilePage JSON-LD.',
+      'Runs site-wide Deep Audit (10 / 25 / All posts) and zero-key Chrome Built-in AI or 6 BYO-key providers with verbatim quote verification.'
     ],
-    badExample: 'Generic "rewrite for SEO" prompts that erase technical voice and invent fake examples.',
-    goodExample: 'Audit -> Copy Issue Prompt -> Humanize -> Re-audit -> Verify +Score Delta in History.',
+    badExample: 'Deploying blind metadata edits or trusting unverified LLM critiques that hallucinate quotes not on your page.',
+    goodExample: 'Edit in Workbench -> verify +Voice/+SEO delta & SERP pixel fit -> copy exact HTML/JSON-LD -> verify in History.',
     docRef: GOOGLE_DOCS.GEN_AI_CONTEXT,
     simType: 'none'
+  },
+  {
+    id: 'authoring-workbench',
+    parentId: 'pillar-tools',
+    role: 'leaf',
+    pillar: 'tools',
+    x: 1400,
+    y: 625,
+    category: 'Workbench Tab · Live',
+    title: 'Authoring Workbench',
+    subtitle: 'SERP Pixel Meter & <5ms Re-Scorer',
+    summary: 'Test title/description pixel widths (600px / 920px), edit Markdown prose with instant Dual-Score deltas, and copy exact <img> & JSON-LD fixes.',
+    howItWorks: [
+      'Live Google SERP preview measures proportional character pixel widths rather than crude character counts.',
+      'Paste or edit your draft body to watch Google SEO and Human Voice deltas update in under 5ms.',
+      'Outputs copy-ready <img> tags using live naturalWidth × naturalHeight and non-fabricated JSON-LD with [AUTHOR_TODO] placeholders.'
+    ],
+    badExample: 'Guessing whether a 174-char meta description truncates on desktop Google Search.',
+    goodExample: 'Trimming description to <=920px in Workbench and copying exact width="1280" height="720" image tags.',
+    docRef: GOOGLE_DOCS.META_SNIPPET,
+    simType: 'workbench-sim'
   },
   {
     id: 'copy-enhancement-prompt',
     parentId: 'pillar-tools',
     role: 'leaf',
     pillar: 'tools',
-    x: 1280,
-    y: 600,
-    category: 'Workflow Tools',
-    title: 'Copy Prompt for Enhancement',
-    subtitle: 'Per-issue & All-issues LLM prompt',
-    summary: 'Copies a focused LLM prompt containing the exact flagged issue, page evidence, official Google quote/URL, and anti-fabrication guardrails.',
+    x: 1410,
+    y: 735,
+    category: 'Prompts · Anti-Slop',
+    title: 'Socratic [YOUR_TAKE] Prompts',
+    subtitle: 'Cut fluff + builder reflection slots',
+    summary: 'Copies either a Socratic [YOUR_TAKE] voice humanizer prompt or a targeted SEO issue prompt with verbatim Google quotes and [AUTHOR_TODO] guardrails.',
     howItWorks: [
-      'Available on every Risk/Polish issue card ("Copy Prompt for Enhancement") and in the toolbar ("Copy All Prompt").',
-      'Customizable in Settings (⚙) for target tone (Technical / Tutorial / General) and extracted content length.',
-      'Requires [AUTHOR_TODO: ...] markers instead of invented benchmarks or stories.'
+      'Lists exact brochure/outline sentences to delete rather than rewriting them into fake-casual AI banter.',
+      'Generates 2–3 Socratic questions ("What broke first?", "When should a reader NOT use this?") with [YOUR_TAKE: ...] slots.',
+      'Preserves your natural short-sentence rhythm ("In component we do:" -> code) without smoothing it into textbook prose.'
     ],
-    badExample: 'Pasting raw articles into an LLM without issue context or Google quality constraints.',
-    goodExample: 'Targeted prompt fixing the exact 2 flagged cliché paragraphs while keeping your code and voice intact.',
+    badExample: 'Asking an LLM to "make this sound more human and emotional", producing cringe fake anecdotes.',
+    goodExample: 'Cutting 9 textbook headings and filling 2 [YOUR_TAKE] slots with your real production debugging note.',
     docRef: GOOGLE_DOCS.GEN_AI_CONTEXT,
     simType: 'prompt-sim'
   },
@@ -239,19 +349,19 @@ const NODES = [
     parentId: 'pillar-tools',
     role: 'leaf',
     pillar: 'tools',
-    x: 1290,
-    y: 720,
+    x: 1410,
+    y: 845,
     category: 'Site & Links',
-    title: 'Deep Audit & Internal Links',
-    subtitle: '10-post table & cannibalization',
-    summary: 'Fetches /feed.xml or /sitemap.xml, audits up to 10 recent posts sorted weakest-first, and finds unlinked related posts or keyword overlap.',
+    title: 'Deep Audit & Backlog MD',
+    subtitle: '10 / 25 / All posts + CMS filter',
+    summary: 'Audits 10, 25, or All URLs from /feed.xml or /sitemap.xml with both SEO & Voice scores, distinguishes one-time CMS imports, and exports a Markdown backlog.',
     howItWorks: [
-      'Flags daily publishing spikes (>=5 posts/day) and duplicate/templated titles.',
-      'Ranks up to 10 live posts by score in a responsive table.',
-      'Suggests unlinked internal posts sharing topic tokens and flags >=45% title overlap.'
+      'Recognizes identical-second timestamps (e.g. 05:38:11Z) from one-time Medium/HackMD migrations so historical imports never trigger false spam alerts.',
+      'Ranks every post weakest-first with Dual SEO + Voice scores and surfaces internal link gaps & >=45% title cannibalization.',
+      'Exports a prioritized Markdown fix checklist via "Copy Site Fix Backlog".'
     ],
-    badExample: 'Siloed posts with overlapping titles and zero internal links connecting related guides.',
-    goodExample: 'Clear topical differentiation and helpful cross-links across your Angular series.',
+    badExample: 'False-flagging a one-time blog migration or treating /privacy and /ar/privacy as duplicate-title spam.',
+    goodExample: 'Scanning an entire RSS feed or multi-sitemap site and exporting a prioritized Markdown, CSV, or JSON backlog.',
     docRef: GOOGLE_DOCS.SPAM_SCALED_CONTENT,
     simType: 'none'
   },
@@ -260,24 +370,32 @@ const NODES = [
     parentId: 'pillar-tools',
     role: 'leaf',
     pillar: 'tools',
-    x: 1270,
-    y: 840,
-    category: 'Tracking & AI',
-    title: 'History & 6-Provider AI Review',
-    subtitle: 'Gemini, OpenAI, DeepSeek, Z.ai, Claude, Opper',
-    summary: 'Tracks before/after score deltas per URL locally and optionally runs semantic Information Gain review using your own API key.',
+    x: 1390,
+    y: 955,
+    category: 'Tracking & AI Critic',
+    title: 'Chrome AI + 6 APIs & History',
+    subtitle: 'Zero-key local AI & quote verification',
+    summary: 'Tracks Dual SEO/Voice deltas per URL locally and runs semantic + voice critique via zero-key Chrome Built-in AI or 6 BYO-key cloud providers.',
     howItWorks: [
-      'Saves up to 10 score snapshots per URL in chrome.storage.local.',
-      'Supports Gemini, OpenAI, DeepSeek, Z.ai (GLM), Anthropic Claude, and Opper AI with per-provider key storage and live Test Connection.'
+      'Supports Chrome Built-in AI (local LanguageModel API, zero key) plus Gemini, OpenAI, DeepSeek, Z.ai (GLM), Anthropic Claude, and Opper AI.',
+      'Hard substring verifier (verifyFlagsAgainstSnapshot) drops any AI-flagged quote that does not appear verbatim on the page.',
+      'Stores up to 10 snapshots per URL with Clear Audit and Clear & Re-audit controls.'
     ],
-    badExample: 'Guessing whether edits improved quality without tracking deltas or semantic depth.',
-    goodExample: 'Verifying score jumps in History and running a fast DeepSeek/Claude/GLM semantic check before publishing.',
+    badExample: 'Trusting hallucinated LLM review bullets that quote phrases nowhere in your article.',
+    goodExample: 'Running local Chrome AI or DeepSeek/Gemini with 100% verbatim-verified slop quotes and tracking +35 Voice delta.',
     docRef: GOOGLE_DOCS.HELPFUL_EXPERTISE,
     simType: 'none'
   }
 ];
 
 const NODE_BY_ID = new Map(NODES.map((n) => [n.id, n]));
+
+// Alias individual check IDs that share a Mindmap leaf node
+const HASH_ALIASES = {
+  'voice-cliche-antithesis': 'ai-cliche-density',
+  'voice-rhythm-hooks': 'voice-reader-reflection',
+  'voice-specificity-grounding': 'pillar-voice'
+};
 
 const boardViewport = document.getElementById('board-viewport');
 const boardGrid = document.getElementById('board-grid');
@@ -297,8 +415,18 @@ const btnZoomOut = document.getElementById('btn-zoom-out');
 const btnFit = document.getElementById('btn-fit');
 const zoomLabel = document.getElementById('zoom-label');
 
-let selectedId = decodeURIComponent(location.hash.replace(/^#/, '')) || 'scorecard';
-if (!NODE_BY_ID.has(selectedId)) selectedId = 'scorecard';
+function resolveHashId(rawHash) {
+  let clean = (rawHash || '').replace(/^#/, '');
+  try {
+    clean = decodeURIComponent(clean);
+  } catch {
+    // Keep raw hash on malformed %
+  }
+  const mapped = HASH_ALIASES[clean] || clean;
+  return NODE_BY_ID.has(mapped) ? mapped : 'scorecard';
+}
+
+let selectedId = resolveHashId(location.hash);
 
 let themeMode = 'auto';
 let motionRunning = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -308,7 +436,7 @@ let tourIndex = 0;
 const view = {
   x: 0,
   y: 0,
-  scale: 0.9,
+  scale: 0.85,
   panning: false,
   startX: 0,
   startY: 0,
@@ -347,11 +475,11 @@ function applyTransform(animate = false) {
 function fitBoard(animate = true) {
   const rect = boardViewport.getBoundingClientRect();
   if (!rect.width || !rect.height) return;
-  const scaleX = (rect.width - 40) / 1440;
-  const scaleY = (rect.height - 60) / 940;
-  view.scale = Math.max(0.45, Math.min(1.1, Math.min(scaleX, scaleY)));
-  view.x = (rect.width - 1440 * view.scale) / 2;
-  view.y = (rect.height - 940 * view.scale) / 2;
+  const scaleX = (rect.width - 56) / STAGE_W;
+  const scaleY = (rect.height - 92) / STAGE_H;
+  view.scale = Math.max(0.34, Math.min(1.08, Math.min(scaleX, scaleY)));
+  view.x = (rect.width - STAGE_W * view.scale) / 2;
+  view.y = Math.max(12, (rect.height - 40 - STAGE_H * view.scale) / 2);
   applyTransform(animate);
 }
 
@@ -371,7 +499,6 @@ function renderMindmap() {
   const query = nodeSearchInput.value.trim().toLowerCase();
   const activeChain = getAncestorChain(selectedId);
 
-  // Render SVG Bézier edges
   for (const node of NODES) {
     if (!node.parentId) continue;
     const parent = NODE_BY_ID.get(node.parentId);
@@ -406,7 +533,6 @@ function renderMindmap() {
     edgesSvg.appendChild(g);
   }
 
-  // Render Interactive HTML Node Buttons
   for (const node of NODES) {
     const btn = document.createElement('button');
     btn.type = 'button';
@@ -511,12 +637,108 @@ function buildInteractiveSandbox(feature) {
     return box;
   }
 
+  if (feature.simType === 'voice-tester') {
+    const label = document.createElement('label');
+    label.htmlFor = 'sim-voice-input';
+    label.textContent = 'Paste a heading + paragraph to run the 6-rule Human Voice & Anti-Slop detector:';
+    const input = document.createElement('textarea');
+    input.id = 'sim-voice-input';
+    input.rows = 4;
+    input.value =
+      'I. Introduction: A New Dawn for Signals\nIn this comprehensive guide, we will delve into how this revolutionary powerhouse unlocks Effortless Excellence across modern web ecosystems.';
+
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'btn-primary';
+    btn.textContent = 'Score Human Voice';
+
+    const out = document.createElement('div');
+    out.className = 'sim-output';
+    out.textContent = 'Click "Score Human Voice" to test outline/brochure slop vs authentic builder prose.';
+
+    btn.addEventListener('click', () => {
+      const lines = input.value.split('\n').map((l) => l.trim()).filter(Boolean);
+      const headingText = lines.length > 1 ? lines[0] : 'Sample Section';
+      const bodyText = lines.length > 1 ? lines.slice(1).join(' ') : lines[0] || '';
+      const words = bodyText.split(/\s+/).filter(Boolean).length;
+      const snap = {
+        url: 'https://example.com/post/voice-demo',
+        origin: 'https://example.com',
+        pathname: '/post/voice-demo',
+        title: 'Angular Signals Notes',
+        metaDescription: 'Testing voice authenticity on technical drafts.',
+        headings: [
+          { tag: 'h1', auditId: 'h1', text: 'Angular Signals Notes' },
+          { tag: 'h2', auditId: 'h2', text: headingText }
+        ],
+        allH1s: [{ auditId: 'h1', text: 'Angular Signals Notes' }],
+        paragraphs: [{ auditId: 'p1', tag: 'p', text: bodyText, wordCount: Math.max(words, 260) }],
+        images: [],
+        jsonLdBlocks: [],
+        canonicals: ['https://example.com/post/voice-demo'],
+        robotsDirectives: [],
+        externalMainLinks: [],
+        trustLinks: [],
+        authorElements: ['Alex Rivera'],
+        timeElements: [],
+        hiddenTextCandidates: [],
+        mainContainerTag: 'article',
+        mainProseWords: Math.max(words, 260),
+        totalBodyWords: Math.max(words, 260),
+        codeBlockCount: 0,
+        tableCount: 0,
+        blockquoteCount: 0,
+        figureCount: 0
+      };
+      const audit = auditPageSnapshot(snap);
+      const voiceChecks = audit.voice?.checks || [];
+      const vCheck = voiceChecks.find((c) => c.id === feature.id);
+      const summaryLine = vCheck
+        ? `[${vCheck.status.toUpperCase()} · ${vCheck.score}/100] ${vCheck.summary}`
+        : `Overall Human Voice: ${audit.voiceScore}/100 (${audit.voiceLabel})`;
+      const socratic = (audit.voice?.socraticQuestions || [])[0] || 'No Socratic prompts needed. Voice sounds grounded!';
+      out.textContent = `Voice Score: ${audit.voiceScore}/100 (${audit.voiceLabel})\n${summaryLine}\nSocratic Prompt: ${socratic}`;
+    });
+
+    box.append(label, input, btn, out);
+    return box;
+  }
+
+  if (feature.simType === 'workbench-sim') {
+    const label = document.createElement('label');
+    label.htmlFor = 'sim-serp-desc';
+    label.textContent = 'Test live SERP desktop pixel width (limit ~920px):';
+    const input = document.createElement('textarea');
+    input.id = 'sim-serp-desc';
+    input.rows = 3;
+    input.value =
+      'Chain-dependent HTTP requests with Angular httpResource and chain(). See how loading and errors propagate, why a 404 shows up as Dependency error, and how to unwrap .cause cleanly.';
+
+    const out = document.createElement('div');
+    out.className = 'sim-output';
+
+    const update = () => {
+      const m = estimateSerpMetrics({
+        title: 'Chain Angular resources without losing the real error',
+        metaDescription: input.value,
+        url: 'https://example.com/post/chain-errors'
+      });
+      out.textContent = `Desktop Width: ${m.descPx}px / ${m.descMaxPx}px (${input.value.length} chars) -> ${
+        m.descTruncates ? '⚠ TRUNCATES IN GOOGLE SERP' : '✓ FITS CLEANLY'
+      }\nPreview: "${m.descPreview}"`;
+    };
+    input.addEventListener('input', update);
+    update();
+    box.append(label, input, out);
+    return box;
+  }
+
   if (feature.simType === 'cwv-sim') {
     const controls = document.createElement('div');
     controls.className = 'sim-controls';
     const lcpLabel = document.createElement('label');
     lcpLabel.htmlFor = 'sim-lcp-range';
-    lcpLabel.textContent = 'LCP: 1.9s';
+    lcpLabel.textContent = 'LCP: 1.9s · INP: 110ms';
     const lcpInput = document.createElement('input');
     lcpInput.id = 'sim-lcp-range';
     lcpInput.type = 'range';
@@ -530,7 +752,12 @@ function buildInteractiveSandbox(feature) {
     const update = () => {
       const ms = Number(lcpInput.value);
       lcpLabel.textContent = `LCP: ${(ms / 1000).toFixed(1)}s`;
-      const verdict = ms <= 2500 ? 'GOOD (Pass <= 2.5s)' : ms <= 4000 ? 'NEEDS IMPROVEMENT (2.5s–4.0s)' : 'POOR (> 4.0s — hurts page experience)';
+      const verdict =
+        ms <= 2500
+          ? 'GOOD (Pass <= 2.5s · NgOptimizedImage[fill] recognized without false CLS warnings)'
+          : ms <= 4000
+            ? 'NEEDS IMPROVEMENT (2.5s–4.0s)'
+            : 'POOR (> 4.0s, hurts page experience)';
       out.textContent = `Simulated LCP ${(ms / 1000).toFixed(1)}s -> ${verdict}`;
     };
     lcpInput.addEventListener('input', update);
@@ -544,43 +771,49 @@ function buildInteractiveSandbox(feature) {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'btn-primary';
-    btn.textContent = 'Preview Sample Issue Prompt';
+    btn.textContent = 'Preview Socratic [YOUR_TAKE] Prompt';
     const out = document.createElement('div');
     out.className = 'sim-output';
-    out.textContent = 'Click above to preview the exact prompt copied for an AI-cliché issue.';
+    out.textContent = 'Click above to preview the Socratic anti-slop humanizer prompt.';
     btn.addEventListener('click', () => {
       const sampleSnap = {
-        url: 'https://blog.alidevhub.com/post/sample',
-        origin: 'https://blog.alidevhub.com',
+        url: 'https://example.com/post/sample',
+        origin: 'https://example.com',
         pathname: '/post/sample',
         title: 'Angular Signals Architecture Notes',
         metaDescription: 'Practical lessons from migrating state to Angular signals.',
-        headings: [{ tag: 'h1', auditId: 'h1', text: 'Angular Signals Architecture Notes' }],
+        headings: [
+          { tag: 'h1', auditId: 'h1', text: 'Angular Signals Architecture Notes' },
+          { tag: 'h2', auditId: 'h2', text: 'I. Introduction: A New Dawn' }
+        ],
         allH1s: [{ auditId: 'h1', text: 'Angular Signals Architecture Notes' }],
-        paragraphs: [{ auditId: 'p1', tag: 'p', text: "In today's fast-paced digital world, let's delve into Angular signals.", wordCount: 11 }],
+        paragraphs: [
+          {
+            auditId: 'p1',
+            tag: 'p',
+            text: "In today's fast-paced digital world, let's delve into this paradigm shift and Effortless Excellence.",
+            wordCount: 260
+          }
+        ],
         images: [],
         jsonLdBlocks: [],
-        canonicals: ['https://blog.alidevhub.com/post/sample'],
+        canonicals: ['https://example.com/post/sample'],
         robotsDirectives: [],
         externalMainLinks: [],
         trustLinks: [],
-        authorElements: ['Ali Gamal'],
+        authorElements: ['Alex Rivera'],
         timeElements: [],
         hiddenTextCandidates: [],
         mainContainerTag: 'article',
-        mainProseWords: 11,
-        totalBodyWords: 11,
+        mainProseWords: 260,
+        totalBodyWords: 260,
         codeBlockCount: 1,
         tableCount: 0,
         blockquoteCount: 0,
         figureCount: 0
       };
       const audit = auditPageSnapshot(sampleSnap);
-      out.textContent = buildEnhancementPrompt(audit, sampleSnap, {
-        checkIds: ['ai-cliche-density'],
-        includeContent: true,
-        audienceTone: 'technical'
-      });
+      out.textContent = buildSocraticHumanizerPrompt(audit, sampleSnap);
     });
     box.append(btn, out);
     return box;
@@ -589,7 +822,13 @@ function buildInteractiveSandbox(feature) {
   if (feature.simType === 'score-tester') {
     const out = document.createElement('div');
     out.className = 'sim-output';
-    out.textContent = 'Scorecard Thresholds:\n• 82–100 & 0 Risks  => ✓ Low Derank Risk\n• 62–81 or 1–2 Risks => ⚠ Needs Human Polish\n• <62 or >=3 Risks   => ✕ High Derank Risk';
+    out.textContent = [
+      'Dual Scorecard Thresholds (v1.1):',
+      '• Google SEO (82–100 & 0 Risks)  => ✓ Low Derank Risk',
+      '• Human Voice (85–100)           => ✓ Authentic Builder Voice',
+      '• Human Voice (65–84)            => ⚠ Mixed / Mild Textbook Tone',
+      '• Human Voice (<65)              => ✕ Heavy AI / Brochure Slop'
+    ].join('\n');
     box.appendChild(out);
     return box;
   }
@@ -628,7 +867,7 @@ function renderInspector() {
   const bad = document.createElement('div');
   bad.className = 'compare-bad';
   const badTitle = document.createElement('strong');
-  badTitle.textContent = '✕ Triggers Risk / Polish';
+  badTitle.textContent = '✕ Triggers Risk / Slop Alert';
   const badText = document.createElement('p');
   badText.textContent = f.badExample;
   bad.append(badTitle, badText);
@@ -636,7 +875,7 @@ function renderInspector() {
   const good = document.createElement('div');
   good.className = 'compare-good';
   const goodTitle = document.createElement('strong');
-  goodTitle.textContent = '✓ People-First & Compliant';
+  goodTitle.textContent = '✓ People-First & Authentic';
   const goodText = document.createElement('p');
   goodText.textContent = f.goodExample;
   good.append(goodTitle, goodText);
@@ -661,9 +900,10 @@ function renderInspector() {
 }
 
 function selectNode(nodeId, openDrawer = false) {
-  if (!NODE_BY_ID.has(nodeId)) return;
-  selectedId = nodeId;
-  history.replaceState(null, '', `#${nodeId}`);
+  const targetId = HASH_ALIASES[nodeId] || nodeId;
+  if (!NODE_BY_ID.has(targetId)) return;
+  selectedId = targetId;
+  history.replaceState(null, '', `#${targetId}`);
   if (openDrawer && inspectorDrawer.hidden) {
     inspectorDrawer.hidden = false;
     btnToggleDrawer.setAttribute('aria-expanded', 'true');
@@ -701,7 +941,6 @@ function startTour() {
   tourTimer = setInterval(step, 3400);
 }
 
-// Pan & Zoom Handlers
 boardViewport.addEventListener('pointerdown', (e) => {
   if (e.target.closest('button')) return;
   stopTour();
@@ -741,7 +980,7 @@ boardViewport.addEventListener(
     const mx = e.clientX - rect.left;
     const my = e.clientY - rect.top;
     const factor = e.deltaY < 0 ? 1.08 : 0.92;
-    const nextScale = Math.max(0.45, Math.min(1.6, view.scale * factor));
+    const nextScale = Math.max(0.42, Math.min(1.6, view.scale * factor));
     view.x = mx - ((mx - view.x) / view.scale) * nextScale;
     view.y = my - ((my - view.y) / view.scale) * nextScale;
     view.scale = nextScale;
@@ -756,7 +995,7 @@ btnZoomIn.addEventListener('click', () => {
 });
 
 btnZoomOut.addEventListener('click', () => {
-  view.scale = Math.max(0.45, view.scale - 0.12);
+  view.scale = Math.max(0.42, view.scale - 0.12);
   applyTransform(true);
 });
 
@@ -798,18 +1037,25 @@ nodeSearchInput.addEventListener('input', () => {
 });
 
 window.addEventListener('hashchange', () => {
-  const next = decodeURIComponent(location.hash.replace(/^#/, ''));
-  if (NODE_BY_ID.has(next)) {
-    selectNode(next, true);
-    panToNode(next, true);
-  }
+  const id = resolveHashId(location.hash);
+  selectNode(id);
+  panToNode(id, true);
 });
 
 window.addEventListener('resize', () => fitBoard(false));
 
+const qTheme = new URLSearchParams(location.search).get('theme');
+if (qTheme === 'dark' || qTheme === 'light' || qTheme === 'auto') {
+  themeMode = qTheme;
+  document.documentElement.dataset.theme = themeMode;
+  btnTheme.textContent = `Theme: ${themeMode[0].toUpperCase()}${themeMode.slice(1)}`;
+}
+
 renderMindmap();
 renderInspector();
-fitBoard(false);
-if (selectedId !== 'scorecard') {
-  panToNode(selectedId, false);
-}
+requestAnimationFrame(() => {
+  fitBoard(false);
+  if (location.hash && selectedId !== 'scorecard') {
+    panToNode(selectedId, false);
+  }
+});

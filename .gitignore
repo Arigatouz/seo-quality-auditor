@@ -1,5 +1,12 @@
 .DS_Store
 node_modules/
 *.log
+*.zip
 .env
 .env.*
+promo-video/out/
+promo-video/public/recordings/
+.agents/
+skills-lock.json
+website/dist/
+website/.astro/

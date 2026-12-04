@@ -4,17 +4,21 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="color-scheme" content="light dark">
-  <title>Google Quality &amp; Anti-Slop Auditor</title>
+  <meta name="description" content="Audit webpages and site feeds against Search quality and Human Voice anti-slop rules inside Chrome Side Panel.">
+  <meta name="author" content="AliDevHub">
+  <title>SEO Quality &amp; Anti-Slop Auditor</title>
   <link rel="stylesheet" href="sidepanel.css">
 </head>
 <body>
   <header class="topbar">
     <div class="topbar-row">
       <div class="brand">
-        <svg class="brand-mark" viewBox="0 0 40 40" width="32" height="32" aria-hidden="true">
-          <polygon points="0,0 32,0 40,8 40,40 0,40" fill="#0a0a0f" stroke="#2a2a3a" stroke-width="1.5"/>
-          <path d="M20 7 L9 32 M20 7 L31 32" stroke="#00f3ff" stroke-width="4" stroke-linecap="round"/>
-          <line x1="12" y1="24" x2="28" y2="24" stroke="#ff00ff" stroke-width="3.5" stroke-linecap="round"/>
+        <svg class="brand-mark" viewBox="0 0 48 48" width="32" height="32" aria-hidden="true">
+          <path d="M 8 3 L 36 3 L 45 12 L 45 40 Q 45 45 40 45 L 8 45 Q 3 45 3 40 L 3 8 Q 3 3 8 3 Z" fill="#0c0c16" stroke="#2d324c" stroke-width="1.8"/>
+          <line x1="29.5" y1="29.5" x2="37.5" y2="37.5" stroke="#ff00ff" stroke-width="4.2" stroke-linecap="round"/>
+          <path d="M 12.4 27.0 A 10.5 10.5 0 1 1 31.3 19.2" fill="none" stroke="#00f3ff" stroke-width="3.4" stroke-linecap="round"/>
+          <path d="M 30.7 24.9 A 10.5 10.5 0 0 1 17.1 30.7" fill="none" stroke="#ff00ff" stroke-width="3.4" stroke-linecap="round"/>
+          <path d="M 16.2 21.2 L 19.7 24.7 L 26.5 17.6" fill="none" stroke="#05ffa1" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
         <div class="brand-meta">
           <h1 class="brand-title">SEO Quality &amp; Anti-Slop</h1>
@@ -22,8 +26,8 @@
         </div>
       </div>
       <div class="topbar-actions">
-        <button type="button" id="btn-open-guide" class="btn-icon" title="Open interactive visual guide">Guide ?</button>
-        <button type="button" id="btn-open-settings" class="btn-icon" title="Prompt &amp; AI settings" aria-label="Open settings">⚙</button>
+        <button type="button" id="btn-open-guide" class="btn-icon" title="Open interactive visual mindmap">Guide ?</button>
+        <button type="button" id="btn-open-settings" class="btn-icon" title="Voice, prompt &amp; AI settings" aria-label="Open settings">⚙</button>
         <button type="button" id="btn-audit" class="btn-primary">Audit</button>
       </div>
     </div>
@@ -35,123 +39,304 @@
         <button type="button" id="btn-clear-highlights" class="btn-ghost" hidden>Clear highlights</button>
       </div>
       <div class="toolbar-buttons">
-        <button type="button" id="btn-export" class="btn-ghost" disabled>Copy MD Report</button>
-        <button type="button" id="btn-copy-all-prompt" class="btn-ghost" disabled>Copy All Prompt</button>
+        <button type="button" id="btn-export" class="btn-ghost" disabled>Copy MD</button>
+        <button type="button" id="btn-copy-all-prompt" class="btn-ghost" disabled>Copy Fix Prompt</button>
         <button type="button" id="btn-ai-review" class="btn-ghost" disabled>AI Review</button>
-        <button type="button" id="btn-clear-reaudit" class="btn-ghost" title="Clear old audit + URL baseline history and run a fresh audit" disabled>Clear &amp; Re-audit</button>
+        <button type="button" id="btn-clear-reaudit" class="btn-ghost" title="Clear URL baseline history and run a fresh audit" disabled>Clear &amp; Re-audit</button>
       </div>
     </div>
   </header>
 
-  <main class="container">
+  <main class="container" id="main-panels">
     <section id="status-banner" class="notice" aria-live="polite" hidden></section>
+    <section id="permission-prompt-card" class="action-card" aria-live="polite" hidden></section>
+
+    <section id="ai-progress-card" class="ai-progress-card" role="status" aria-live="polite" aria-busy="true" hidden>
+      <div class="ai-progress-scanbar" aria-hidden="true"></div>
+      <div class="ai-progress-head">
+        <div class="ai-progress-title-row">
+          <span class="ai-orb-spinner" aria-hidden="true"></span>
+          <div class="ai-progress-titles">
+            <strong id="ai-progress-title" class="ai-progress-title">AI Model Is Reviewing Your Page</strong>
+            <span id="ai-progress-model" class="ai-progress-model">Preparing prompt...</span>
+          </div>
+        </div>
+        <div class="ai-progress-meta">
+          <span id="ai-progress-timer" class="ai-progress-timer">0.0s</span>
+          <button type="button" id="btn-ai-cancel" class="btn-ghost btn-ai-cancel">Cancel</button>
+        </div>
+      </div>
+      <ol id="ai-progress-steps" class="ai-progress-steps" aria-label="AI review stages">
+        <li data-ai-step="0" class="is-done"><span class="ai-step-dot" aria-hidden="true"></span><span>Fencing page excerpt &amp; deterministic audit signals</span></li>
+        <li data-ai-step="1" class="is-active"><span class="ai-step-dot" aria-hidden="true"></span><span id="ai-progress-stage-text">Waiting for model response...</span></li>
+        <li data-ai-step="2"><span class="ai-step-dot" aria-hidden="true"></span><span>Verifying flagged quotes verbatim against page text</span></li>
+      </ol>
+      <div class="ai-progress-skeleton" aria-hidden="true">
+        <span class="ai-skel-pill"></span>
+        <span class="ai-skel-pill is-short"></span>
+        <span class="ai-skel-line"></span>
+        <span class="ai-skel-line is-mid"></span>
+      </div>
+      <p id="ai-progress-hint" class="ai-progress-hint">Reasoning and on-device models can take 5 to 30 seconds. You can keep reading or cancel anytime.</p>
+    </section>
+
+    <section id="empty-onboarding" class="onboarding-card" aria-labelledby="onboarding-title" hidden>
+      <h2 id="onboarding-title" class="section-title">Ready to Audit Any Webpage</h2>
+      <p class="body-copy">
+        Open any <code>http://</code> or <code>https://</code> article, landing page, or local dev preview, then click <strong>Audit</strong> to inspect Search quality and writing voice locally.
+      </p>
+      <ul class="evidence-list">
+        <li><strong>Dual Scorecards (0–100):</strong> Technical Search quality separated from Human Voice &amp; Anti-Slop craft.</li>
+        <li><strong>Live Workbench &amp; Spotlight:</strong> Pixel-width SERP preview, <code>&lt;5ms</code> draft re-scorer, and on-page highlights.</li>
+        <li><strong>Local-First Privacy:</strong> Deterministic audits stay 100% on-device; optional AI Review supports zero-key Chrome Built-in AI.</li>
+      </ul>
+      <div class="card-actions">
+        <button type="button" id="btn-onboarding-features" class="btn-primary">Features &amp; How-To ↗</button>
+        <button type="button" id="btn-onboarding-guide" class="btn-ghost">SEO Mindmap ↗</button>
+      </div>
+    </section>
 
     <section id="scorecard" class="scorecard" aria-labelledby="score-heading" hidden>
-      <div class="score-ring-wrap">
-        <div id="score-value" class="score-number">--</div>
-        <div class="score-caption">Alignment</div>
-        <div id="score-delta" class="score-delta" hidden></div>
+      <h2 id="score-heading" class="visually-hidden">Dual Audit Score Summary</h2>
+      <div class="dual-rings">
+        <div class="score-ring-box">
+          <div class="ring-gauge-wrap">
+            <svg class="ring-svg" viewBox="0 0 64 64" width="60" height="60" aria-hidden="true">
+              <circle class="ring-track" cx="32" cy="32" r="27"></circle>
+              <circle id="seo-ring-arc" class="ring-arc" cx="32" cy="32" r="27" stroke-dasharray="169.65" stroke-dashoffset="169.65"></circle>
+            </svg>
+            <span id="score-value" class="score-number">--</span>
+          </div>
+          <div class="score-caption">Search SEO</div>
+          <div id="score-delta" class="score-delta" hidden></div>
+        </div>
+
+        <div class="score-ring-box score-ring-voice">
+          <div class="ring-gauge-wrap">
+            <svg class="ring-svg" viewBox="0 0 64 64" width="60" height="60" aria-hidden="true">
+              <circle class="ring-track" cx="32" cy="32" r="27"></circle>
+              <circle id="voice-ring-arc" class="ring-arc ring-arc-voice" cx="32" cy="32" r="27" stroke-dasharray="169.65" stroke-dashoffset="169.65"></circle>
+            </svg>
+            <span id="voice-score-value" class="score-number score-number-voice">--</span>
+          </div>
+          <div class="score-caption">Human Voice</div>
+          <div id="voice-score-delta" class="score-delta" hidden></div>
+        </div>
       </div>
+
       <div class="score-details">
         <div class="score-header">
-          <h2 id="score-heading" class="visually-hidden">Audit Score Summary</h2>
           <span id="risk-badge" class="badge badge-info">Pending</span>
+          <span id="voice-badge" class="badge badge-neutral">Voice --</span>
           <span id="page-type-badge" class="badge badge-neutral">Page</span>
         </div>
         <p id="risk-summary" class="risk-summary"></p>
+        <div id="pillars-grid" class="pillars-grid" aria-label="Pillar sub-scores"></div>
         <div id="quick-metrics" class="metrics-grid"></div>
       </div>
     </section>
 
     <p class="caveat">
-      <strong>Note:</strong> Measures observable signals mapped to Google Search Central &amp; Quality Rater docs. SpamBrain weights are proprietary.
-      <a id="caveat-guide-link" href="#">Visual Guide ↗</a>
+      <strong>Verified Signals:</strong> Deterministic DOM, Schema &amp; Voice Craft checks mapped to verbatim Nov 2026 Google Search Central docs.
+      <a id="caveat-guide-link" href="#">Mindmap ↗</a>
     </p>
 
     <div class="tablist" role="tablist" aria-label="Audit views">
-      <button type="button" role="tab" class="tab-btn" id="tab-all" data-tab="all" aria-selected="true">All Checks</button>
-      <button type="button" role="tab" class="tab-btn" id="tab-issues" data-tab="issues" aria-selected="false">Issues (<span id="issues-count">0</span>)</button>
-      <button type="button" role="tab" class="tab-btn" id="tab-site" data-tab="site" aria-selected="false">Site &amp; Links</button>
-      <button type="button" role="tab" class="tab-btn" id="tab-history" data-tab="history" aria-selected="false">History</button>
-      <button type="button" role="tab" class="tab-btn" id="tab-docs" data-tab="docs" aria-selected="false">2026 Docs</button>
+      <button type="button" role="tab" class="tab-btn" id="tab-all" data-tab="all" aria-selected="true" tabindex="0">SEO (<span id="seo-checks-count">16</span>)</button>
+      <button type="button" role="tab" class="tab-btn" id="tab-issues" data-tab="issues" aria-selected="false" tabindex="-1">Issues (<span id="issues-count">0</span>)</button>
+      <button type="button" role="tab" class="tab-btn" id="tab-voice" data-tab="voice" aria-selected="false" tabindex="-1">Voice (<span id="voice-issues-count">0</span>)</button>
+      <button type="button" role="tab" class="tab-btn" id="tab-workbench" data-tab="workbench" aria-selected="false" tabindex="-1">Workbench</button>
+      <button type="button" role="tab" class="tab-btn" id="tab-site" data-tab="site" aria-selected="false" tabindex="-1">Site &amp; Links</button>
+      <button type="button" role="tab" class="tab-btn" id="tab-history" data-tab="history" aria-selected="false" tabindex="-1">History</button>
+      <button type="button" role="tab" class="tab-btn" id="tab-docs" data-tab="docs" aria-selected="false" tabindex="-1">2026 Docs</button>
     </div>
 
-    <div id="panel-checks" role="tabpanel" aria-labelledby="tab-all" tabindex="0">
-      <section id="ai-review-card" class="ai-card" hidden></section>
+    <div class="tabpanels-stack">
+      <div id="panel-checks" role="tabpanel" aria-labelledby="tab-all" tabindex="0">
+        <div class="panel-inner">
+          <section id="ai-review-card" class="ai-card" hidden></section>
 
-      <section class="accordion" aria-labelledby="checks-heading">
-        <div class="section-bar">
-          <h2 id="checks-heading" class="section-title">Rule-by-Rule Audit</h2>
-          <button type="button" id="btn-toggle-all" class="btn-ghost" commandfor="checks-list" command="--toggle-all" aria-expanded="false">
-            <span class="expand-text">Expand all</span>
-            <span class="collapse-text">Collapse all</span>
-          </button>
+          <section class="accordion" aria-labelledby="checks-heading">
+            <div class="section-bar">
+              <h2 id="checks-heading" class="section-title">Search Quality &amp; Technical Checks</h2>
+              <button type="button" id="btn-toggle-all" class="btn-ghost" commandfor="checks-list" command="--toggle-all" aria-expanded="false">
+                <span class="expand-text">Expand all</span>
+                <span class="collapse-text">Collapse all</span>
+              </button>
+            </div>
+            <div id="checks-list" class="accordion-list"></div>
+          </section>
         </div>
-        <div id="checks-list" class="accordion-list"></div>
-      </section>
+      </div>
+
+      <div id="panel-voice" role="tabpanel" aria-labelledby="tab-voice" hidden="until-found">
+        <div class="panel-inner">
+          <section class="panel-section" aria-labelledby="voice-heading">
+            <div class="section-bar">
+              <h2 id="voice-heading" class="section-title">Human Voice, Anti-Slop &amp; Reader Resonance</h2>
+              <button type="button" id="btn-copy-socratic" class="btn-primary" disabled>Copy [YOUR_TAKE] Prompt</button>
+            </div>
+            <p id="voice-mode-banner" class="muted-text">Audit a page to inspect brochure hype, outline scaffolding, rhythm, and Socratic reflection prompts.</p>
+            <div id="voice-socratic-box" class="stack"></div>
+            <div id="voice-checks-list" class="accordion-list"></div>
+          </section>
+        </div>
+      </div>
+
+      <div id="panel-workbench" role="tabpanel" aria-labelledby="tab-workbench" hidden="until-found">
+        <div class="panel-inner">
+          <section class="panel-section" aria-labelledby="workbench-heading">
+            <div class="section-bar">
+              <h2 id="workbench-heading" class="section-title">Live SERP, Draft Re-Scorer &amp; Tag Workbench</h2>
+              <button type="button" id="btn-wb-reset" class="btn-ghost">Reset to Page</button>
+            </div>
+
+            <div id="serp-preview-card" class="serp-card" aria-label="Search result preview">
+              <div id="serp-breadcrumb" class="serp-breadcrumb">example.com</div>
+              <div id="serp-title" class="serp-title">Audit a page or type below to preview SERP snippet</div>
+              <div id="serp-desc" class="serp-desc">Pixel-accurate truncation preview (~600px title, ~920px description) updates as you type.</div>
+              <div id="wb-live-scores" class="wb-score-strip"></div>
+            </div>
+
+            <div class="wb-fields">
+              <div class="field">
+                <div class="field-label-row">
+                  <label for="wb-title">&lt;title&gt;</label>
+                  <span id="wb-title-meter" class="meter-pill">0 chars · 0 / 600px</span>
+                </div>
+                <input type="text" id="wb-title" placeholder="Concise descriptive <title> (<= 65 chars)" autocomplete="off">
+              </div>
+
+              <div class="field">
+                <div class="field-label-row">
+                  <label for="wb-h1">Primary &lt;h1&gt;</label>
+                  <span class="hint">Matches search intent</span>
+                </div>
+                <input type="text" id="wb-h1" placeholder="Visible primary <h1> heading" autocomplete="off">
+              </div>
+
+              <div class="field">
+                <div class="field-label-row">
+                  <label for="wb-desc">Meta Description</label>
+                  <span id="wb-desc-meter" class="meter-pill">0 chars · 0 / 920px</span>
+                </div>
+                <textarea id="wb-desc" rows="3" placeholder="Unique 110–158 char summary stating the problem and concrete fix"></textarea>
+              </div>
+
+              <div class="field">
+                <div class="field-label-row">
+                  <label for="wb-draft-body">Test Rewritten Prose / Markdown (Optional)</label>
+                  <span class="hint">Live Voice + SEO re-score</span>
+                </div>
+                <textarea id="wb-draft-body" rows="5" placeholder="Paste rewritten paragraphs or full Markdown (# H1, ## H2, ```code```) to verify Voice & SEO score before publishing..."></textarea>
+              </div>
+            </div>
+
+            <div class="card-actions">
+              <button type="button" id="btn-wb-copy-head" class="btn-primary">Copy &lt;head&gt; + JSON-LD</button>
+              <button type="button" id="btn-wb-toggle-code" class="btn-ghost">Preview Generated Markup</button>
+            </div>
+            <pre id="wb-code-preview" class="code-preview" hidden></pre>
+
+            <h3 class="subsection-title">Auto-Measured &lt;img&gt; Fix Snippets</h3>
+            <div id="wb-image-fixes" class="stack"></div>
+          </section>
+        </div>
+      </div>
+
+      <div id="panel-site" role="tabpanel" aria-labelledby="tab-site" hidden="until-found">
+        <div class="panel-inner">
+          <section class="panel-section" aria-labelledby="site-heading">
+            <div class="section-bar">
+              <h2 id="site-heading" class="section-title">Site-Wide Feed/Sitemap &amp; Backlog</h2>
+              <div class="toolbar-buttons">
+                <select id="site-limit-select" class="compact-select" aria-label="Max pages to deep audit">
+                  <option value="10">10 URLs</option>
+                  <option value="25" selected>25 URLs</option>
+                  <option value="all">All URLs</option>
+                </select>
+                <button type="button" id="btn-scan-site" class="btn-ghost">Scan Feed</button>
+                <button type="button" id="btn-deep-audit" class="btn-primary">Deep Audit</button>
+                <button type="button" id="btn-copy-backlog" class="btn-ghost" disabled>Copy MD</button>
+                <button type="button" id="btn-copy-csv" class="btn-ghost" disabled>Copy CSV</button>
+                <button type="button" id="btn-copy-json" class="btn-ghost" disabled>Copy JSON</button>
+              </div>
+            </div>
+            <p class="muted-text">
+              Auto-discovers page <code>&lt;link rel="alternate"&gt;</code> feeds, <code>/feed</code>, <code>/feed.xml</code>, <code>/rss.xml</code>, <code>/sitemap_index.xml</code>, <code>/sitemap.xml</code>, and <code>robots.txt</code>, distinguishing CMS batch migrations and <code>hreflang</code> locales from <a href="https://developers.google.com/search/docs/essentials/spam-policies#scaled-content" target="_blank" rel="noopener noreferrer">Scaled Content Abuse ↗</a>.
+            </p>
+            <div id="site-results" class="stack"></div>
+            <div id="deep-audit-results" class="stack"></div>
+            <div id="internal-links-results" class="stack"></div>
+          </section>
+        </div>
+      </div>
+
+      <div id="panel-history" role="tabpanel" aria-labelledby="tab-history" hidden="until-found">
+        <div class="panel-inner">
+          <section class="panel-section" aria-labelledby="history-heading">
+            <div class="section-bar">
+              <h2 id="history-heading" class="section-title">Before / After Score History</h2>
+              <button type="button" id="btn-clear-history" class="btn-ghost">Clear History</button>
+            </div>
+            <p class="muted-text">Tracks both Search SEO and Human Voice deltas per URL locally in <code>chrome.storage.local</code>.</p>
+            <div id="history-list" class="stack"></div>
+          </section>
+        </div>
+      </div>
+
+      <div id="panel-docs" role="tabpanel" aria-labelledby="tab-docs" hidden="until-found">
+        <div class="panel-inner">
+          <section class="panel-section" aria-labelledby="docs-heading">
+            <div class="section-bar">
+              <h2 id="docs-heading" class="section-title">Verified 2026 Search Updates &amp; Verbatim Quotes</h2>
+              <div class="inline-actions">
+                <button type="button" id="btn-open-pipeline" class="btn-ghost">Pipeline ↗</button>
+                <button type="button" id="btn-open-features" class="btn-ghost">Features &amp; How-To ↗</button>
+              </div>
+            </div>
+            <div id="timeline-list" class="stack"></div>
+            <h3 class="subsection-title">Official Documentation Map</h3>
+            <div id="docs-catalog-list" class="stack"></div>
+          </section>
+        </div>
+      </div>
     </div>
 
-    <div id="panel-site" role="tabpanel" aria-labelledby="tab-site" hidden>
-      <section class="panel-section" aria-labelledby="site-heading">
-        <div class="section-bar">
-          <h2 id="site-heading" class="section-title">Site-Wide Scan &amp; Deep Post Audit</h2>
-          <div class="toolbar-buttons">
-            <button type="button" id="btn-scan-site" class="btn-ghost">Scan Feed</button>
-            <button type="button" id="btn-deep-audit" class="btn-primary">Deep Audit (10 Posts)</button>
-          </div>
-        </div>
-        <p class="muted-text">
-          Inspects <code>/feed.xml</code> or <code>/sitemap.xml</code> for scaled content spikes, audits up to 10 recent posts by score, and finds internal linking or cannibalization opportunities (<a href="https://developers.google.com/search/docs/essentials/spam-policies#scaled-content" target="_blank" rel="noopener noreferrer">Scaled Content Abuse ↗</a>).
-        </p>
-        <div id="site-results" class="stack"></div>
-        <div id="deep-audit-results" class="stack"></div>
-        <div id="internal-links-results" class="stack"></div>
-      </section>
-    </div>
-
-    <div id="panel-history" role="tabpanel" aria-labelledby="tab-history" hidden>
-      <section class="panel-section" aria-labelledby="history-heading">
-        <div class="section-bar">
-          <h2 id="history-heading" class="section-title">Before / After Score History</h2>
-          <button type="button" id="btn-clear-history" class="btn-ghost">Clear History</button>
-        </div>
-        <p class="muted-text">Saved locally in <code>chrome.storage.local</code> per URL so you can verify score improvements after editing.</p>
-        <div id="history-list" class="stack"></div>
-      </section>
-    </div>
-
-    <div id="panel-docs" role="tabpanel" aria-labelledby="tab-docs" hidden>
-      <section class="panel-section" aria-labelledby="docs-heading">
-        <div class="section-bar">
-          <h2 id="docs-heading" class="section-title">Verified 2026 Google Updates &amp; References</h2>
-          <button type="button" id="btn-open-features" class="btn-ghost">Features &amp; How-To ↗</button>
-        </div>
-        <div id="timeline-list" class="stack"></div>
-        <h3 class="subsection-title">Official Documentation Map</h3>
-        <div id="docs-catalog-list" class="stack"></div>
-      </section>
-    </div>
+    <footer class="panel-footer">
+      <span>SEO Quality &amp; Anti-Slop Auditor · Local-first</span>
+      <span>Built by <a href="https://alidevhub.com" target="_blank" rel="noopener noreferrer">AliDevHub</a></span>
+    </footer>
   </main>
 
   <dialog id="settings-dialog" closedby="any" aria-labelledby="settings-title">
     <form id="settings-form" method="dialog" class="settings-form">
       <div class="dialog-header">
-        <h2 id="settings-title" class="section-title">Extension &amp; Prompt Settings</h2>
+        <h2 id="settings-title" class="section-title">Extension, Voice &amp; AI Settings</h2>
         <button type="submit" formnovalidate value="cancel" class="btn-ghost" aria-label="Close settings">Close ✕</button>
       </div>
 
       <fieldset class="fieldset">
-        <legend>Automation &amp; Theme</legend>
+        <legend>Automation, Voice Profile &amp; Theme</legend>
         <div class="checkbox-row">
           <input type="checkbox" id="opt-auto-audit" name="autoAudit">
           <label for="opt-auto-audit">Auto-audit when switching or loading tabs</label>
         </div>
         <div class="field">
+          <label for="opt-voice-profile">Human Voice Calibration</label>
+          <select id="opt-voice-profile" name="voiceProfile">
+            <option value="auto">Auto-Adapt (Builder on posts · Relaxed on cheat-sheets &amp; portfolios)</option>
+            <option value="builder">Direct Builder Voice (Require lived friction &amp; punchy hooks)</option>
+            <option value="editorial">Docs / Editorial (Neutral 3rd-Person, No I/My Penalty)</option>
+            <option value="reference">Reference / Cheat-Sheet Mode (Commands &amp; API docs)</option>
+          </select>
+        </div>
+        <div class="field">
           <label for="opt-theme">Color Theme</label>
           <select id="opt-theme" name="theme">
             <option value="auto">Auto (Follow System)</option>
-            <option value="dark">AliDevHub Dark (Cyberpunk Neon-Noir)</option>
-            <option value="light">AliDevHub Light</option>
+            <option value="dark">Dark (Neon-Noir)</option>
+            <option value="light">Light (High Contrast)</option>
           </select>
         </div>
       </fieldset>
@@ -181,10 +366,11 @@
       </fieldset>
 
       <fieldset class="fieldset">
-        <legend>Optional AI Semantic Reviewer (BYO Key)</legend>
+        <legend>Quote-Verified AI Critic (Local Chrome AI or BYO Key)</legend>
         <div class="field">
           <label for="opt-ai-provider">Provider</label>
           <select id="opt-ai-provider" name="aiProvider">
+            <option value="chrome-ai">Chrome Built-in AI (Local Gemini Nano, No Key)</option>
             <option value="gemini">Google Gemini API</option>
             <option value="openai">OpenAI API</option>
             <option value="deepseek">DeepSeek API</option>
@@ -197,18 +383,21 @@
           <label for="opt-ai-model">Model ID</label>
           <input type="text" id="opt-ai-model" name="aiModel" placeholder="gemini-2.5-flash" autocorrect="off" autocapitalize="none" spellcheck="false">
         </div>
-        <div class="field">
-          <label for="opt-ai-key">API Key (stored locally in Chrome only)</label>
+        <div class="field" id="ai-key-field">
+          <label for="opt-ai-key">API Key (stored locally on-device only)</label>
           <div class="password-row">
             <input type="password" id="opt-ai-key" name="aiApiKey" aria-describedby="ai-key-help" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false">
             <button type="button" id="btn-toggle-key" class="btn-ghost" aria-pressed="false" aria-label="Show API key">Show</button>
           </div>
-          <span id="ai-key-help" class="hint">Keys are saved per provider in Chrome local storage and sent only to your selected provider.</span>
+          <span id="ai-key-help" class="hint">Keys stay on-device. Clicking AI Review with a cloud provider sends the active tab's URL, headings, and up to 4,800 chars of prose directly to that provider.</span>
         </div>
-        <div class="field">
-          <label for="opt-ai-endpoint">Custom Endpoint URL (optional)</label>
+        <div class="checkbox-row" id="ai-session-field">
+          <input type="checkbox" id="opt-ai-session-only" name="aiSessionOnly">
+          <label for="opt-ai-session-only">Session-only API keys (clear when Chrome closes)</label>
+        </div>
+        <div class="field" id="ai-endpoint-field">
+          <label for="opt-ai-endpoint">Custom Endpoint URL (HTTPS or localhost only, optional)</label>
           <input type="url" id="opt-ai-endpoint" name="aiEndpointOverride" placeholder="Leave blank for default provider endpoint" autocorrect="off" autocapitalize="none" spellcheck="false">
-          <span class="hint">Optional override (e.g., Z.ai Coding Plan: <code>https://api.z.ai/api/coding/paas/v4/chat/completions</code>).</span>
         </div>
         <div id="ai-test-status" class="notice" role="status" aria-live="polite" hidden></div>
       </fieldset>
