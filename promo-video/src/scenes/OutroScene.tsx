@@ -1,6 +1,6 @@
 import React from "react";
 import { Video } from "@remotion/media";
-import { Easing, interpolate, staticFile, useCurrentFrame } from "remotion";
+import { Easing, interpolate, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import {
   BrandLogoMark,
   CyberBackdrop,
@@ -14,40 +14,51 @@ const PILLARS = [
     label: "Dual Rulesets",
     sub: "Search SEO & CWV + Human Voice Anti-Slop",
     color: COLORS.cyan,
+    activeStartSec: 0.3,
+    activeEndSec: 4.6,
   },
   {
     stat: "0 Keys",
     label: "Chrome Built-in AI",
-    sub: "Local Gemini Nano + 6 BYO-key cloud providers",
+    sub: "Local Gemini Nano + 6 cloud APIs",
     color: COLORS.magenta,
+    activeStartSec: 4.6,
+    activeEndSec: 8.5,
   },
   {
     stat: "50 / 50",
     label: "Automated Tests",
     sub: "1:1 DOM/HTML parity + 26 verified Google docs",
     color: COLORS.mint,
+    activeStartSec: 8.5,
+    activeEndSec: 10.8,
   },
   {
     stat: "100%",
     label: "Local & Private",
-    sub: "Zero developer telemetry · MIT Open Source",
+    sub: "Zero telemetry · MIT Open Source",
     color: COLORS.yellow,
+    activeStartSec: 10.8,
+    activeEndSec: 14.1,
   },
 ] as const;
 
 export const OutroScene: React.FC = () => {
   const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const sec = frame / fps;
+  const ctaActive = sec >= 14.1;
 
   return (
     <CyberBackdrop accent={COLORS.cyan}>
       <div
         style={{
           position: "absolute",
-          inset: "58px 84px 86px 84px",
+          inset: "48px 84px 250px 84px",
           display: "flex",
           flexDirection: "column",
-          justifyContent: "space-between",
-          gap: 24,
+          justifyContent: "flex-start",
+          gap: 28,
         }}
       >
         {/* Top Hero + Live Recording Montage Strip */}
@@ -117,7 +128,7 @@ export const OutroScene: React.FC = () => {
             }}
           >
             <Video
-              src={staticFile("recordings/14-f12-docs.mp4")}
+              src={staticFile("recordings/14b-f12-interactive-guide.mp4")}
               muted
               loop
               objectFit="cover"
@@ -138,68 +149,77 @@ export const OutroScene: React.FC = () => {
             width: "100%",
           }}
         >
-          {PILLARS.map((p, idx) => (
-            <div
-              key={p.label}
-              style={{
-                padding: "24px 20px",
-                borderRadius: 16,
-                backgroundColor: COLORS.bgSurface,
-                border: `1.5px solid ${p.color}66`,
-                display: "flex",
-                flexDirection: "column",
-                alignItems: "center",
-                textAlign: "center",
-                gap: 8,
-                opacity: interpolate(frame, [18 + idx * 8, 34 + idx * 8], [0, 1], {
-                  extrapolateLeft: "clamp",
-                  extrapolateRight: "clamp",
-                }),
-                translate: interpolate(
-                  frame,
-                  [18 + idx * 8, 34 + idx * 8],
-                  ["0px 22px", "0px 0px"],
-                  {
-                    extrapolateLeft: "clamp",
-                    extrapolateRight: "clamp",
-                    easing: Easing.bezier(0.16, 1, 0.3, 1),
-                  },
-                ),
-              }}
-            >
+          {PILLARS.map((p, idx) => {
+            const isHighlighted = sec >= p.activeStartSec && sec < p.activeEndSec;
+            const enterOpacity = interpolate(frame, [10 + idx * 6, 24 + idx * 6], [0, 1], {
+              extrapolateLeft: "clamp",
+              extrapolateRight: "clamp",
+            });
+            return (
               <div
+                key={p.label}
                 style={{
-                  fontFamily: FONTS.display,
-                  fontSize: 44,
-                  fontWeight: 800,
-                  color: p.color,
+                  padding: "22px 20px",
+                  borderRadius: 16,
+                  backgroundColor: isHighlighted ? `${p.color}16` : COLORS.bgSurface,
+                  border: `2px solid ${isHighlighted ? p.color : `${p.color}55`}`,
+                  boxShadow: isHighlighted
+                    ? `0 0 34px ${p.color}44, inset 0 0 22px ${p.color}18`
+                    : "none",
+                  transform: isHighlighted ? "scale(1.045) translateY(-4px)" : "scale(1)",
+                  display: "flex",
+                  flexDirection: "column",
+                  alignItems: "center",
+                  textAlign: "center",
+                  gap: 8,
+                  opacity: enterOpacity,
+                  translate: interpolate(
+                    frame,
+                    [10 + idx * 6, 24 + idx * 6],
+                    ["0px 20px", "0px 0px"],
+                    {
+                      extrapolateLeft: "clamp",
+                      extrapolateRight: "clamp",
+                      easing: Easing.bezier(0.16, 1, 0.3, 1),
+                    },
+                  ),
                 }}
               >
-                {p.stat}
+                <div
+                  style={{
+                    fontFamily: FONTS.display,
+                    fontSize: 44,
+                    fontWeight: 800,
+                    color: p.color,
+                    textShadow: isHighlighted ? `0 0 18px ${p.color}88` : "none",
+                  }}
+                >
+                  {p.stat}
+                </div>
+                <div
+                  style={{
+                    fontFamily: FONTS.display,
+                    fontSize: 24,
+                    fontWeight: 700,
+                  }}
+                >
+                  {p.label}
+                </div>
+                <div
+                  style={{
+                    fontSize: 18,
+                    lineHeight: 1.35,
+                    color: isHighlighted ? COLORS.textPrimary : COLORS.textSecondary,
+                  }}
+                >
+                  {p.sub}
+                </div>
               </div>
-              <div
-                style={{
-                  fontFamily: FONTS.display,
-                  fontSize: 24,
-                  fontWeight: 700,
-                }}
-              >
-                {p.label}
-              </div>
-              <div
-                style={{
-                  fontSize: 18,
-                  lineHeight: 1.35,
-                  color: COLORS.textSecondary,
-                }}
-              >
-                {p.sub}
-              </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
 
-        {/* CTA Footer */}
+        {/* CTA Footer (glows in sync with "Install SEO Quality & Anti-Slop Auditor, built by AliDevHub") */}
         <div
           style={{
             display: "flex",
@@ -207,10 +227,13 @@ export const OutroScene: React.FC = () => {
             justifyContent: "center",
             padding: "16px 32px",
             borderRadius: 14,
-            backgroundColor: COLORS.bgCard,
-            border: `2px solid ${COLORS.cyan}`,
-            boxShadow: `0 0 36px ${COLORS.cyan}26`,
-            opacity: interpolate(frame, [42, 64], [0, 1], {
+            backgroundColor: ctaActive ? `${COLORS.cyan}1a` : COLORS.bgCard,
+            border: `2px solid ${ctaActive ? COLORS.cyan : COLORS.borderBright}`,
+            boxShadow: ctaActive
+              ? `0 0 46px ${COLORS.cyan}55, inset 0 0 24px ${COLORS.cyan}1c`
+              : `0 0 22px ${COLORS.cyan}1a`,
+            transform: ctaActive ? "scale(1.02)" : "scale(1)",
+            opacity: interpolate(frame, [30, 48], [0, 1], {
               extrapolateLeft: "clamp",
               extrapolateRight: "clamp",
             }),
@@ -221,10 +244,10 @@ export const OutroScene: React.FC = () => {
               fontFamily: FONTS.mono,
               fontSize: 23,
               fontWeight: 700,
-              color: COLORS.cyan,
+              color: ctaActive ? COLORS.textPrimary : COLORS.cyan,
             }}
           >
-            Built by AliDevHub · v1.1.0 · alidevhub.com
+            Install Free · Built by <strong style={{ color: COLORS.cyan }}>AliDevHub</strong> · v1.1.0 · alidevhub.com
           </span>
         </div>
       </div>

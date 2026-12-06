@@ -10,7 +10,7 @@ export type VoiceChapterTiming = {
   readonly startFrame: number;
 };
 
-export const VOICE_TOTAL_FRAMES = 11588;
+export const VOICE_TOTAL_FRAMES = 12250;
 
 export const VOICE_CHAPTERS: readonly VoiceChapterTiming[] = [
   {
@@ -144,23 +144,33 @@ export const VOICE_CHAPTERS: readonly VoiceChapterTiming[] = [
     "startFrame": 9256
   },
   {
-    "id": "14-f12-docs-tour",
-    "label": "12 / 12 · Visual Tour, Mindmap & 2026 Docs",
-    "audioFile": "voice/14-f12-docs-tour.mp3",
+    "id": "14a-f12-themes-docs",
+    "label": "12A / 12 · Copy MD, Themes & 2026 Docs",
+    "audioFile": "voice/14a-f12-themes-docs.mp3",
     "audioStartOffsetFrames": 10,
-    "audioDurationFrames": 754,
-    "audioDurationSec": 25.124,
-    "sceneDurationFrames": 805,
+    "audioDurationFrames": 566,
+    "audioDurationSec": 18.855,
+    "sceneDurationFrames": 617,
     "startFrame": 10018
+  },
+  {
+    "id": "14b-f12-interactive-guide",
+    "label": "12B / 12 · Visual Tour, Mindmap, Pipeline & Agent Spec",
+    "audioFile": "voice/14b-f12-interactive-guide.mp3",
+    "audioStartOffsetFrames": 10,
+    "audioDurationFrames": 902,
+    "audioDurationSec": 30.047,
+    "sceneDurationFrames": 953,
+    "startFrame": 10620
   },
   {
     "id": "15-outro",
     "label": "Summary & Get Started",
     "audioFile": "voice/15-outro.mp3",
     "audioStartOffsetFrames": 10,
-    "audioDurationFrames": 715,
-    "audioDurationSec": 23.824,
-    "sceneDurationFrames": 780,
-    "startFrame": 10808
+    "audioDurationFrames": 627,
+    "audioDurationSec": 20.898,
+    "sceneDurationFrames": 692,
+    "startFrame": 11558
   }
 ] as const;

@@ -39,8 +39,9 @@ export const VIDEO_CHAPTERS: readonly VideoChapter[] = [
   { id: '11-f09-link-gaps', timeLabel: '04:22', seconds: 261.53, title: '09. Link Gaps & Overlap' },
   { id: '12-f10-history', timeLabel: '04:43', seconds: 283.03, title: '10. Dual Score History' },
   { id: '13-f11-cwv', timeLabel: '05:09', seconds: 308.53, title: '11. Core Web Vitals & UX' },
-  { id: '14-f12-docs-tour', timeLabel: '05:34', seconds: 333.93, title: '12. Mindmap & 2026 Docs' },
-  { id: '15-outro', timeLabel: '06:00', seconds: 360.27, title: 'Summary & Open Source' }
+  { id: '14a-f12-themes-docs', timeLabel: '05:34', seconds: 333.93, title: '12A. Copy MD, Themes & Docs' },
+  { id: '14b-f12-interactive-guide', timeLabel: '05:54', seconds: 354.0, title: '12B. Guide, Mindmap & Spec' },
+  { id: '15-outro', timeLabel: '06:25', seconds: 385.27, title: 'Summary & Open Source' }
 ];
 
 export type FeatureItem = {

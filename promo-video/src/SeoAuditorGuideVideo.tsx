@@ -13,6 +13,8 @@ import {
 } from "remotion";
 import { COLORS, FONTS, TRANSITION_FRAMES } from "./theme";
 import { VOICE_CHAPTERS } from "./voiceManifest";
+import { CHAPTER_CAPTIONS } from "./captionsData";
+import { NeonCaptionsOverlay } from "./components/NeonCaptionsOverlay";
 import { IntroScene } from "./scenes/IntroScene";
 import { InstallScene } from "./scenes/InstallScene";
 import {
@@ -29,7 +31,8 @@ import {
   Feature09Scene,
   Feature10Scene,
   Feature11Scene,
-  Feature12Scene,
+  Feature12AScene,
+  Feature12BScene,
 } from "./scenes/FeatureDemosPart2";
 import { OutroScene } from "./scenes/OutroScene";
 
@@ -217,32 +220,51 @@ export const SeoAuditorGuideVideo: React.FC = () => {
           timing={linearTiming({ durationInFrames: TRANSITION_FRAMES })}
         />
 
-        <TransitionSeries.Sequence name="Feature 12: Visual Tour, Mindmap & Docs" durationInFrames={d(13)}>
-          <Feature12Scene />
+        <TransitionSeries.Sequence name="Feature 12A: Copy MD, Themes & 2026 Docs" durationInFrames={d(13)}>
+          <Feature12AScene />
+        </TransitionSeries.Sequence>
+        <TransitionSeries.Transition
+          presentation={slide({ direction: "from-right" })}
+          timing={linearTiming({ durationInFrames: TRANSITION_FRAMES })}
+        />
+
+        <TransitionSeries.Sequence name="Feature 12B: Visual Tour, Mindmap, Pipeline & Agent Spec" durationInFrames={d(14)}>
+          <Feature12BScene />
         </TransitionSeries.Sequence>
         <TransitionSeries.Transition
           presentation={fade()}
           timing={linearTiming({ durationInFrames: TRANSITION_FRAMES })}
         />
 
-        <TransitionSeries.Sequence name="Outro: Summary & Get Started" durationInFrames={d(14)}>
+        <TransitionSeries.Sequence name="Outro: Summary & Get Started" durationInFrames={d(15)}>
           <OutroScene />
         </TransitionSeries.Sequence>
       </TransitionSeries>
 
-      {/* Frame-locked AliG ElevenLabs Voiceover Track */}
-      <Track name="AliG Voiceover">
-        {VOICE_CHAPTERS.map((ch) => (
-          <Sequence
-            key={ch.id}
-            name={`Voice: ${ch.label}`}
-            from={ch.startFrame + ch.audioStartOffsetFrames}
-            durationInFrames={ch.audioDurationFrames + 4}
-            layout="none"
-          >
-            <Audio src={staticFile(ch.audioFile)} volume={1} />
-          </Sequence>
-        ))}
+      {/* Frame-locked AliG ElevenLabs Voiceover + Neon-Noir Word Captions */}
+      <Track name="AliG Voiceover & Captions">
+        {VOICE_CHAPTERS.map((ch) => {
+          const useLeftStage =
+            ch.id !== "01-intro" &&
+            ch.id !== "02-install" &&
+            ch.id !== "14b-f12-interactive-guide" &&
+            ch.id !== "15-outro";
+          return (
+            <Sequence
+              key={ch.id}
+              name={`Voice + Captions: ${ch.label}`}
+              from={ch.startFrame + ch.audioStartOffsetFrames}
+              durationInFrames={ch.audioDurationFrames + 10}
+              layout="none"
+            >
+              <Audio src={staticFile(ch.audioFile)} volume={1} />
+              <NeonCaptionsOverlay
+                captions={CHAPTER_CAPTIONS[ch.id] || []}
+                align={useLeftStage ? "left-stage" : "center"}
+              />
+            </Sequence>
+          );
+        })}
       </Track>
 
       {/* Subtle tactile SFX cues on chapter transitions */}

@@ -1,5 +1,4 @@
 import React from "react";
-import { Sequence, useVideoConfig } from "remotion";
 import { FullBrowserStage, LiveBrowserStage } from "../components/LiveBrowserStage";
 import { COLORS } from "../theme";
 
@@ -99,51 +98,67 @@ export const Feature11Scene: React.FC = () => (
   />
 );
 
-export const Feature12Scene: React.FC = () => {
-  const { fps, durationInFrames } = useVideoConfig();
-  const splitAt = Math.round(10.0 * fps);
+export const Feature12AScene: React.FC = () => (
+  <LiveBrowserStage
+    indexLabel="FEATURE 12A / 12"
+    title="Markdown Export, Dark/Light Themes & 2026 Docs Tab"
+    where="Toolbar -> Copy MD · Theme · 2026 Docs"
+    addressUrl="https://alidevhub.dev/post/chain-angular-resources"
+    accent={COLORS.violet}
+    pageClip="recordings/14a-f12-themes-docs-page.mp4"
+    panelClip="recordings/14a-f12-themes-docs-panel.mp4"
+    focusWindows={[
+      { startSec: 4.5, endSec: 19.8, target: "panel", zoom: 1.08 },
+    ]}
+    cues={[
+      { startSec: 0, stepNum: "01", label: "Export Markdown, switch themes, and read verified 2026 docs" },
+      { startSec: 5.6, stepNum: "02", label: "Click Copy MD in the toolbar for a full dual-score report" },
+      { startSec: 9.7, stepNum: "03", label: "Toggle smoothly between Dark and High-Contrast Light themes" },
+      { startSec: 13.5, stepNum: "04", label: "Open the 2026 Docs tab for verbatim Google Search Central quotes" },
+    ]}
+  />
+);
 
-  return (
-    <>
-      <Sequence durationInFrames={splitAt} layout="none">
-        <LiveBrowserStage
-          indexLabel="FEATURE 12 / 12"
-          title="Markdown Export, Dark/Light Themes & Bundled Docs"
-          where="Toolbar -> Copy MD · Theme · Guide ?"
-          addressUrl="https://alidevhub.dev/post/chain-angular-resources"
-          accent={COLORS.violet}
-          pageClip="recordings/14-f12-panel-page.mp4"
-          panelClip="recordings/14-f12-panel-panel.mp4"
-          focusWindows={[
-            { startSec: 1.0, endSec: 9.5, target: "panel", zoom: 1.14 },
-          ]}
-          cues={[
-            { startSec: 0, stepNum: "01", label: "Click Copy MD to export a full Dual-Score Markdown report" },
-            { startSec: 4.2, stepNum: "02", label: "Toggle Dark (Neon-Noir) and High-Contrast Light themes live" },
-          ]}
-        />
-      </Sequence>
-
-      <Sequence
-        from={splitAt}
-        durationInFrames={Math.max(1, durationInFrames - splitAt)}
-        layout="none"
-      >
-        <FullBrowserStage
-          indexLabel="FEATURE 12 / 12 · DOCS"
-          title="Visual Tour, SEO Mindmap & Pipeline"
-          where="features.html · guide.html · pipeline.html"
-          addressUrl="chrome-extension://seo-quality-auditor/docs/features.html"
-          accent={COLORS.violet}
-          videoClip="recordings/14-f12-docs.mp4"
-          showSidePanelIndicator={false}
-          cues={[
-            { startSec: 0, stepNum: "01", label: "Explore Visual Tour & copy the Agent Spec (llms.txt)" },
-            { startSec: 5.5, stepNum: "02", label: "Pan & zoom the SEO Rules Mindmap with verbatim 2026 Google quotes" },
-            { startSec: 11.4, stepNum: "03", label: "Step through the interactive Mermaid Execution Pipeline" },
-          ]}
-        />
-      </Sequence>
-    </>
-  );
-};
+export const Feature12BScene: React.FC = () => (
+  <FullBrowserStage
+    indexLabel="FEATURE 12B / 12 · GUIDE"
+    title="Interactive Guide: Tour, Mindmap, Pipeline & Agent Spec"
+    where="Toolbar -> Guide ? · 3 Offline Playbooks"
+    addressUrl="chrome-extension://seo-quality-auditor/docs/features.html"
+    accent={COLORS.cyan}
+    videoClip="recordings/14b-f12-interactive-guide.mp4"
+    showSidePanelIndicator={false}
+    cues={[
+      {
+        startSec: 0,
+        stepNum: "01",
+        label: "Click Guide ? to open three interactive offline playbooks",
+        url: "chrome-extension://seo-quality-auditor/docs/features.html",
+      },
+      {
+        startSec: 7.2,
+        stepNum: "02",
+        label: "Test dual rings and highlights side by side in the Visual Tour",
+        url: "chrome-extension://seo-quality-auditor/docs/features.html",
+      },
+      {
+        startSec: 12.8,
+        stepNum: "03",
+        label: "Pan and zoom the SEO Mindmap to inspect every rule and official quote",
+        url: "chrome-extension://seo-quality-auditor/docs/guide.html",
+      },
+      {
+        startSec: 19.0,
+        stepNum: "04",
+        label: "Step through the Mermaid Execution Pipeline and local data flow",
+        url: "chrome-extension://seo-quality-auditor/docs/pipeline.html",
+      },
+      {
+        startSec: 23.4,
+        stepNum: "05",
+        label: "Switch to Agent Spec to copy Markdown (llms.txt) or JSON",
+        url: "chrome-extension://seo-quality-auditor/docs/features.html#agent-spec",
+      },
+    ]}
+  />
+);

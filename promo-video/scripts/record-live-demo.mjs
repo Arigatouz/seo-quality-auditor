@@ -33,7 +33,8 @@ const CHAPTER_DURATIONS_SEC = {
   '11-f09-link-gaps': 660 / FPS,
   '12-f10-history': 780 / FPS,
   '13-f11-cwv': 777 / FPS,
-  '14-f12-docs-tour': 805 / FPS
+  '14a-f12-themes-docs': 617 / FPS,
+  '14b-f12-interactive-guide': 953 / FPS
 };
 
 const COPY_ITEMS = [
@@ -309,14 +310,14 @@ class ScreencastTrack {
       '0',
       '-i',
       concatPath,
-      '-t',
-      targetDurationSec.toFixed(3),
       '-vf',
       'scale=trunc(iw/2)*2:trunc(ih/2)*2,tpad=stop_mode=clone:stop_duration=35',
       '-r',
       String(FPS),
       '-fps_mode',
       'cfr',
+      '-t',
+      targetDurationSec.toFixed(3),
       '-c:v',
       'libx264',
       '-crf',
@@ -1011,78 +1012,133 @@ async function main() {
     }
 
     /* ------------------------------------------------------------------------
-     * CHAPTER 14: Feature 12 - Copy MD, Themes, Visual Tour, Mindmap & Pipeline
+     * CHAPTER 14A: Feature 12A - Copy MD, Dark/Light Themes & 2026 Docs Tab
+     * Exact Whisper voice cues (+0.33s lead-in):
+     *   5.8s "Click Copy MD" | 10.6s "Dark and High-Contrast Light" | 14.0s "open the 2026 Docs tab"
      * ------------------------------------------------------------------------ */
-    if (shouldRun('14-f12-docs-tour')) {
-      // Part A (10.5s): Side Panel Copy MD + live Theme toggle (Dark -> Light -> Dark) + Guide ?
+    if (shouldRun('14a-f12-themes-docs')) {
       await page.goto(`${demoServer.origin}/post/chain-angular-resources`, { waitUntil: 'networkidle' });
+      await panel.emulateMedia({ colorScheme: 'dark' });
       await panel.reload({ waitUntil: 'networkidle' });
-      await ensureDarkTheme(panel);
+      // Ensure Side Panel settings.theme is genuinely saved as 'dark' so 1 click -> 'light' and 1 click -> 'auto' (dark)!
+      for (let tries = 0; tries < 4; tries++) {
+        const label = (await panel.locator('#btn-theme').textContent()) || '';
+        if (/Dark/i.test(label)) break;
+        await panel.click('#btn-theme');
+        await sleep(120);
+      }
       await panel.click('#btn-audit');
       await panel.waitForSelector('#checks-list details.check-card', { timeout: 10000 });
       await resetPanelTop(panel);
       await sleep(300);
 
-      await recordDual(
-        '14-f12-panel',
-        async ({ waitUntil }) => {
-          await waitUntil(1.8);
-          await moveAndClick(panel, '#btn-export');
-          await waitUntil(4.5);
-          await moveAndClick(panel, '#btn-theme');
-          await waitUntil(6.2);
-          // Cycle theme to Light then Dark so viewer clearly sees High-Contrast Light mode!
-          const themeLabel = await panel.locator('#btn-theme').textContent();
-          if (!/Light/i.test(themeLabel || '')) {
-            await moveAndClick(panel, '#btn-theme');
-          }
-          await waitUntil(8.0);
-          await moveAndClick(panel, '#btn-theme');
-          await waitUntil(9.2);
-          await moveTo(panel, '#btn-open-guide', { steps: 14 });
-        },
-        10.5
-      );
+      await recordDual('14a-f12-themes-docs', async ({ waitUntil }) => {
+        await waitUntil(1.4);
+        await moveTo(panel, '#scorecard', { steps: 16 });
+        await waitUntil(4.8);
+        await moveTo(panel, '#btn-export', { steps: 14 });
+        await waitUntil(5.6);
+        await moveAndClick(panel, '#btn-export');
+        await waitUntil(9.3);
+        await moveTo(panel, '#btn-theme', { steps: 14 });
+        await waitUntil(10.6);
+        // Single crisp click: Dark -> High-Contrast Light right as Ali says "High-Contrast Light themes"
+        await moveAndClick(panel, '#btn-theme');
+        await waitUntil(13.2);
+        // Single crisp click: Light -> Auto (Neon-Noir Dark) right before opening 2026 Docs tab
+        await moveAndClick(panel, '#btn-theme');
+        await waitUntil(13.9);
+        await moveAndClick(panel, '#tab-docs');
+        await waitUntil(15.4);
+        await smoothScroll(panel, 300, 12, 45);
+        await waitUntil(17.5);
+        await smoothScroll(panel, 280, 12, 45);
+        await waitUntil(19.2);
+        await moveTo(panel, '#btn-open-guide', { steps: 14 });
+      });
+    }
 
-      // Part B (16.8s): Full-width live interactive docs (features.html -> guide.html -> pipeline.html)
+    /* ------------------------------------------------------------------------
+     * CHAPTER 14B: Feature 12B - Interactive Guide (Visual Tour, Mindmap, Pipeline & Agent Spec)
+     * Exact Whisper voice cues (+0.33s lead-in):
+     *   0.4s "click Guide... 3 playbooks" | 7.4s "Start in the Visual Tour" | 9.6s "dual rings & highlights"
+     *   12.9s "SEO Mindmap" | 16.0s "every rule and official quote" | 19.1s "Mermaid Execution Pipeline"
+     *   23.5s "switch to Agent Spec" | 25.8s "Markdown or JSON"
+     * ------------------------------------------------------------------------ */
+    if (shouldRun('14b-f12-interactive-guide')) {
       const docsPage = await context.newPage();
       await docsPage.setViewportSize({ width: 1360, height: 648 });
-      await docsPage.addInitScript(CURSOR_OVERLAY_SCRIPT);
-      await docsPage.goto(`chrome-extension://${extId}/docs/features.html`, { waitUntil: 'networkidle' });
-      await docsPage.evaluate(() => {
+      await docsPage.emulateMedia({ colorScheme: 'dark' });
+      await docsPage.addInitScript(() => {
         document.documentElement.dataset.theme = 'dark';
       });
+      await docsPage.addInitScript(CURSOR_OVERLAY_SCRIPT);
+      await docsPage.goto(`chrome-extension://${extId}/docs/features.html`, { waitUntil: 'networkidle' });
       await sleep(500);
 
-      await recordSingle(docsPage, '14-f12-docs', 16.8, async ({ waitUntil }) => {
-        await waitUntil(1.0);
-        await moveAndClick(docsPage, 'button.stage-pill[data-stage="1"]');
-        await waitUntil(3.0);
-        await moveAndClick(docsPage, '#btn-mode-agent');
-        await waitUntil(5.4);
-        // Navigate live to SEO Rules Mindmap (docs/guide.html)
-        await docsPage.goto(`chrome-extension://${extId}/docs/guide.html`, { waitUntil: 'networkidle' });
-        await docsPage.evaluate(() => {
-          document.documentElement.dataset.theme = 'dark';
-        });
-        await waitUntil(7.2);
-        await moveAndClick(docsPage, '#btn-zoom-in');
-        await waitUntil(8.6);
-        const mapNode = docsPage.locator('#board-nodes button, #board-nodes .mind-node').nth(2);
-        if ((await mapNode.count()) > 0) {
-          await moveAndClick(docsPage, mapNode);
+      await recordSingle(
+        docsPage,
+        '14b-f12-interactive-guide',
+        CHAPTER_DURATIONS_SEC['14b-f12-interactive-guide'],
+        async ({ waitUntil }) => {
+          // 0s..7s: Show the 3 offline playbook links & hero of Visual Tour (Neon-Noir Dark!)
+          await waitUntil(1.8);
+          await docsPage.mouse.move(460, 42, { steps: 18 });
+          await waitUntil(4.2);
+          await docsPage.mouse.move(740, 220, { steps: 18 });
+
+          // 7.4s..12.6s: Visual Tour Stage 01 (Dual Rings) -> Stage 02 (Highlights side by side)
+          await waitUntil(7.3);
+          const stage0 = docsPage.locator('button.stage-pill[data-stage="0"]').first();
+          if ((await stage0.count()) > 0) {
+            await moveAndClick(docsPage, stage0);
+          }
+          await waitUntil(9.5);
+          const stage1 = docsPage.locator('button.stage-pill[data-stage="1"]').first();
+          if ((await stage1.count()) > 0) {
+            await moveAndClick(docsPage, stage1);
+          }
+          await waitUntil(11.0);
+          await docsPage.mouse.move(860, 380, { steps: 16 });
+
+          // 12.8s..18.8s: Jump to SEO Mindmap (docs/guide.html) -> Zoom in -> Click rule -> Scroll to Google Quote
+          await waitUntil(12.8);
+          await docsPage.goto(`chrome-extension://${extId}/docs/guide.html`, { waitUntil: 'networkidle' });
+          await waitUntil(14.3);
+          await moveAndClick(docsPage, '#btn-zoom-in');
+          await waitUntil(15.6);
+          const mapNode = docsPage.locator('#board-nodes button, #board-nodes .mind-node').nth(2);
+          if ((await mapNode.count()) > 0) {
+            await moveAndClick(docsPage, mapNode);
+          }
+          await waitUntil(16.9);
+          await moveTo(docsPage, '#inspector-drawer', { steps: 12 });
+          await docsPage.evaluate(() => {
+            const el = document.getElementById('inspector-drawer');
+            if (el) el.scrollTo({ top: 320, behavior: 'smooth' });
+          });
+
+          // 19.0s..23.3s: Step through Mermaid Execution Pipeline (docs/pipeline.html) -> Next -> Flowchart
+          await waitUntil(19.0);
+          await docsPage.goto(`chrome-extension://${extId}/docs/pipeline.html`, { waitUntil: 'networkidle' });
+          await waitUntil(20.2);
+          await moveAndClick(docsPage, '#btn-next');
+          await waitUntil(21.6);
+          await moveAndClick(docsPage, '#tab-flowchart');
+
+          // 23.5s..31.5s: Switch to Agent Spec (docs/features.html) -> Copy Markdown & JSON
+          await waitUntil(23.4);
+          await docsPage.goto(`chrome-extension://${extId}/docs/features.html`, { waitUntil: 'networkidle' });
+          await waitUntil(24.1);
+          await moveAndClick(docsPage, '#btn-mode-agent');
+          await waitUntil(26.0);
+          await moveAndClick(docsPage, '#btn-copy-agent-md');
+          await waitUntil(27.8);
+          await moveAndClick(docsPage, '#btn-copy-agent-json');
+          await waitUntil(29.2);
+          await smoothScroll(docsPage, 240, 10, 45);
         }
-        await waitUntil(11.4);
-        // Navigate live to Step-by-Step Pipeline (docs/pipeline.html)
-        await docsPage.goto(`chrome-extension://${extId}/docs/pipeline.html`, { waitUntil: 'networkidle' });
-        await docsPage.evaluate(() => {
-          document.documentElement.dataset.theme = 'dark';
-        });
-        await waitUntil(13.0);
-        await moveAndClick(docsPage, '#btn-next');
-        await waitUntil(14.5);
-        await moveAndClick(docsPage, '#tab-flowchart');
-      });
+      );
       await docsPage.close();
     }
 

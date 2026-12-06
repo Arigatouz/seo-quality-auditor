@@ -1,0 +1,196 @@
+WEBVTT
+
+00:00:00.403 --> 00:00:04.993
+Passing technical SEO tags can still hide lifeless AI slop.
+
+00:00:05.043 --> 00:00:10.313
+You can score 96 on metadata and schema, yet drop to 54 on human voice.
+
+00:00:10.363 --> 00:00:21.293
+Meet SEO Quality and Anti-Slop Auditor, a local-first Chrome Side Panel extension that checks 16 Search SEO rules alongside 6 human voice craft rules,
+
+00:00:21.293 --> 00:00:22.373
+with zero tracking.
+
+00:00:23.780 --> 00:00:25.860
+Getting started takes ten seconds.
+
+00:00:25.940 --> 00:00:31.620
+Step one: install the extension in Chrome and pin the neon lens icon to your toolbar.
+
+00:00:31.700 --> 00:00:37.690
+Step two: open any blog post, docs page, or localhost preview, and click the icon.
+
+00:00:37.780 --> 00:00:40.100
+Step three: hit Audit.
+
+00:00:40.180 --> 00:00:44.760
+Everything runs locally in under five milliseconds with least-privilege activeTab permissions.
+
+00:00:46.243 --> 00:00:47.963
+Feature one is Dual Scorecards.
+
+00:00:48.023 --> 00:00:51.313
+Open any webpage and click Audit in the top bar.
+
+00:00:51.393 --> 00:01:03.213
+You immediately see two rings side by side: Search SEO across 16 rules, and Human Voice across 6 craft rules, plus four Pillar bars.
+
+00:01:03.523 --> 00:01:09.493
+Switch to the Issues or Voice tabs to inspect exact measured values against official thresholds.
+
+00:01:11.000 --> 00:01:16.480
+Feature two is the six-rule Human Voice and Anti-Slop detector.
+
+00:01:16.540 --> 00:01:27.280
+Click the Voice tab to check for AI clichés, Roman-numeral textbook outlines, vendor hype, flat rhythm, and weak specificity.
+
+00:01:27.460 --> 00:01:35.860
+Check the auto-detected Voice Mode badge at the top, or open Settings to switch between Builder, Neutral Editorial, and Reference profiles.
+
+00:01:35.940 --> 00:01:39.220
+Non-English pages pause English heuristics automatically.
+
+00:01:40.580 --> 00:01:43.780
+Feature three is the live Authoring Workbench.
+
+00:01:43.800 --> 00:01:51.740
+Switch to the Workbench tab and your title, H1, meta description, and prose prefill automatically.
+
+00:01:51.820 --> 00:02:02.330
+Edit any field to watch the desktop 600-pixel SERP meter and live SEO and Voice deltas update in under five milliseconds.
+
+00:02:02.330 --> 00:02:08.220
+Below that, copy auto-measured image dimension tags and safe BlogPosting JSON-LD in one click.
+
+00:02:09.813 --> 00:02:13.133
+Feature four is Single-Element Spotlight and batch highlighting.
+
+00:02:13.213 --> 00:02:19.523
+Expand any SEO or Voice check card to view its verified findings, then click Spotlight on any row.
+
+00:02:19.613 --> 00:02:26.533
+The active browser tab smoothly scrolls to that exact heading, paragraph, link, or image with a floating diagnostic badge.
+
+00:02:26.693 --> 00:02:31.743
+Responsive fill images and scroll-reveal animations are filtered out automatically.
+
+00:02:33.067 --> 00:02:36.627
+Feature five is Fluff-Cut and Socratic [YOUR_TAKE] prompts.
+
+00:02:36.707 --> 00:02:42.007
+Open the Voice tab to see exact brochure and outline phrases marked for removal.
+
+00:02:42.187 --> 00:02:49.687
+Click Copy [YOUR_TAKE] Prompt to strip hollow intro fluff and drop in two sharp reflection questions.
+
+00:02:49.787 --> 00:02:57.317
+Answer them in your own words to add real engineering judgment without letting an LLM invent fake war stories.
+
+00:02:58.677 --> 00:03:02.387
+Feature six is the optional Quote-Verified AI Critic.
+
+00:03:02.827 --> 00:03:14.327
+Open Settings and pick Chrome Built-in AI for zero-key on-device Gemini Nano, or connect Gemini, OpenAI, DeepSeek, Z.ai, Claude, or Opper with optional session-only
+
+00:03:14.617 --> 00:03:15.377
+key storage.
+
+00:03:15.717 --> 00:03:22.527
+Click AI Review in the toolbar to watch the live progress card and timer, cancel anytime, and know every quoted slop flag is verified
+
+00:03:22.607 --> 00:03:23.947
+verbatim against your page.
+
+00:03:25.533 --> 00:03:29.773
+Feature seven is the migration-aware Site Feed and Sitemap Scanner.
+
+00:03:29.853 --> 00:03:35.023
+Open any page on your domain, switch to Site and Links, and click Scan Feed.
+
+00:03:35.113 --> 00:03:49.183
+It auto-discovers alternate RSS links, WordPress feeds, robots.txt sitemaps, and multi-child sitemap indexes under a strict same-origin guard, while recognizing one-time CMS batch imports
+
+00:03:49.333 --> 00:03:50.833
+without false spam alerts.
+
+00:03:52.180 --> 00:03:56.200
+Feature eight is Multi-Post Deep Audit and backlog exports.
+
+00:03:56.260 --> 00:04:02.450
+Inside Site and Links, choose 10, 25, or All posts, then click Deep Audit.
+
+00:04:02.620 --> 00:04:14.870
+A bounded five-worker pool runs the exact static HTML parity engine across your site and ranks every URL weakest-first across SEO and Voice.
+
+00:04:15.060 --> 00:04:20.340
+Export the prioritized fix list as Markdown, formula-safe CSV, or JSON.
+
+00:04:21.977 --> 00:04:25.887
+Feature nine is Internal Link Gaps and Cannibalization detection.
+
+00:04:25.977 --> 00:04:33.027
+Right below your Deep Audit table, the extension surfaces topically related posts that share zero cross-links with your current article.
+
+00:04:33.137 --> 00:04:41.527
+It also flags title pairs with 45 percent or higher overlap so you can differentiate scopes or merge competing posts before they split search
+
+00:04:41.527 --> 00:04:42.147
+traffic.
+
+00:04:43.467 --> 00:04:47.867
+Feature ten is Dual Score History and clean re-audits.
+
+00:04:47.897 --> 00:04:53.487
+Every audit saves up to ten local snapshots per URL inside Chrome storage.
+
+00:04:53.577 --> 00:05:01.287
+After editing a draft, click Re-audit to see separate plus-SEO and plus-Voice delta pills right under the rings.
+
+00:05:01.377 --> 00:05:07.655
+Use Clear and Re-audit anytime to wipe older runs for that URL and capture a fresh baseline.
+
+00:05:08.987 --> 00:05:12.357
+Feature eleven covers Core Web Vitals and Technical UX guardrails.
+
+00:05:12.967 --> 00:05:21.837
+Load your page, click once if you want to measure INP responsiveness, and expand the Core Web Vitals card to check buffered LCP, INP,
+
+00:05:21.847 --> 00:05:24.877
+CLS, and TTFB timings.
+
+00:05:24.967 --> 00:05:32.877
+The engine also inspects HTTP X-Robots-Tag headers, mobile viewport settings, broken images, and mixed-content assets.
+
+00:05:34.377 --> 00:05:39.647
+Feature twelve starts with Markdown export, themes, and verified 2026 Search docs.
+
+00:05:39.737 --> 00:05:49.037
+Click Copy MD in the toolbar to export a full dual-score report, toggle smoothly between Dark and High-Contrast Light themes, or open the 2026
+
+00:05:49.037 --> 00:05:52.927
+Docs tab to inspect verbatim Google Search Central citations.
+
+00:05:54.423 --> 00:06:01.333
+Then click Guide to explore three interactive offline playbooks bundled inside the extension.
+
+00:06:01.403 --> 00:06:06.793
+Start in the Visual Tour to test dual rings and highlights side by side.
+
+00:06:06.883 --> 00:06:12.973
+Jump into the pan-and-zoom SEO Mindmap to inspect every rule and official quote.
+
+00:06:13.063 --> 00:06:21.883
+Step through the Mermaid Execution Pipeline to trace the local data flow, or switch to Agent Spec to copy the entire handbook in Markdown
+
+00:06:21.883 --> 00:06:24.173
+or JSON for AI coding agents.
+
+00:06:25.630 --> 00:06:36.590
+Sixteen Search SEO checks, six Human Voice craft rules, local Chrome Built-in AI plus six cloud APIs, and 50 passing automated tests, all open
+
+00:06:36.620 --> 00:06:39.420
+source under MIT with zero telemetry.
+
+00:06:39.510 --> 00:06:46.480
+Install SEO Quality and Anti-Slop Auditor, built by AliDevHub, and publish work that actually sounds human.

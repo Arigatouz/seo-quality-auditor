@@ -10,23 +10,34 @@ import {
   Feature04Scene,
   Feature06Scene,
 } from "./scenes/FeatureDemosPart1";
-import { Feature12Scene } from "./scenes/FeatureDemosPart2";
+import { Feature12AScene, Feature12BScene } from "./scenes/FeatureDemosPart2";
 import { OutroScene } from "./scenes/OutroScene";
 import { FPS, HEIGHT, WIDTH } from "./theme";
 import { VOICE_CHAPTERS, VOICE_TOTAL_FRAMES } from "./voiceManifest";
+import { CHAPTER_CAPTIONS } from "./captionsData";
+import { NeonCaptionsOverlay } from "./components/NeonCaptionsOverlay";
 
 function withChapterVoice(Scene: React.FC, chapterIdx: number): React.FC {
   const ch = VOICE_CHAPTERS[chapterIdx];
+  const useLeftStage =
+    ch.id !== "01-intro" &&
+    ch.id !== "02-install" &&
+    ch.id !== "14b-f12-interactive-guide" &&
+    ch.id !== "15-outro";
   const VoicedChapter: React.FC = () => (
     <>
       <Scene />
       <Sequence
-        name={`AliG Voice: ${ch.label}`}
+        name={`AliG Voice & Captions: ${ch.label}`}
         from={ch.audioStartOffsetFrames}
-        durationInFrames={ch.audioDurationFrames + 4}
+        durationInFrames={ch.audioDurationFrames + 10}
         layout="none"
       >
         <Audio src={staticFile(ch.audioFile)} volume={1} />
+        <NeonCaptionsOverlay
+          captions={CHAPTER_CAPTIONS[ch.id] || []}
+          align={useLeftStage ? "left-stage" : "center"}
+        />
       </Sequence>
     </>
   );
@@ -39,8 +50,9 @@ const Feature01Voiced = withChapterVoice(Feature01Scene, 2);
 const Feature03Voiced = withChapterVoice(Feature03Scene, 4);
 const Feature04Voiced = withChapterVoice(Feature04Scene, 5);
 const Feature06Voiced = withChapterVoice(Feature06Scene, 7);
-const Feature12Voiced = withChapterVoice(Feature12Scene, 13);
-const OutroVoiced = withChapterVoice(OutroScene, 14);
+const Feature12AVoiced = withChapterVoice(Feature12AScene, 13);
+const Feature12BVoiced = withChapterVoice(Feature12BScene, 14);
+const OutroVoiced = withChapterVoice(OutroScene, 15);
 
 export const RemotionRoot: React.FC = () => {
   return (
@@ -103,9 +115,17 @@ export const RemotionRoot: React.FC = () => {
           height={HEIGHT}
         />
         <Composition
-          id="Feature12DocsAndTour"
-          component={Feature12Voiced}
+          id="Feature12AThemesDocs"
+          component={Feature12AVoiced}
           durationInFrames={VOICE_CHAPTERS[13].sceneDurationFrames}
+          fps={FPS}
+          width={WIDTH}
+          height={HEIGHT}
+        />
+        <Composition
+          id="Feature12BInteractiveGuide"
+          component={Feature12BVoiced}
+          durationInFrames={VOICE_CHAPTERS[14].sceneDurationFrames}
           fps={FPS}
           width={WIDTH}
           height={HEIGHT}
@@ -113,7 +133,7 @@ export const RemotionRoot: React.FC = () => {
         <Composition
           id="Outro"
           component={OutroVoiced}
-          durationInFrames={VOICE_CHAPTERS[14].sceneDurationFrames}
+          durationInFrames={VOICE_CHAPTERS[15].sceneDurationFrames}
           fps={FPS}
           width={WIDTH}
           height={HEIGHT}

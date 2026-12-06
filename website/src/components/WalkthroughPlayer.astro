@@ -1,5 +1,6 @@
 ---
 import { VIDEO_CHAPTERS, withBase } from '../data/site';
+import { TRANSCRIPT_CHAPTERS } from '../data/transcript';
 ---
 
 <div class="player-shell">
@@ -14,6 +15,12 @@ import { VIDEO_CHAPTERS, withBase } from '../data/site';
       poster={withBase('media/video-poster.jpg')}
     >
       <source src={withBase('media/walkthrough-demo.mp4')} type="video/mp4" />
+      <track
+        kind="captions"
+        src={withBase('media/walkthrough-captions.vtt')}
+        srclang="en"
+        label="English (Synced)"
+      />
       Your browser does not support HTML5 video. You can{' '}
       <a href={withBase('media/walkthrough-demo.mp4')}>download the walkthrough MP4 directly</a>.
     </video>
@@ -21,7 +28,7 @@ import { VIDEO_CHAPTERS, withBase } from '../data/site';
 
   <div class="chapter-bar">
     <div class="chapter-bar-head">
-      <span class="chapter-kicker">JUMP TO ANY CHAPTER (6M 26S · NARRATED BY ALIG)</span>
+      <span class="chapter-kicker">JUMP TO ANY CHAPTER (6M 48S · NARRATED BY ALIG · BURNED-IN NEON CAPTIONS)</span>
       <span id="active-chapter-readout" class="badge badge-info">00:00 · Intro: The Slop Gap</span>
     </div>
 
@@ -39,6 +46,69 @@ import { VIDEO_CHAPTERS, withBase } from '../data/site';
       ))}
     </div>
   </div>
+
+  <details class="transcript-panel" id="transcript-panel" open>
+    <summary class="transcript-summary">
+      <div class="transcript-summary-left">
+        <span class="transcript-dot" aria-hidden="true"></span>
+        <span class="transcript-heading">READABLE SYNCED TRANSCRIPT</span>
+        <span class="badge badge-mag">16 CHAPTERS · CLICK ANY LINE TO SEEK</span>
+      </div>
+      <span class="transcript-chevron" aria-hidden="true">Toggle ▾</span>
+    </summary>
+
+    <div class="transcript-controls">
+      <label class="transcript-search-wrap" for="transcript-search">
+        <span class="sr-only">Search walkthrough transcript</span>
+        <input
+          id="transcript-search"
+          type="search"
+          class="transcript-search"
+          placeholder="Search transcript (e.g. APIs, Mindmap, Spotlight, Workbench)..."
+          autocomplete="off"
+        />
+      </label>
+
+      <div class="transcript-actions">
+        <span id="transcript-match-count" class="transcript-count" aria-live="polite"></span>
+        <label class="follow-toggle">
+          <input id="transcript-follow" type="checkbox" checked />
+          <span>Follow video</span>
+        </label>
+        <button type="button" id="btn-copy-transcript" class="btn-transcript-copy">
+          Copy Transcript
+        </button>
+      </div>
+    </div>
+
+    <div class="transcript-scroll" id="transcript-scroll" role="region" aria-label="Synced video transcript">
+      {TRANSCRIPT_CHAPTERS.map((chapter) => (
+        <div class="transcript-group" data-chapter-id={chapter.id}>
+          <div class="transcript-group-head">
+            <span class="transcript-group-time">{chapter.timeLabel}</span>
+            <span class="transcript-group-title">{chapter.label}</span>
+          </div>
+          <div class="transcript-lines">
+            {chapter.lines.map((line) => (
+              <button
+                type="button"
+                class="transcript-line"
+                data-start={line.startSec}
+                data-end={line.endSec}
+                data-search={line.text.toLowerCase()}
+              >
+                <span class="line-time">{line.timeLabel}</span>
+                <span class="line-text">{line.text}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      ))}
+      <p id="transcript-empty" class="transcript-empty" hidden>
+        No transcript lines match your search.
+      </p>
+    </div>
+  </details>
 </div>
 
 <script is:inline>
@@ -46,7 +116,18 @@ import { VIDEO_CHAPTERS, withBase } from '../data/site';
     const video = document.getElementById('walkthrough-video');
     const readout = document.getElementById('active-chapter-readout');
     const buttons = Array.from(document.querySelectorAll('.chapter-btn'));
+    const transcriptScroll = document.getElementById('transcript-scroll');
+    const transcriptLines = Array.from(document.querySelectorAll('.transcript-line'));
+    const transcriptGroups = Array.from(document.querySelectorAll('.transcript-group'));
+    const searchInput = document.getElementById('transcript-search');
+    const followCheck = document.getElementById('transcript-follow');
+    const matchCountEl = document.getElementById('transcript-match-count');
+    const emptyEl = document.getElementById('transcript-empty');
+    const copyBtn = document.getElementById('btn-copy-transcript');
+
     if (!video || buttons.length === 0) return;
+
+    let activeLineIdx = -1;
 
     function highlightChapter(currentSec) {
       let activeIdx = 0;
@@ -62,20 +143,124 @@ import { VIDEO_CHAPTERS, withBase } from '../data/site';
       }
     }
 
+    function highlightTranscript(currentSec, forceScroll = false) {
+      if (transcriptLines.length === 0) return;
+      let nextIdx = -1;
+      for (let i = 0; i < transcriptLines.length; i++) {
+        const start = Number(transcriptLines[i].dataset.start || 0);
+        const end = Number(transcriptLines[i].dataset.end || start + 2);
+        if (currentSec >= start - 0.12 && currentSec <= end + 0.35) {
+          nextIdx = i;
+          break;
+        }
+        if (currentSec >= start - 0.12) {
+          nextIdx = i;
+        }
+      }
+      if (nextIdx === activeLineIdx) return;
+      if (activeLineIdx >= 0 && transcriptLines[activeLineIdx]) {
+        transcriptLines[activeLineIdx].classList.remove('is-speaking');
+      }
+      activeLineIdx = nextIdx;
+      const activeEl = activeLineIdx >= 0 ? transcriptLines[activeLineIdx] : null;
+      if (activeEl) {
+        activeEl.classList.add('is-speaking');
+        const shouldFollow = followCheck ? followCheck.checked : false;
+        if (shouldFollow && transcriptScroll && !activeEl.hidden && (forceScroll || !video.paused)) {
+          const elRect = activeEl.getBoundingClientRect();
+          const boxRect = transcriptScroll.getBoundingClientRect();
+          const top =
+            transcriptScroll.scrollTop +
+            (elRect.top - boxRect.top) -
+            transcriptScroll.clientHeight * 0.36;
+          transcriptScroll.scrollTo({
+            top: Math.max(0, top),
+            behavior: 'smooth'
+          });
+        }
+      }
+    }
+
+    function seekTo(sec) {
+      video.currentTime = sec;
+      highlightChapter(sec);
+      highlightTranscript(sec, true);
+      video.play().catch(() => {
+        // Ignore autoplay blocks if browser requires direct video click
+      });
+    }
+
     for (const btn of buttons) {
       btn.addEventListener('click', () => {
-        const sec = Number(btn.dataset.seconds || 0);
-        video.currentTime = sec;
-        highlightChapter(sec);
-        video.play().catch(() => {
-          // Ignore autoplay blocks if browser requires direct video click
-        });
+        seekTo(Number(btn.dataset.seconds || 0));
+      });
+    }
+
+    for (const line of transcriptLines) {
+      line.addEventListener('click', () => {
+        seekTo(Number(line.dataset.start || 0));
       });
     }
 
     video.addEventListener('timeupdate', () => {
       highlightChapter(video.currentTime);
+      highlightTranscript(video.currentTime);
     });
+
+    if (searchInput) {
+      searchInput.addEventListener('input', () => {
+        const q = searchInput.value.trim().toLowerCase();
+        let visibleLines = 0;
+
+        for (const group of transcriptGroups) {
+          const groupLines = Array.from(group.querySelectorAll('.transcript-line'));
+          let groupVisible = 0;
+          for (const line of groupLines) {
+            const matches = !q || (line.dataset.search || '').includes(q);
+            line.hidden = !matches;
+            if (matches) {
+              groupVisible++;
+              visibleLines++;
+            }
+          }
+          group.hidden = groupVisible === 0;
+        }
+
+        if (matchCountEl) {
+          matchCountEl.textContent = q ? `${visibleLines} match${visibleLines === 1 ? '' : 'es'}` : '';
+        }
+        if (emptyEl) {
+          emptyEl.hidden = visibleLines > 0;
+        }
+      });
+    }
+
+    if (copyBtn) {
+      copyBtn.addEventListener('click', async () => {
+        const chunks = [];
+        for (const group of transcriptGroups) {
+          const title = group.querySelector('.transcript-group-title')?.textContent?.trim() || '';
+          const gTime = group.querySelector('.transcript-group-time')?.textContent?.trim() || '';
+          chunks.push(`## [${gTime}] ${title}`);
+          for (const line of group.querySelectorAll('.transcript-line')) {
+            const t = line.querySelector('.line-time')?.textContent?.trim() || '';
+            const txt = line.querySelector('.line-text')?.textContent?.trim() || '';
+            chunks.push(`- [${t}] ${txt}`);
+          }
+          chunks.push('');
+        }
+        try {
+          await navigator.clipboard.writeText(chunks.join('\n').trim());
+          const prev = copyBtn.textContent;
+          copyBtn.textContent = 'Copied!';
+          setTimeout(() => {
+            copyBtn.textContent = prev;
+          }, 1800);
+        } catch {
+          // Clipboard blocked in restricted context
+        }
+      });
+    }
   })();
 </script>
 
@@ -170,5 +355,267 @@ import { VIDEO_CHAPTERS, withBase } from '../data/site';
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+  }
+
+  /* Neon-Noir Synced Transcript Panel */
+  .transcript-panel {
+    position: relative;
+    border-top: 1px solid var(--border);
+    background: var(--bg-canvas);
+  }
+
+  .transcript-panel::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--cyan), var(--magenta), var(--mint));
+    opacity: 0.85;
+  }
+
+  .transcript-summary {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.95rem 1.25rem;
+    cursor: pointer;
+    user-select: none;
+    background: var(--bg-surface);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .transcript-summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .transcript-summary-left {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.65rem;
+  }
+
+  .transcript-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--cyan);
+    box-shadow: 0 0 10px var(--cyan);
+  }
+
+  .transcript-heading {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--text-primary);
+  }
+
+  .transcript-chevron {
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    color: var(--cyan);
+  }
+
+  .transcript-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.85rem 1.25rem;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg-surface);
+  }
+
+  .transcript-search-wrap {
+    flex: 1 1 260px;
+    min-width: 0;
+  }
+
+  .transcript-search {
+    width: 100%;
+    padding: 0.5rem 0.8rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-bright);
+    background: var(--bg-canvas);
+    color: var(--text-primary);
+    font-family: var(--font-body);
+    font-size: 0.86rem;
+  }
+
+  .transcript-search:focus {
+    outline: 2px solid var(--cyan);
+    outline-offset: 1px;
+    border-color: var(--cyan);
+  }
+
+  .transcript-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.85rem;
+  }
+
+  .transcript-count {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--mint);
+  }
+
+  .follow-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.82rem;
+    color: var(--text-secondary);
+    cursor: pointer;
+  }
+
+  .follow-toggle input {
+    accent-color: var(--cyan);
+  }
+
+  .btn-transcript-copy {
+    padding: 0.42rem 0.78rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--info-border);
+    background: var(--info-bg);
+    color: var(--info-fg);
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 140ms ease, border-color 140ms ease;
+  }
+
+  .btn-transcript-copy:hover {
+    border-color: var(--cyan);
+    background: rgba(0, 243, 255, 0.18);
+  }
+
+  .transcript-scroll {
+    position: relative;
+    max-height: 310px;
+    overflow-y: auto;
+    padding: 0.85rem 1.25rem 1.15rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    scroll-behavior: smooth;
+  }
+
+  .transcript-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+
+  .transcript-group-head {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding-bottom: 0.25rem;
+    border-bottom: 1px dashed var(--border);
+  }
+
+  .transcript-group-time {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 0.14rem 0.45rem;
+    border-radius: 999px;
+    background: var(--pass-bg);
+    border: 1px solid var(--pass-border);
+    color: var(--pass-fg);
+  }
+
+  .transcript-group-title {
+    font-family: var(--font-display);
+    font-size: 0.86rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    color: var(--mag-fg);
+  }
+
+  .transcript-lines {
+    display: flex;
+    flex-direction: column;
+    gap: 0.28rem;
+  }
+
+  .transcript-line {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    width: 100%;
+    text-align: left;
+    padding: 0.48rem 0.7rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid transparent;
+    border-left: 3px solid transparent;
+    background: transparent;
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+  }
+
+  .transcript-line:hover {
+    background: var(--bg-surface);
+    border-color: var(--border);
+    border-left-color: var(--magenta);
+    color: var(--text-primary);
+  }
+
+  .transcript-line.is-speaking {
+    background: var(--info-bg);
+    border-color: var(--info-border);
+    border-left-color: var(--cyan);
+    color: var(--text-primary);
+  }
+
+  .line-time {
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    flex-shrink: 0;
+    padding-top: 0.12rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .transcript-line.is-speaking .line-time,
+  .transcript-line:hover .line-time {
+    color: var(--cyan);
+  }
+
+  .line-text {
+    font-size: 0.9rem;
+    line-height: 1.5;
+  }
+
+  .transcript-empty {
+    margin: 0.5rem 0;
+    font-size: 0.88rem;
+    color: var(--text-muted);
+    text-align: center;
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
   }
 </style>

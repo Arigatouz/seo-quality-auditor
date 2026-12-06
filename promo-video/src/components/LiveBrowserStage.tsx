@@ -14,6 +14,7 @@ export type StepCue = {
   readonly startSec: number;
   readonly stepNum: string;
   readonly label: string;
+  readonly url?: string;
 };
 
 export type CameraFocusWindow = {
@@ -469,6 +470,15 @@ export const FullBrowserStage: React.FC<{
   pulseToolbarIcon = false,
 }) => {
   const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const sec = frame / fps;
+
+  let activeUrl = addressUrl;
+  for (const cue of cues) {
+    if (sec >= cue.startSec && cue.url) {
+      activeUrl = cue.url;
+    }
+  }
 
   return (
     <CyberBackdrop accent={accent}>
@@ -559,16 +569,16 @@ export const FullBrowserStage: React.FC<{
           }}
         >
           <ChromeWindowHeaderBar
-            addressUrl={addressUrl}
+            addressUrl={activeUrl}
             accent={accent}
             showSidePanelIndicator={showSidePanelIndicator}
             pulseToolbarIcon={pulseToolbarIcon}
           />
-          <div style={{ flex: 1, position: "relative", overflow: "hidden" }}>
+          <div style={{ flex: 1, position: "relative", overflow: "hidden", backgroundColor: "#080912" }}>
             <Video
               src={staticFile(videoClip)}
               muted
-              objectFit="cover"
+              objectFit="contain"
               style={{
                 width: "100%",
                 height: "100%",
