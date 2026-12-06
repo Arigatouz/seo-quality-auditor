@@ -1,5 +1,12 @@
 # SEO Quality & Anti-Slop Auditor (Chrome Extension v1.1.0)
 
+> [!TIP]
+> ### Download Latest Extension Build (Auto-Built on Every Push via GitHub Actions)
+> - **[Download Extension ZIP (`seo-quality-anti-slop-auditor-latest.zip`)](https://arigatouz.github.io/seo-quality-auditor/downloads/seo-quality-anti-slop-auditor-latest.zip)** (1-click direct download, no GitHub login required, clean extension-only MV3 package)
+> - **[Product Website & Captioned Walkthrough](https://arigatouz.github.io/seo-quality-auditor/)** · **[Latest GitHub Actions Build](https://github.com/Arigatouz/seo-quality-auditor/actions/workflows/deploy-site.yml)** · **[Build Checksum (`latest.json`)](https://arigatouz.github.io/seo-quality-auditor/downloads/latest.json)**
+>
+> **30-second install in Chrome, Brave, Edge, or Arc:** Click the ZIP link above -> unzip the downloaded folder -> open `chrome://extensions` (or `brave://extensions`) -> turn on **Developer mode** -> click **Load unpacked** -> select the unzipped folder.
+
 A Manifest V3 Chrome Side Panel extension and automated evaluation suite (built by **AliDevHub**, with high-contrast dark & light themes).
 
 It audits live webpages, blog feeds, and sitemaps with **Dual Scorecards**, separating **Search SEO & Technical Compliance (`0-100`)** from **Human Voice, Anti-Slop Craft & Reader Resonance (`0-100`)**, so lifeless AI brochure copy or textbook outlines never hide behind passing `<meta>` tags.
@@ -62,9 +69,10 @@ Auto-discovers `<link rel="alternate">` feeds, `/feed`, `/feed.xml`, `/rss.xml`,
 
 ## Install Unpacked in Chrome
 
-1. Open `chrome://extensions` and enable **Developer mode**.
-2. Click **Load unpacked** and select this repository folder (or extract the built `seo-quality-anti-slop-auditor-v1.1.0.zip`).
-3. Visit any `http://` or `https://` webpage and click the **SEO Quality & Anti-Slop Auditor** toolbar icon.
+1. **[Download the latest auto-built ZIP](https://arigatouz.github.io/seo-quality-auditor/downloads/seo-quality-anti-slop-auditor-latest.zip)** and unzip it (or `git clone` this repository directly).
+2. Open `chrome://extensions` (or `brave://extensions`) and enable **Developer mode**.
+3. Click **Load unpacked** and select the unzipped extension folder containing `manifest.json`.
+4. Visit any `http://` or `https://` webpage and click the **SEO Quality & Anti-Slop Auditor** toolbar icon.
 
 ---
 

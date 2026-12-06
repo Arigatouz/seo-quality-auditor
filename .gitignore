@@ -10,4 +10,5 @@ promo-video/public/recordings/
 skills-lock.json
 website/dist/
 website/.astro/
+website/public/downloads/
 .claude/

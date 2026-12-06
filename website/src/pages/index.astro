@@ -59,8 +59,14 @@ const accentBadgeMap = {
         </p>
 
         <div class="hero-actions">
-          <a class="btn btn-primary" href="#demo">Watch Captioned Walkthrough</a>
-          <a class="btn btn-secondary" href="#install">Install in Chrome / Brave</a>
+          <a
+            class="btn btn-primary"
+            href={withBase(SITE_META.downloadZipPath)}
+            download={SITE_META.downloadZipFilename}
+          >
+            Download Extension ZIP (v{SITE_META.version})
+          </a>
+          <a class="btn btn-secondary" href="#demo">Watch Captioned Walkthrough</a>
           <a
             class="btn btn-secondary"
             href={SITE_META.repoUrl}
@@ -203,23 +209,44 @@ const accentBadgeMap = {
       <div class="install-grid">
         <article class="surface-card step-card">
           <span class="step-num">01</span>
-          <h3>Get the Extension Folder</h3>
+          <h3>Download Auto-Built Extension ZIP</h3>
           <p>
-            Clone the open-source repository (or download a packaged release ZIP from GitHub) on
-            macOS, Windows, or Linux.
+            Every push to <code>main</code> automatically verifies tests and packages a clean
+            extension-only ZIP via GitHub Actions (no repo bloat or GitHub login required).
           </p>
-          <pre><code>git clone {SITE_META.repoUrl}.git
+          <div class="step-actions">
+            <a
+              class="btn btn-primary btn-sm"
+              href={withBase(SITE_META.downloadZipPath)}
+              download={SITE_META.downloadZipFilename}
+            >
+              Download Latest ZIP (v{SITE_META.version})
+            </a>
+            <a
+              class="btn btn-secondary btn-sm"
+              href={SITE_META.actionsUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              GitHub Actions Builds ↗
+            </a>
+          </div>
+          <details class="cli-fallback">
+            <summary>Or clone with Git instead</summary>
+            <pre><code>git clone {SITE_META.repoUrl}.git
 cd {SITE_META.repoName}
 node --test tests/*.test.js evals/*.test.mjs</code></pre>
+          </details>
         </article>
 
         <article class="surface-card step-card">
           <span class="step-num">02</span>
-          <h3>Load in Chrome or Brave</h3>
+          <h3>Unzip &amp; Load in Chrome or Brave</h3>
           <p>
-            Open <code>chrome://extensions</code> (or <code>brave://extensions</code>), toggle{' '}
-            <strong>Developer mode</strong> on, click <strong>Load unpacked</strong>, and select the
-            repository folder. Pin the neon lens icon to your toolbar.
+            Unzip the downloaded folder, open <code>chrome://extensions</code> (or{' '}
+            <code>brave://extensions</code>), toggle <strong>Developer mode</strong> on, click{' '}
+            <strong>Load unpacked</strong>, and select the unzipped folder containing{' '}
+            <code>manifest.json</code>. Pin the neon lens icon to your toolbar.
           </p>
         </article>
 
@@ -304,6 +331,13 @@ node --test tests/*.test.js evals/*.test.mjs</code></pre>
         <div class="cta-actions">
           <a
             class="btn btn-primary"
+            href={withBase(SITE_META.downloadZipPath)}
+            download={SITE_META.downloadZipFilename}
+          >
+            Download Latest ZIP (v{SITE_META.version})
+          </a>
+          <a
+            class="btn btn-secondary"
             href={SITE_META.repoUrl}
             target="_blank"
             rel="noopener noreferrer"
@@ -524,6 +558,30 @@ node --test tests/*.test.js evals/*.test.mjs</code></pre>
     margin: 0;
     color: var(--text-secondary);
     font-size: 0.94rem;
+  }
+
+  .step-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+    margin-top: 0.15rem;
+  }
+
+  .cli-fallback {
+    margin-top: 0.25rem;
+    font-size: 0.84rem;
+    color: var(--text-muted);
+  }
+
+  .cli-fallback summary {
+    cursor: pointer;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--cyan);
+  }
+
+  .cli-fallback pre {
+    margin-top: 0.5rem;
   }
 
   .step-card pre {

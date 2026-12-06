@@ -6,7 +6,11 @@ export const SITE_META = {
   repoOwner: 'Arigatouz',
   repoName: 'seo-quality-auditor',
   repoUrl: 'https://github.com/Arigatouz/seo-quality-auditor',
+  actionsUrl: 'https://github.com/Arigatouz/seo-quality-auditor/actions/workflows/deploy-site.yml',
   releasesUrl: 'https://github.com/Arigatouz/seo-quality-auditor/releases',
+  downloadZipFilename: 'seo-quality-anti-slop-auditor-latest.zip',
+  downloadZipPath: 'downloads/seo-quality-anti-slop-auditor-latest.zip',
+  downloadMetaPath: 'downloads/latest.json',
   authorUrl: 'https://alidevhub.com',
   basePath: '/seo-quality-auditor',
   siteUrl: 'https://arigatouz.github.io/seo-quality-auditor/'

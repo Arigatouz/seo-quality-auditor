@@ -6,15 +6,21 @@
  * Usage:
  *   node scripts/package-extension.mjs --verify-only
  *   node scripts/package-extension.mjs
+ *   node scripts/package-extension.mjs --out-dir website/public/downloads --also-latest
  */
 
 import fs from 'node:fs';
 import path from 'node:path';
+import crypto from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const verifyOnly = process.argv.includes('--verify-only');
+const alsoLatest = process.argv.includes('--also-latest');
+const outDirIdx = process.argv.indexOf('--out-dir');
+const outDirArg = outDirIdx !== -1 && process.argv[outDirIdx + 1] ? process.argv[outDirIdx + 1] : null;
+const OUT_DIR = outDirArg ? path.resolve(ROOT, outDirArg) : ROOT;
 
 function readPngDimensions(filePath) {
   const buf = fs.readFileSync(filePath);
@@ -105,8 +111,9 @@ function verifyExtensionPackage() {
 const manifest = verifyExtensionPackage();
 
 if (!verifyOnly) {
+  fs.mkdirSync(OUT_DIR, { recursive: true });
   const outName = `seo-quality-anti-slop-auditor-v${manifest.version}.zip`;
-  const outPath = path.join(ROOT, outName);
+  const outPath = path.join(OUT_DIR, outName);
   if (fs.existsSync(outPath)) fs.unlinkSync(outPath);
 
   execFileSync(
@@ -126,5 +133,26 @@ if (!verifyOnly) {
     ],
     { cwd: ROOT, stdio: 'inherit' }
   );
-  console.log(`✓ Packaged Chrome Web Store archive: ${outPath}`);
+
+  const zipBytes = fs.readFileSync(outPath);
+  const sha256 = crypto.createHash('sha256').update(zipBytes).digest('hex');
+
+  if (alsoLatest) {
+    const latestName = 'seo-quality-anti-slop-auditor-latest.zip';
+    const latestPath = path.join(OUT_DIR, latestName);
+    fs.copyFileSync(outPath, latestPath);
+    const meta = {
+      name: manifest.name,
+      version: manifest.version,
+      filename: outName,
+      latestFilename: latestName,
+      sizeBytes: zipBytes.length,
+      sha256,
+      builtAt: new Date().toISOString()
+    };
+    fs.writeFileSync(path.join(OUT_DIR, 'latest.json'), JSON.stringify(meta, null, 2) + '\n', 'utf8');
+    console.log(`✓ Synced latest archive + metadata: ${latestPath} (${zipBytes.length} bytes, sha256:${sha256.slice(0, 12)}...)`);
+  }
+
+  console.log(`✓ Packaged Chrome Web Store archive: ${outPath} (${zipBytes.length} bytes)`);
 }
