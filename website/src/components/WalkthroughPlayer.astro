@@ -24,6 +24,20 @@ import { TRANSCRIPT_CHAPTERS } from '../data/transcript';
       Your browser does not support HTML5 video. You can{' '}
       <a href={withBase('media/walkthrough-demo.mp4')}>download the walkthrough MP4 directly</a>.
     </video>
+
+    <button
+      type="button"
+      id="video-play-overlay"
+      class="video-play-overlay"
+      aria-label="Play 6 minute 48 second captioned walkthrough video"
+    >
+      <span class="play-ring" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="30" height="30" fill="currentColor">
+          <path d="M8 5.14v13.72a1 1 0 0 0 1.53.85l10.64-6.86a1 1 0 0 0 0-1.7L9.53 4.29A1 1 0 0 0 8 5.14z" />
+        </svg>
+      </span>
+      <span class="play-pill">Watch Live Walkthrough · 6:48 · Captioned</span>
+    </button>
   </div>
 
   <div class="chapter-bar">
@@ -47,14 +61,14 @@ import { TRANSCRIPT_CHAPTERS } from '../data/transcript';
     </div>
   </div>
 
-  <details class="transcript-panel" id="transcript-panel" open>
+  <details class="transcript-panel" id="transcript-panel">
     <summary class="transcript-summary">
       <div class="transcript-summary-left">
         <span class="transcript-dot" aria-hidden="true"></span>
         <span class="transcript-heading">READABLE SYNCED TRANSCRIPT</span>
-        <span class="badge badge-mag">16 CHAPTERS · CLICK ANY LINE TO SEEK</span>
+        <span class="badge badge-mag">16 CHAPTERS · SEARCH &amp; CLICK ANY LINE TO SEEK</span>
       </div>
-      <span class="transcript-chevron" aria-hidden="true">Toggle ▾</span>
+      <span class="transcript-chevron" aria-hidden="true">Expand / Collapse ▾</span>
     </summary>
 
     <div class="transcript-controls">
@@ -114,6 +128,7 @@ import { TRANSCRIPT_CHAPTERS } from '../data/transcript';
 <script is:inline>
   (() => {
     const video = document.getElementById('walkthrough-video');
+    const playOverlay = document.getElementById('video-play-overlay');
     const readout = document.getElementById('active-chapter-readout');
     const buttons = Array.from(document.querySelectorAll('.chapter-btn'));
     const transcriptScroll = document.getElementById('transcript-scroll');
@@ -181,7 +196,23 @@ import { TRANSCRIPT_CHAPTERS } from '../data/transcript';
       }
     }
 
+    function hideOverlay() {
+      if (playOverlay) playOverlay.hidden = true;
+    }
+
+    if (playOverlay) {
+      playOverlay.addEventListener('click', () => {
+        hideOverlay();
+        video.play().catch(() => {
+          // Ignore autoplay blocks if browser requires direct video click
+        });
+      });
+    }
+
+    video.addEventListener('play', hideOverlay);
+
     function seekTo(sec) {
+      hideOverlay();
       video.currentTime = sec;
       highlightChapter(sec);
       highlightTranscript(sec, true);
@@ -274,6 +305,7 @@ import { TRANSCRIPT_CHAPTERS } from '../data/transcript';
   }
 
   .video-frame {
+    position: relative;
     background: #05060b;
     aspect-ratio: 16 / 9;
     width: 100%;
@@ -285,6 +317,77 @@ import { TRANSCRIPT_CHAPTERS } from '../data/transcript';
     width: 100%;
     height: 100%;
     object-fit: cover;
+  }
+
+  .video-play-overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.85rem;
+    border: 0;
+    background: radial-gradient(circle at center, rgba(8, 9, 18, 0.25) 0%, rgba(8, 9, 18, 0.56) 100%);
+    cursor: pointer;
+    transition: background-color 180ms ease;
+  }
+
+  .video-play-overlay[hidden] {
+    display: none;
+  }
+
+  .play-ring {
+    width: 74px;
+    height: 74px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding-left: 4px;
+    background: rgba(8, 9, 18, 0.86);
+    color: var(--cyan);
+    border: 2px solid var(--cyan);
+    box-shadow: 0 0 32px rgba(0, 243, 255, 0.42), 0 0 60px rgba(255, 46, 245, 0.2);
+    transition: transform 180ms ease, box-shadow 180ms ease, background-color 180ms ease;
+  }
+
+  .video-play-overlay:hover .play-ring,
+  .video-play-overlay:focus-visible .play-ring {
+    transform: scale(1.08);
+    background: var(--cyan);
+    color: var(--brand-contrast);
+    box-shadow: 0 0 42px rgba(0, 243, 255, 0.65);
+  }
+
+  .play-pill {
+    padding: 0.42rem 0.95rem;
+    border-radius: 999px;
+    background: rgba(8, 9, 18, 0.9);
+    border: 1px solid var(--info-border);
+    color: #eef1ff;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+  }
+
+  @media (max-width: 639px) {
+    .play-ring {
+      width: 54px;
+      height: 54px;
+    }
+
+    .play-ring svg {
+      width: 22px;
+      height: 22px;
+    }
+
+    .play-pill {
+      font-size: 0.68rem;
+      padding: 0.32rem 0.72rem;
+    }
   }
 
   .chapter-bar {

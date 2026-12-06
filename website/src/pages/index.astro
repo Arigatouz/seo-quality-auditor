@@ -38,9 +38,9 @@ const accentBadgeMap = {
   canonicalPath=""
   jsonLd={faqSchema}
 >
-  <!-- Hero -->
-  <section class="hero section">
-    <div class="container hero-grid">
+  <!-- Hero with Live Captioned Walkthrough Video Above the Fold -->
+  <section id="demo" class="hero section">
+    <div class="container hero-stack">
       <div class="hero-copy">
         <div class="hero-kicker-row">
           <span class="badge badge-info">CHROME MV3 · v{SITE_META.version}</span>
@@ -54,8 +54,8 @@ const accentBadgeMap = {
 
         <p class="lead">
           I built this Chrome Side Panel extension after watching AI-drafted blog posts hit 96 on
-          metadata while sounding like vendor press releases. Audit any webpage, local preview, or
-          site feed locally in under 5ms with zero tracking.
+          metadata while sounding like vendor press releases. Watch the real extension run live
+          below, or install it locally in 30 seconds with zero tracking.
         </p>
 
         <div class="hero-actions">
@@ -66,7 +66,7 @@ const accentBadgeMap = {
           >
             Download Extension ZIP (v{SITE_META.version})
           </a>
-          <a class="btn btn-secondary" href="#demo">Watch Captioned Walkthrough</a>
+          <a class="btn btn-secondary" href="#slop-gap">Test Dual Rings Live ↓</a>
           <a
             class="btn btn-secondary"
             href={SITE_META.repoUrl}
@@ -76,49 +76,58 @@ const accentBadgeMap = {
             View Source on GitHub ↗
           </a>
         </div>
-
-        <dl class="hero-metrics" aria-label="Core extension numbers">
-          <div>
-            <dt>Rulesets</dt>
-            <dd>16 SEO + 6 Voice</dd>
-          </div>
-          <div>
-            <dt>Local Speed</dt>
-            <dd>&lt;5ms Engine</dd>
-          </div>
-          <div>
-            <dt>Citations</dt>
-            <dd>26 Google Docs</dd>
-          </div>
-          <div>
-            <dt>Telemetry</dt>
-            <dd>Zero Servers</dd>
-          </div>
-        </dl>
       </div>
 
-      <div class="hero-demo">
-        <DualScorecardDemo />
+      <div class="hero-video-stage">
+        <WalkthroughPlayer />
       </div>
+
+      <dl class="hero-metrics" aria-label="Core extension numbers">
+        <div>
+          <dt>Rulesets</dt>
+          <dd>16 SEO + 6 Voice</dd>
+        </div>
+        <div>
+          <dt>Local Speed</dt>
+          <dd>&lt;5ms Engine</dd>
+        </div>
+        <div>
+          <dt>Citations</dt>
+          <dd>26 Google Docs</dd>
+        </div>
+        <div>
+          <dt>Telemetry</dt>
+          <dd>Zero Servers</dd>
+        </div>
+      </dl>
     </div>
   </section>
 
-  <!-- Live Narrated Walkthrough Video -->
-  <section id="demo" class="section section-alt">
-    <div class="container">
-      <div class="section-head">
-        <p class="eyebrow">REAL EXTENSION IN ACTION</p>
-        <h2>Watch every feature recorded live in Chrome</h2>
+  <!-- Interactive Dual Scorecard Slop Gap Demo -->
+  <section id="slop-gap" class="section section-alt">
+    <div class="container slop-grid">
+      <div class="slop-copy">
+        <p class="eyebrow">WHY ONE COMBINED SCORE LIES</p>
+        <h2>See the Slop Gap between passing tags and human voice</h2>
         <p class="lead">
-          No slide decks or mockups. Watch the actual Side Panel audit a real draft, click Spotlight
-          to highlight headings on the webpage, edit a 600px SERP snippet live, run the
-          quote-verified AI Critic, explore the interactive Guide and Mindmap, and deep-audit a site
-          feed. Follow along with burned-in Neon captions or click any chapter pill or searchable
-          transcript line below to jump straight to that moment.
+          Standard SEO tools only verify head metadata, canonical tags, and schema syntax. An
+          unedited AI brochure can pass every technical check at 96 while boring real engineers at
+          54.
         </p>
+        <p class="slop-note">
+          Toggle between the synthetic AI brochure draft and the real engineering post on the right
+          to see how the two independent rings catch outline scaffolding, brochure hype, and missing
+          builder friction without raising false technical alarms.
+        </p>
+        <div class="slop-actions">
+          <a class="btn btn-secondary btn-sm" href="#features">Explore All 12 Tools ↓</a>
+          <a class="btn btn-secondary btn-sm" href="#install">30-Second Setup ↓</a>
+        </div>
       </div>
 
-      <WalkthroughPlayer />
+      <div class="slop-demo">
+        <DualScorecardDemo />
+      </div>
     </div>
   </section>
 
@@ -360,35 +369,42 @@ node --test tests/*.test.js evals/*.test.mjs</code></pre>
     border-bottom: 1px solid var(--border);
   }
 
-  /* Hero */
+  /* Hero (Video-First Above the Fold) */
   .hero {
-    padding-top: 3rem;
+    padding-top: 2rem;
+    padding-bottom: 3rem;
   }
 
-  .hero-grid {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 2.5rem;
+  .hero-stack {
+    display: flex;
+    flex-direction: column;
     align-items: center;
+    gap: 1.75rem;
   }
 
-  @media (min-width: 1024px) {
-    .hero-grid {
-      grid-template-columns: 1.1fr 0.9fr;
-      gap: 3rem;
-    }
-  }
-
-  .hero-copy,
-  .hero-demo {
+  .hero-copy {
+    max-width: 860px;
+    text-align: center;
     min-width: 0;
+  }
+
+  .hero-copy h1 {
+    font-size: clamp(2rem, 3.8vw, 3.15rem);
+    line-height: 1.08;
+    margin-bottom: 0.75rem;
+  }
+
+  .hero-copy .lead {
+    margin: 0 auto;
+    max-width: 68ch;
   }
 
   .hero-kicker-row {
     display: flex;
     flex-wrap: wrap;
+    justify-content: center;
     gap: 0.5rem;
-    margin-bottom: 1.25rem;
+    margin-bottom: 0.9rem;
   }
 
   .accent-crimson {
@@ -398,17 +414,27 @@ node --test tests/*.test.js evals/*.test.mjs</code></pre>
   .hero-actions {
     display: flex;
     flex-wrap: wrap;
+    justify-content: center;
     gap: 0.75rem;
-    margin-top: 1.75rem;
+    margin-top: 1.25rem;
+  }
+
+  .hero-video-stage {
+    width: 100%;
+    max-width: 1060px;
+    min-width: 0;
   }
 
   .hero-metrics {
+    width: 100%;
+    max-width: 1060px;
     display: grid;
     grid-template-columns: repeat(2, 1fr);
     gap: 0.75rem;
-    margin: 2rem 0 0;
-    padding-top: 1.5rem;
+    margin: 0.25rem 0 0;
+    padding-top: 1.35rem;
     border-top: 1px solid var(--border);
+    text-align: center;
   }
 
   @media (min-width: 640px) {
@@ -431,6 +457,40 @@ node --test tests/*.test.js evals/*.test.mjs</code></pre>
     font-size: 1.05rem;
     font-weight: 700;
     color: var(--text-primary);
+  }
+
+  /* Interactive Slop Gap Section */
+  .slop-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 2.25rem;
+    align-items: center;
+  }
+
+  @media (min-width: 1024px) {
+    .slop-grid {
+      grid-template-columns: 1fr 1fr;
+      gap: 3rem;
+    }
+  }
+
+  .slop-copy,
+  .slop-demo {
+    min-width: 0;
+  }
+
+  .slop-note {
+    margin: 1rem 0 0;
+    color: var(--text-secondary);
+    font-size: 0.96rem;
+    line-height: 1.6;
+  }
+
+  .slop-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+    margin-top: 1.35rem;
   }
 
   /* Feature Stages */
